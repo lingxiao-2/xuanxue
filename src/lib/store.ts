@@ -1,6 +1,6 @@
 /** 本机存储（IndexedDB，idb-keyval） */
 import { get, set } from 'idb-keyval'
-import { defaultMe, ME_ID, normalizeProfile, type Profile } from './profile'
+import { defaultMe, ME_ID, normalizeProfile, upgradeMe, type Profile } from './profile'
 import type { Posture } from './meihua'
 import type { DrawnCard, SpreadId } from './tarot'
 
@@ -105,11 +105,13 @@ export const defaultSavings = (): Savings => ({
 })
 export const defaultCheckin = (): Checkin => ({ items: DEFAULT_CHECKS.map((name, i) => ({ id: `c${i + 1}`, name })), days: {} })
 const defaultGuide = (): Guide => ({ done: false, steps: [false, false, false] })
+/** 内置了本人命盘，第一次打开不用再走引导 */
+const readyGuide = (): Guide => ({ done: true, steps: [true, true, true] })
 
 export function emptyData(): AppData {
   return {
     version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
-    savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: defaultGuide(),
+    savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: readyGuide(),
     prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 },
   }
 }
@@ -130,7 +132,7 @@ export async function saveData(d: AppData) {
 
 /** 补齐旧数据缺的字段；导入备份时也走这里 */
 export function normalizeData(v: AppData): AppData {
-  const profiles = v.profiles.map((p) => normalizeProfile(p))
+  const profiles = v.profiles.map((p) => upgradeMe(normalizeProfile(p)))
   const active = profiles.some((p) => p.id === v.activeProfileId) ? v.activeProfileId : profiles[0].id
   return {
     ...v,

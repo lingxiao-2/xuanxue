@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { monthLines, weekAhead, yearGz, yearLines } from '../forecast'
 import { candles, DEFAULT_WEIGHTS, planetScore, yearScore, zwdsPart } from '../kline'
 import { applyImport, defaultMe } from '../profile'
+import { defaultZiweiChart } from '../ziwei'
 import { importText } from '../parsers'
-import vedicTxt from '../parsers/__tests__/fixtures/vedic.txt?raw'
-import zwdsTxt from '../parsers/__tests__/fixtures/zwds.txt?raw'
+import vedicTxt from '../../data/my-charts/vedic.txt?raw'
+import zwdsTxt from '../../data/my-charts/zwds.txt?raw'
 
 const me = defaultMe()
+/** 没导入任何盘、只有手填出生信息的档案 */
+const bare = { ...me, charts: {}, raw: {}, ziwei: defaultZiweiChart() }
 const full = applyImport(applyImport(me, importText(zwdsTxt), false), importText(vedicTxt), false)
 
 describe('周 / 月 / 年', () => {
@@ -25,6 +28,7 @@ describe('周 / 月 / 年', () => {
   })
   it('有印占就带子限', () => {
     expect(monthLines(full, 2027)[0].dasha).toMatch(/子限/)
+    expect(monthLines(bare, 2027)[0].dasha).toBeUndefined()
   })
   it('流年干支、紫微流年命宫', () => {
     expect(yearGz(2027)).toBe('丁未')
@@ -43,7 +47,7 @@ describe('人生 K 线', () => {
     expect(planetScore({ planets: [{ name: 'Mercury', house: 3 }] } as never, '水星')).toBe(0.5)
   })
   it('只有八字时只算大运和流年，值在 0–100', () => {
-    const s = yearScore(me, 2030)
+    const s = yearScore(bare, 2030)
     expect(Object.keys(s.parts).sort()).toEqual(['bazi', 'year'])
     expect(s.value).toBeGreaterThanOrEqual(0)
     expect(s.value).toBeLessThanOrEqual(100)
@@ -65,7 +69,16 @@ describe('人生 K 线', () => {
   })
   it('权重为 0 的项不影响结果', () => {
     const a = yearScore(full, 2031, { bazi: 0, zwds: 0, vedic: 0, year: 100 })
-    const b = yearScore(me, 2031, { bazi: 0, zwds: 0, vedic: 0, year: 100 })
+    const b = yearScore(bare, 2031, { bazi: 0, zwds: 0, vedic: 0, year: 100 })
     expect(a.value).toBe(b.value)
+  })
+})
+
+describe('内置本人命盘', () => {
+  it('默认档案叫聆聆聆，五种盘都已导入', () => {
+    expect(me.name).toBe('聆聆聆')
+    expect(Object.keys(me.charts).sort()).toEqual(['bazi', 'vedic', 'western', 'zhengyu', 'zwds'])
+    expect(me.importIssues).toEqual([])
+    expect(me.ziwei?.daxian?.length).toBeGreaterThan(0)
   })
 })

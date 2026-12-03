@@ -80,7 +80,7 @@ export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppDa
         <button className="btn btn-wide add" onClick={() => setEditing({ p: newProfile(), isNew: true })}>
           <Plus size={16} strokeWidth={1.4} /> 添加档案
         </button>
-        <p className="soft f-hint">新建时可以直接导入导出文件，出生时间会自动填好。攒钱、打卡、心情只记在「我」名下。</p>
+        <p className="soft f-hint">新建时可以直接导入导出文件，出生时间会自动填好。攒钱、打卡、心情只记在标着「本人」的档案名下。</p>
       </section>
 
       <section className="block">
