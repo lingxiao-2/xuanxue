@@ -96,6 +96,7 @@ export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppDa
           <li><button className="danger" onClick={() => setClearing(true)}><Trash2 size={17} strokeWidth={1.4} /><span>清空所有数据<small>档案、占卜记录、攒钱、打卡、心情全部删掉</small></span></button></li>
         </ul>
         {msg && <p className="set-msg" role="status">{msg}</p>}
+        <p className="soft f-hint gap-top ver">版本 {__APP_VERSION__} · 有新版本时，打开应用会自动更新</p>
       </section>
 
       {pending && (
