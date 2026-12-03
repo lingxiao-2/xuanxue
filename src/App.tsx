@@ -1,6 +1,7 @@
 import { CalendarDays, CircleUserRound, NotebookPen, ScrollText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { ChartPage } from './pages/ChartPage'
+import { DivinePage } from './pages/DivinePage'
 import { MePage } from './pages/MePage'
 import { TodayPage } from './pages/TodayPage'
 import { useAppData } from './lib/useAppData'
@@ -23,7 +24,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
-        {(tab === 'today' || tab === 'chart') && data.profiles.length > 1 && (
+        {(tab === 'today' || tab === 'chart' || tab === 'divine') && data.profiles.length > 1 && (
           <div className="who" role="tablist" aria-label="看谁的运势">
             {data.profiles.map((p) => (
               <button
@@ -44,7 +45,8 @@ export default function App() {
         {tab === 'today' && <TodayPage profile={profile} />}
         {tab === 'chart' && <ChartPage profile={profile} />}
         {tab === 'me' && <MePage data={data} update={update} />}
-        {(tab === 'divine' || tab === 'log') && <p className="card">这一页下一步做。</p>}
+        {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
+        {tab === 'log' && <p className="card">这一页下一步做。</p>}
         <footer className="foot">运势按命盘推算，仅供参考</footer>
       </main>
 
