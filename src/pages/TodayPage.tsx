@@ -4,6 +4,8 @@ import { Seal } from '../components/Seal'
 import { dayFortune } from '../lib/fortune'
 import { addDays, BRANCHES, STEMS, ymd } from '../lib/ganzhi'
 import type { Profile } from '../lib/profile'
+import { currentDasha } from '../lib/parsers/vedic'
+import { PLANET_THEME } from '../lib/timeline'
 import { lunarOf } from '../lib/ziwei'
 
 const WEEK = '日一二三四五六'
@@ -49,6 +51,8 @@ export function TodayPage({ profile }: { profile: Profile }) {
   const zw = f.ziwei
   const good = f.hours.filter((h) => h.kind === 'good')
   const caution = f.hours.find((h) => h.kind === 'caution')
+  const dasha = profile.charts.vedic && !profile.baziZiweiOnly ? currentDasha(profile.charts.vedic, ymd(view)) : undefined
+  const lord = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
 
   return (
     <div className="today" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -190,6 +194,31 @@ export function TodayPage({ profile }: { profile: Profile }) {
           <p className="soft">还没有导入 {profile.name} 的紫微盘。导入后这里会显示流日四化。</p>
         )}
       </section>
+
+      {/* ── 印占大运 ── */}
+      {dasha?.main && (
+        <section className="block">
+          <h3 className="label">印占大运</h3>
+          <div className="vd-now">
+            <div>
+              <span>主限</span>
+              <b className="serif">{lord(dasha.main.lord)}</b>
+              <em>到 {dasha.main.end.replaceAll('-', '.')}</em>
+            </div>
+            {dasha.sub && (
+              <div>
+                <span>子限</span>
+                <b className="serif">{lord(dasha.sub.lord)}</b>
+                <em>到 {dasha.sub.end.replaceAll('-', '.')}</em>
+              </div>
+            )}
+          </div>
+          <p className="vd-theme">
+            这几年的主题是{PLANET_THEME[dasha.main.lord] ?? '—'}
+            {dasha.sub && <>；眼下这段偏{PLANET_THEME[dasha.sub.lord] ?? '—'}</>}。
+          </p>
+        </section>
+      )}
 
       {/* ── 前后七天 ── */}
       <nav className="week" aria-label="前后七天">

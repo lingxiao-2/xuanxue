@@ -1,0 +1,292 @@
+=== 导言与基础信息 ===
+【Vedic Export For AI】
+出生时间: 2006-03-04 08:13:00
+经纬度: 117.769997, 35.908901
+时区: 东8区 / UTC+08:00 (项目 birth_zone=-8.00)
+
+黄道制: 恒星黄道
+岁差名: Lahiri
+岁差值: 23.943006
+交点算法: 平交点
+行星位置算法: 视位置
+日月升落定义: 中心、无大气折射
+升落算法版本: rise-set-combinations-v1
+特殊点算法版本: special-points-v2
+BL/HL/GL/ViGhati参考: 日出太阳；Pranapada参考: 日出太阳
+Varnada基准: 当前盘 Asc / 时间型 HL（Raman）
+时间虚点取点: Kaala=中点；Mrityu=中点；Artha=中点；Yama=中点；Gulika=起点；Maandi=中点
+大运类型: Vimsottari
+大运起点: 月亮
+大运年天数: 恒星年 365.256364 天
+
+星座索引表 (Sign Index)
+1:Aries(白羊), 2:Taurus(金牛), 3:Gemini(双子), 4:Cancer(巨蟹), 5:Leo(狮子), 6:Virgo(处女),
+7:Libra(天秤), 8:Scorpio(天蝎), 9:Sagittarius(射手), 10:Capricorn(摩羯), 11:Aquarius(水瓶), 12:Pisces(双鱼)
+
+五支历 Panchanga (D1)
+- Tithi: 明月初五 (Shukla Panchami) [Index:5, Start:48.00, End:60.00]
+- Vara: 土曜日 (Shanivara) [Index:7, Start:0.00, End:0.00]
+- Nakshatra: 胃宿 (Bharani) [Index:2, Start:13.33, End:26.67]
+- Yoga: 因陀罗 (Indra) [Index:26, Start:333.33, End:346.67]
+- Karana: 婆罗伐 (Balava) [Index:10, Start:54.00, End:60.00]
+
+日出日落
+日出: 2006-03-04 06:40:01
+日落: 2006-03-04 18:02:00
+
+=== 分盘 D1 (Rasi) ===
+主星:
+  - Sun 星座:11 宫位:12 度数:19°20' 星宿:危宿 Pada:4 宿主:NorthNode
+  - Moon 星座:1 宫位:2 度数:14°13' 星宿:胃宿 Pada:1 宿主:Venus
+  - Mercury 星座:12 宫位:1 [逆行] 度数:2°53' 星宿:室宿 Pada:4 宿主:Jupiter
+  - Venus 星座:10 宫位:11 度数:4°59' 星宿:斗宿 Pada:3 宿主:Sun
+  - Mars 星座:2 宫位:3 度数:13°15' 星宿:毕宿 Pada:1 宿主:Moon
+  - Jupiter 星座:7 宫位:8 度数:24°55' 星宿:氐宿 Pada:2 宿主:Jupiter
+  - Saturn 星座:4 宫位:5 [逆行] 度数:11°22' 星宿:鬼宿 Pada:3 宿主:Saturn
+  - Uranus 星座:11 宫位:12 度数:16°55' 星宿:危宿 Pada:4 宿主:NorthNode
+  - Neptune 星座:10 宫位:11 度数:24°18' 星宿:虚宿 Pada:1 宿主:Mars
+  - Pluto 星座:9 宫位:10 度数:2°38' 星宿:尾宿 Pada:1 宿主:SouthNode
+  - Asc 星座:12 宫位:1 度数:25°53' 星宿:奎宿 Pada:3 宿主:Mercury
+  - NorthNode 星座:12 宫位:1 [逆行] 度数:11°46' 星宿:壁宿 Pada:3 宿主:Saturn
+  - SouthNode 星座:6 宫位:7 [逆行] 度数:11°46' 星宿:轸宿 Pada:1 宿主:Moon
+虚点(Upagrahas):
+  - Dhuma 星座:4 宫位:5 度数:2°40' 星宿:井宿 Pada:4 宿主:Jupiter
+  - Vyatipaata 星座:9 宫位:10 度数:27°20' 星宿:斗宿 Pada:1 宿主:Sun
+  - Parivesha 星座:3 宫位:4 度数:27°20' 星宿:井宿 Pada:3 宿主:Jupiter
+  - Indrachaapa 星座:10 宫位:11 度数:2°40' 星宿:斗宿 Pada:2 宿主:Sun
+  - Upaketu 星座:10 宫位:11 度数:19°20' 星宿:女宿 Pada:3 宿主:Moon
+  - kaala 星座:2 宫位:3 度数:6°28' 星宿:昴宿 Pada:3 宿主:Sun
+  - Mrityu 星座:3 宫位:4 度数:18°17' 星宿:参宿 Pada:4 宿主:NorthNode
+  - Artha Praharaka 星座:4 宫位:5 度数:6°8' 星宿:鬼宿 Pada:1 宿主:Saturn
+  - Yama Ghantaka 星座:4 宫位:5 度数:23°31' 星宿:柳宿 Pada:3 宿主:Mercury
+  - Gulika 星座:11 宫位:12 度数:19°16' 星宿:危宿 Pada:4 宿主:NorthNode
+  - Maandi 星座:12 宫位:1 度数:6°5' 星宿:壁宿 Pada:1 宿主:Saturn
+其他Lagna:
+  - Bhava Lagna 星座:12 宫位:1 度数:12°31' 星宿:壁宿 Pada:3 宿主:Saturn
+  - Hora Lagna 星座:1 宫位:2 度数:5°46' 星宿:娄宿 Pada:2 宿主:SouthNode
+  - Ghati Lagna 星座:3 宫位:4 度数:15°30' 星宿:参宿 Pada:3 宿主:NorthNode
+  - ViGhati Lagna 星座:3 宫位:4 度数:4°11' 星宿:觜宿 Pada:4 宿主:Mars
+  - Pranapada Lagna 星座:11 宫位:12 度数:4°11' 星宿:虚宿 Pada:4 宿主:Mars
+  - Sree Lagna 星座:1 宫位:2 度数:19°40' 星宿:胃宿 Pada:2 宿主:Venus
+  - Indu Lagna 星座:4 宫位:5 度数:14°13' 星宿:鬼宿 Pada:4 宿主:Saturn
+  - Varnada Lagna 星座:1 宫位:2 度数:25°53' 星宿:胃宿 Pada:4 宿主:Venus
+  - Kunda 星座:1 宫位:2 度数:26°39' 星宿:胃宿 Pada:4 宿主:Venus
+  - Yogi Point 星座:3 宫位:4 度数:6°53' 星宿:参宿 Pada:1 宿主:NorthNode
+  - Avayogi Point 星座:9 宫位:10 度数:13°33' 星宿:箕宿 Pada:1 宿主:Venus
+  - Savayava Hora Lagna 星座:11 宫位:12 度数:6°48' 星宿:危宿 Pada:1 宿主:NorthNode
+  - Savayava Ghati Lagna 星座:8 宫位:9 度数:23°10' 星宿:心宿 Pada:2 宿主:Mercury
+各宫 Varnada（当前盘 Asc / Hora Lagna 计算）:
+来源宫: VL=1，V2–V12=2–12；下列宫位为实际落宫。
+  - VL 星座:1 宫位:2 度数:25°53' 星宿:胃宿 Pada:4 宿主:Venus
+  - V2 星座:10 宫位:11 度数:25°53' 星宿:虚宿 Pada:1 宿主:Mars
+  - V3 星座:5 宫位:6 度数:25°53' 星宿:张宿 Pada:4 宿主:Venus
+  - V4 星座:6 宫位:7 度数:25°53' 星宿:角宿 Pada:1 宿主:Mars
+  - V5 星座:9 宫位:10 度数:25°53' 星宿:箕宿 Pada:4 宿主:Venus
+  - V6 星座:2 宫位:3 度数:25°53' 星宿:觜宿 Pada:1 宿主:Mars
+  - V7 星座:1 宫位:2 度数:25°53' 星宿:胃宿 Pada:4 宿主:Venus
+  - V8 星座:2 宫位:3 度数:25°53' 星宿:觜宿 Pada:1 宿主:Mars
+  - V9 星座:9 宫位:10 度数:25°53' 星宿:箕宿 Pada:4 宿主:Venus
+  - V10 星座:6 宫位:7 度数:25°53' 星宿:角宿 Pada:1 宿主:Mars
+  - V11 星座:5 宫位:6 度数:25°53' 星宿:张宿 Pada:4 宿主:Venus
+  - V12 星座:10 宫位:11 度数:25°53' 星宿:虚宿 Pada:1 宿主:Mars
+组合点（D1 计算后按当前盘映射一次；时间点 Gulika）:
+  - BhriguBindu 星座:12 宫位:1 度数:27°59' 星宿:奎宿 Pada:4 宿主:Mercury
+    公式: Rahu + forward(Rahu→Moon)/2
+  - Tithi 星座:2 宫位:3 度数:24°53' 星宿:觜宿 Pada:1 宿主:Mars
+    公式: Moon − Sun
+  - Yoga 星座:12 宫位:1 度数:3°33' 星宿:壁宿 Pada:1 宿主:Saturn
+    公式: Moon + Sun
+  - RahuTithi 星座:1 宫位:2 度数:22°26' 星宿:胃宿 Pada:3 宿主:Venus
+    公式: Rahu − Sun
+  - Beeja 星座:3 宫位:4 度数:19°15' 星宿:参宿 Pada:4 宿主:NorthNode
+    公式: Sun + Jupiter + Venus
+  - Kshetra 星座:9 宫位:10 度数:22°23' 星宿:箕宿 Pada:3 宿主:Venus
+    公式: Moon + Jupiter + Mars
+  - Prana 星座:10 宫位:11 度数:28°42' 星宿:虚宿 Pada:2 宿主:Mars
+    公式: 5 × Asc + Gulika
+  - Deha 星座:3 宫位:4 度数:12°59' 星宿:参宿 Pada:2 宿主:NorthNode
+    公式: 8 × Moon + Gulika
+  - Mrityu 星座:2 宫位:3 度数:4°15' 星宿:昴宿 Pada:3 宿主:Sun
+    公式: 7 × Gulika + Sun
+  - SookshmaTri 星座:2 宫位:3 度数:15°56' 星宿:毕宿 Pada:2 宿主:Moon
+    公式: Prana + Deha + Mrityu
+  - Tri 星座:11 宫位:12 度数:29°22' 星宿:室宿 Pada:3 宿主:Jupiter
+    公式: Asc + Moon + Gulika
+  - Chatur 星座:10 宫位:11 度数:18°42' 星宿:女宿 Pada:3 宿主:Moon
+    公式: Tri + Sun
+  - Pancha 星座:10 宫位:11 度数:0°29' 星宿:斗宿 Pada:2 宿主:Sun
+    公式: Chatur + Rahu
+
+=== 分盘 D2 (Hora) ===
+主星摘要:
+  - Sun 星座:4 宫位:12 度数:8°40' 星宿:鬼宿 Pada:2 宿主:Saturn
+  - Moon 星座:5 宫位:1 度数:28°26' 星宿:翼宿 Pada:1 宿主:Sun
+  - Mercury 星座:4 宫位:12 [逆行] 度数:5°45' 星宿:鬼宿 Pada:1 宿主:Saturn
+  - Venus 星座:4 宫位:12 度数:9°59' 星宿:鬼宿 Pada:2 宿主:Saturn
+  - Mars 星座:4 宫位:12 度数:26°31' 星宿:柳宿 Pada:3 宿主:Mercury
+  - Jupiter 星座:4 宫位:12 度数:19°50' 星宿:柳宿 Pada:1 宿主:Mercury
+  - Saturn 星座:4 宫位:12 [逆行] 度数:22°44' 星宿:柳宿 Pada:2 宿主:Mercury
+  - Uranus 星座:4 宫位:12 度数:3°51' 星宿:鬼宿 Pada:1 宿主:Saturn
+  - Neptune 星座:5 宫位:1 度数:18°36' 星宿:张宿 Pada:2 宿主:Venus
+  - Pluto 星座:5 宫位:1 度数:5°16' 星宿:星宿 Pada:2 宿主:SouthNode
+  - Asc 星座:5 宫位:1 度数:21°46' 星宿:张宿 Pada:3 宿主:Venus
+  - NorthNode 星座:4 宫位:12 [逆行] 度数:23°32' 星宿:柳宿 Pada:3 宿主:Mercury
+  - SouthNode 星座:4 宫位:12 [逆行] 度数:23°32' 星宿:柳宿 Pada:3 宿主:Mercury
+各宫 Varnada（当前盘 Asc / Hora Lagna 计算）:
+来源宫: VL=1，V2–V12=2–12；下列宫位为实际落宫。
+  - VL 星座:10 宫位:6 度数:21°46' 星宿:女宿 Pada:4 宿主:Moon
+  - V2 星座:11 宫位:7 度数:21°46' 星宿:室宿 Pada:1 宿主:Jupiter
+  - V3 星座:2 宫位:10 度数:21°46' 星宿:毕宿 Pada:4 宿主:Moon
+  - V4 星座:3 宫位:11 度数:21°46' 星宿:井宿 Pada:1 宿主:Jupiter
+  - V5 星座:6 宫位:2 度数:21°46' 星宿:轸宿 Pada:4 宿主:Moon
+  - V6 星座:7 宫位:3 度数:21°46' 星宿:氐宿 Pada:1 宿主:Jupiter
+  - V7 星座:10 宫位:6 度数:21°46' 星宿:女宿 Pada:4 宿主:Moon
+  - V8 星座:11 宫位:7 度数:21°46' 星宿:室宿 Pada:1 宿主:Jupiter
+  - V9 星座:2 宫位:10 度数:21°46' 星宿:毕宿 Pada:4 宿主:Moon
+  - V10 星座:3 宫位:11 度数:21°46' 星宿:井宿 Pada:1 宿主:Jupiter
+  - V11 星座:6 宫位:2 度数:21°46' 星宿:轸宿 Pada:4 宿主:Moon
+  - V12 星座:7 宫位:3 度数:21°46' 星宿:氐宿 Pada:1 宿主:Jupiter
+组合点（D1 计算后按当前盘映射一次；时间点 Gulika）:
+  - BhriguBindu 星座:5 宫位:1 度数:25°59' 星宿:张宿 Pada:4 宿主:Venus
+    公式: Rahu + forward(Rahu→Moon)/2
+  - Tithi 星座:5 宫位:1 度数:19°46' 星宿:张宿 Pada:2 宿主:Venus
+    公式: Moon − Sun
+  - Yoga 星座:4 宫位:12 度数:7°6' 星宿:鬼宿 Pada:2 宿主:Saturn
+    公式: Moon + Sun
+  - RahuTithi 星座:4 宫位:12 度数:14°52' 星宿:鬼宿 Pada:4 宿主:Saturn
+    公式: Rahu − Sun
+  - Beeja 星座:4 宫位:12 度数:8°30' 星宿:鬼宿 Pada:2 宿主:Saturn
+    公式: Sun + Jupiter + Venus
+  - Kshetra 星座:4 宫位:12 度数:14°46' 星宿:鬼宿 Pada:4 宿主:Saturn
+    公式: Moon + Jupiter + Mars
+  - Prana 星座:5 宫位:1 度数:27°24' 星宿:翼宿 Pada:1 宿主:Sun
+    公式: 5 × Asc + Gulika
+  - Deha 星座:5 宫位:1 度数:25°59' 星宿:张宿 Pada:4 宿主:Venus
+    公式: 8 × Moon + Gulika
+  - Mrityu 星座:4 宫位:12 度数:8°30' 星宿:鬼宿 Pada:2 宿主:Saturn
+    公式: 7 × Gulika + Sun
+  - SookshmaTri 星座:5 宫位:1 度数:1°52' 星宿:星宿 Pada:1 宿主:SouthNode
+    公式: Prana + Deha + Mrityu
+  - Tri 星座:4 宫位:12 度数:28°45' 星宿:柳宿 Pada:4 宿主:Mercury
+    公式: Asc + Moon + Gulika
+  - Chatur 星座:5 宫位:1 度数:7°25' 星宿:星宿 Pada:3 宿主:SouthNode
+    公式: Tri + Sun
+  - Pancha 星座:4 宫位:12 度数:0°57' 星宿:井宿 Pada:4 宿主:Jupiter
+    公式: Chatur + Rahu
+
+=== Arudha (D1) ===
+规则 vedic-arudha-pvr-1；主星口径 classical；宫位沿用当前盘的宫位起点。
+- AL: 星座 2，宫位 3
+- A2: 星座 3，宫位 4
+- A3: 星座 6，宫位 7
+- A4: 星座 6，宫位 7
+- A5: 星座 7，宫位 8
+- A6: 星座 2，宫位 3
+- A7: 星座 3，宫位 4
+- A8: 星座 10，宫位 11
+- A9: 星座 5，宫位 6
+- A10: 星座 5，宫位 6
+- A11: 星座 7，宫位 8
+- UL: 星座 9，宫位 10
+
+=== Yogas (D1) ===
+- 象狮瑜伽 (GajaKesari) [raja/lunar]: 声望与德行并进，遇事常得体面与助力。
+- 阿地瑜伽 (Adhi) [lunar/raja]: 组织能力与管理潜力较强，易获职位与权责提升。
+- 苏那法瑜伽 (Sunapha) [lunar]: 聪慧、有资源整合能力，常带来名望与财富机会。
+- 阿那法瑜伽 (Anapha) [lunar]: 独立稳重，处事有分寸，易得他人信任。
+- 杜鲁达拉瑜伽 (Durudhara) [lunar]: 资源整合能力强，生活层面较易获得支持。
+- 维希瑜伽 (Veshi) [solar]: 目标意识与执行度较高，重视现实成果。
+- 沃希瑜伽 (Voshi) [solar]: 偏内敛与自省，适合幕后深耕与长期规划。
+- 乌巴亚查里瑜伽 (Ubhayachari) [solar]: 兼具进取与审慎，较能在资源与机会间取得平衡。
+- 瑜伽卡拉卡 (Yogakaraka) [raja]: 关键主星具综合增益，做事更易形成结果。
+- 维纳瑜伽 (Veena) [naabhasa/sankhya]: 多才多艺，善组织与协调，具长期发展潜力。
+
+=== Jamini Karakas (D1) ===
+- karakaType: 0
+- Atma Karaka: Jupiter (degree 24.9178, effective 24.9178)
+- Amatya Karaka: Sun (degree 19.3340, effective 19.3340)
+- Bhratri Karaka: Moon (degree 14.2143, effective 14.2143)
+- Matri Karaka: Mars (degree 13.2548, effective 13.2548)
+- Putra Karaka: Saturn (degree 11.3681, effective 11.3681)
+- Gnati Karaka: Venus (degree 4.9990, effective 4.9990)
+- Dara Karaka: Mercury (degree 2.8767, effective 2.8767)
+
+=== Ashtakavarga (BAV + SAV) ===
+AV vedic-ashtakavarga-1；流派parasara；计分planet；SAVsign；计入上升false。
+宫位:  1  2  3  4  5  6  7  8  9 10 11 12
+SAV:  30 20 34 26 25 35 25 21 30 32 29 30
+BAV:
+Asc:   5  5  5  3  4  4  3  4  2  4  6  4
+Sun:   4  1  5  5  3  6  2  2  3  5  5  7
+Moon:  3  4  5  3  5  3  6  5  4  5  4  2
+Mars:  4  2  4  4  4  5  2  1  3  4  3  3
+Mercury: 6  3  6  3  4  6  3  3  4  4  7  5
+Jupiter: 4  4  5  5  3  6  4  4  7  7  3  4
+Venus: 5  5  6  3  5  5  3  4  5  2  5  4
+Saturn: 4  1  3  3  1  4  5  2  4  5  2  5
+
+=== Vimsottari 大运 ===
+算法版本: vedic-pure-1
+说明: 大运以主限为主轴，子限列在对应主限下。
+- 金星 主限: 2006-03-04 08:13:00 至 2024-11-06 19:36:49
+  子限: 金星(2006-03-04-2008-03-08)；太阳(2008-03-08-2009-03-08)；月亮(2009-03-08-2010-11-07)；火星(2010-11-07-2012-01-07)；北交点(2012-01-07-2015-01-07)；木星(2015-01-07-2017-09-07)；土星(2017-09-07-2020-11-06)；水星(2020-11-06-2023-09-07)；南交点(2023-09-07-2024-11-06)
+- 太阳 主限: 2024-11-06 19:36:49 至 2030-11-07 08:31:48
+  子限: 太阳(2024-11-06-2025-02-24)；月亮(2025-02-24-2025-08-26)；火星(2025-08-26-2025-12-31)；北交点(2025-12-31-2026-11-25)；木星(2026-11-25-2027-09-13)；土星(2027-09-13-2028-08-25)；水星(2028-08-25-2029-07-02)；南交点(2029-07-02-2029-11-07)；金星(2029-11-07-2030-11-07)
+- 月亮 主限: 2030-11-07 08:31:48 至 2040-11-06 22:03:26
+  子限: 月亮(2030-11-07-2031-09-07)；火星(2031-09-07-2032-04-07)；北交点(2032-04-07-2033-10-07)；木星(2033-10-07-2035-02-06)；土星(2035-02-06-2036-09-07)；水星(2036-09-07-2038-02-06)；南交点(2038-02-06-2038-09-07)；金星(2038-09-07-2040-05-08)；太阳(2040-05-08-2040-11-06)
+- 火星 主限: 2040-11-06 22:03:26 至 2047-11-07 17:07:35
+  子限: 火星(2040-11-06-2041-04-05)；北交点(2041-04-05-2042-04-23)；木星(2042-04-23-2043-03-30)；土星(2043-03-30-2044-05-08)；水星(2044-05-08-2045-05-05)；南交点(2045-05-05-2045-10-01)；金星(2045-10-01-2046-12-01)；太阳(2046-12-01-2047-04-08)；月亮(2047-04-08-2047-11-07)
+- 北交点 主限: 2047-11-07 17:07:35 至 2065-11-07 07:52:33
+  子限: 北交点(2047-11-07-2050-07-20)；木星(2050-07-20-2052-12-13)；土星(2052-12-13-2055-10-20)；水星(2055-10-20-2058-05-08)；南交点(2058-05-08-2059-05-27)；金星(2059-05-27-2062-05-27)；太阳(2062-05-27-2063-04-20)；月亮(2063-04-20-2064-10-19)；火星(2064-10-19-2065-11-07)
+- 木星 主限: 2065-11-07 07:52:33 至 2081-11-07 10:19:10
+  子限: 木星(2065-11-07-2067-12-26)；土星(2067-12-26-2070-07-08)；水星(2070-07-08-2072-10-13)；南交点(2072-10-13-2073-09-19)；金星(2073-09-19-2076-05-20)；太阳(2076-05-20-2077-03-08)；月亮(2077-03-08-2078-07-08)；火星(2078-07-08-2079-06-14)；北交点(2079-06-14-2081-11-07)
+- 土星 主限: 2081-11-07 10:19:10 至 2100-11-08 07:13:17
+  子限: 土星(2081-11-07-2084-11-10)；水星(2084-11-10-2087-07-21)；南交点(2087-07-21-2088-08-29)；金星(2088-08-29-2091-10-29)；太阳(2091-10-29-2092-10-10)；月亮(2092-10-10-2094-05-12)；火星(2094-05-12-2095-06-21)；北交点(2095-06-21-2098-04-26)；木星(2098-04-26-2100-11-08)
+- 水星 主限: 2100-11-08 07:13:17 至 2117-11-08 15:49:05
+  子限: 水星(2100-11-08-2103-04-06)；南交点(2103-04-06-2104-04-03)；金星(2104-04-03-2107-02-02)；太阳(2107-02-02-2107-12-09)；月亮(2107-12-09-2109-05-09)；火星(2109-05-09-2110-05-07)；北交点(2110-05-07-2112-11-23)；木星(2112-11-23-2115-03-01)；土星(2115-03-01-2117-11-08)
+- 南交点 主限: 2117-11-08 15:49:05 至 2124-11-08 10:53:14
+  子限: 南交点(2117-11-08-2118-04-06)；金星(2118-04-06-2119-06-06)；太阳(2119-06-06-2119-10-12)；月亮(2119-10-12-2120-05-12)；火星(2120-05-12-2120-10-08)；北交点(2120-10-08-2121-10-27)；木星(2121-10-27-2122-10-03)；土星(2122-10-03-2123-11-12)；水星(2123-11-12-2124-11-08)
+
+=== Shadbala ===
+说明: 总分单位为 Shastiamsa；Rupas = 总分 / 60。达标按传统最低要求判断，仅作强弱参考。
+- Sun: 总分 411.30 / 6.86 Rupas，要求 390.00 / 6.50 Rupas，达标
+  分项: Sthana 164.99, Dig 42.18, Kala 141.28, Cheshta 24.11, Naisargika 60.00, Drik 2.85
+- Moon: 总分 425.26 / 7.09 Rupas，要求 360.00 / 6.00 Rupas，达标
+  分项: Sthana 222.49, Dig 36.11, Kala 113.59, Cheshta 18.29, Naisargika 51.43, Drik 1.64
+- Mars: 总分 328.16 / 5.47 Rupas，要求 300.00 / 5.00 Rupas，达标
+  分项: Sthana 144.92, Dig 14.21, Kala 116.62, Cheshta 33.21, Naisargika 17.14, Drik 2.07
+- Mercury: 总分 506.58 / 8.44 Rupas，要求 420.00 / 7.00 Rupas，达标
+  分项: Sthana 154.04, Dig 52.33, Kala 223.78, Cheshta 46.08, Naisargika 25.70, Drik 4.65
+- Jupiter: 总分 360.22 / 6.00 Rupas，要求 390.00 / 6.50 Rupas，未达标
+  分项: Sthana 132.11, Dig 9.68, Kala 188.65, Cheshta 38.59, Naisargika 34.28, Drik -43.09
+- Venus: 总分 284.28 / 4.74 Rupas，要求 330.00 / 5.50 Rupas，未达标
+  分项: Sthana 152.67, Dig 3.04, Kala 64.27, Cheshta 41.47, Naisargika 42.85, Drik -20.01
+- Saturn: 总分 350.16 / 5.84 Rupas，要求 300.00 / 5.00 Rupas，达标
+  分项: Sthana 147.12, Dig 35.16, Kala 110.16, Cheshta 47.53, Naisargika 8.57, Drik 1.61
+
+=== KP 主宰表 ===
+- Asc: 黄经 355.88459333，KP 247，宿主 Mercury，子主 NorthNode，次子主 Moon，细子主 Jupiter，微子主 Mercury，Deha Mars
+- Sun: 黄经 319.33399115，KP 221，宿主 NorthNode，子主 Mars，次子主 NorthNode，细子主 Mercury，微子主 Saturn，Deha Venus
+- Moon: 黄经 14.21427150，KP 10，宿主 Venus，子主 Venus，次子主 NorthNode，细子主 Jupiter，微子主 Moon，Deha Venus
+- Mercury: 黄经 332.87665913，KP 231，宿主 Jupiter，子主 NorthNode，次子主 Venus，细子主 Saturn，微子主 Jupiter，Deha Jupiter
+- Venus: 黄经 274.99896609，KP 191，宿主 Sun，子主 Saturn，次子主 Jupiter，细子主 Venus，微子主 Saturn，Deha Saturn
+- Mars: 黄经 43.25482920，KP 30，宿主 Moon，子主 NorthNode，次子主 Venus，细子主 Moon，微子主 Jupiter，Deha Venus
+- Jupiter: 黄经 204.91777572，KP 142，宿主 Jupiter，子主 Mercury，次子主 Mars，细子主 Venus，微子主 NorthNode，Deha Jupiter
+- Saturn: 黄经 101.36812451，KP 71，宿主 Saturn，子主 Moon，次子主 Jupiter，细子主 Mercury，微子主 Mercury，Deha Venus
+- Uranus: 黄经 316.92239118，KP 220，宿主 NorthNode，子主 Venus，次子主 Saturn，细子主 NorthNode，微子主 Saturn，Deha NorthNode
+- Neptune: 黄经 294.29757071，KP 204，宿主 Mars，子主 NorthNode，次子主 NorthNode，细子主 SouthNode，微子主 Jupiter，Deha Sun
+- Pluto: 黄经 242.63314591，KP 168，宿主 SouthNode，子主 Venus，次子主 Mercury，细子主 Venus，微子主 Moon，Deha SouthNode
+- NorthNode: 黄经 341.76945434，KP 237，宿主 Saturn，子主 Moon，次子主 Mercury，细子主 Jupiter，微子主 SouthNode，Deha Jupiter
+- SouthNode: 黄经 161.76945434，KP 112，宿主 Moon，子主 Mars，次子主 Venus，细子主 Mercury，微子主 Mars，Deha Moon
+- House-1: 黄经 355.88459333，KP 247，宿主 Mercury，子主 NorthNode，次子主 Moon，细子主 Jupiter，微子主 Mercury，Deha Mars
+- House-2: 黄经 30.64344920，KP 22，宿主 Sun，子主 NorthNode，次子主 Venus，细子主 NorthNode，微子主 Saturn，Deha Sun
+- House-3: 黄经 55.59562227，KP 39，宿主 Mars，子主 NorthNode，次子主 Venus，细子主 Jupiter，微子主 Moon，Deha Moon
+- House-4: 黄经 77.68860519，KP 54，宿主 NorthNode，子主 Sun，次子主 Jupiter，细子主 Saturn，微子主 SouthNode，Deha Mars
+- House-5: 黄经 101.55510881，KP 71，宿主 Saturn，子主 Moon，次子主 Saturn，细子主 Venus，微子主 Saturn，Deha Mercury
+- House-6: 黄经 132.47800780，KP 92，宿主 SouthNode，子主 Mercury，次子主 Mars，细子主 Venus，微子主 Saturn，Deha Saturn
+- House-7: 黄经 175.88459333，KP 122，宿主 Mars，子主 NorthNode，次子主 Moon，细子主 Jupiter，微子主 Mercury，Deha Mars
+- House-8: 黄经 210.64344920，KP 146，宿主 Jupiter，子主 Mars，次子主 NorthNode，细子主 Saturn，微子主 Venus，Deha Mercury
+- House-9: 黄经 235.59562227，KP 163，宿主 Mercury，子主 NorthNode，次子主 Venus，细子主 Jupiter，微子主 Moon，Deha Moon
+- House-10: 黄经 257.68860519，KP 179，宿主 Venus，子主 Mars，次子主 Saturn，细子主 NorthNode，微子主 NorthNode，Deha Mercury
+- House-11: 黄经 281.55510881，KP 195，宿主 Moon，子主 Mars，次子主 Mercury，细子主 Mars，微子主 Mars，Deha Mars
+- House-12: 黄经 312.47800780，KP 217，宿主 NorthNode，子主 Saturn，次子主 Jupiter，细子主 Moon，微子主 NorthNode，Deha Saturn
