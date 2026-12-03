@@ -95,14 +95,27 @@ describe('备份', () => {
     expect(parseBackup(backupText(d))).toEqual(d)
   })
   it('旧数据补齐新字段', () => {
-    const old = { version: 1, profiles: emptyData().profiles, activeProfileId: 'me', tarot: [], meihua: [] } as unknown as AppData
+    const oldMe = { ...emptyData().profiles[0], name: '我', charts: {}, raw: {} }
+    const old = { version: 1, profiles: [oldMe], activeProfileId: 'me', tarot: [], meihua: [] } as unknown as AppData
     const n = normalizeData(old)
     expect(n.savings.start).toBe(30000)
     expect(n.checkin.items.length).toBe(7)
-    expect(n.guide.done).toBe(false)
+    // 旧的「我」没导入过命盘：补上内置命盘、改成昵称，也就不再弹引导
+    expect(n.profiles[0].name).toBe('聆聆聆')
+    expect(Object.keys(n.profiles[0].charts).length).toBe(5)
+    expect(n.guide.done).toBe(true)
   })
   it('认不出的文件报错', () => {
     expect(() => parseBackup('{}')).toThrow('没有档案')
     expect(() => parseBackup('abc')).toThrow('JSON')
+  })
+})
+
+describe('本人档案升级', () => {
+  it('自己改过的名字、导入过的盘不动', () => {
+    const p = { ...emptyData().profiles[0], name: '小聆', charts: { bazi: emptyData().profiles[0].charts.bazi } }
+    const n = normalizeData({ ...emptyData(), profiles: [p] })
+    expect(n.profiles[0].name).toBe('小聆')
+    expect(Object.keys(n.profiles[0].charts)).toEqual(['bazi'])
   })
 })

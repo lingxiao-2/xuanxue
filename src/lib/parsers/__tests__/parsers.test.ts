@@ -7,11 +7,11 @@ import { parseWestern } from '../western'
 import { parseZhengyu } from '../zhengyu'
 import { parseZwds } from '../zwds'
 
-import baziTxt from './fixtures/bazi.txt?raw'
-import vedicTxt from './fixtures/vedic.txt?raw'
-import westernTxt from './fixtures/western.txt?raw'
-import zhengyuTxt from './fixtures/zhengyu.txt?raw'
-import zwdsTxt from './fixtures/zwds.txt?raw'
+import baziTxt from '../../../data/my-charts/bazi.txt?raw'
+import vedicTxt from '../../../data/my-charts/vedic.txt?raw'
+import westernTxt from '../../../data/my-charts/western.txt?raw'
+import zhengyuTxt from '../../../data/my-charts/zhengyu.txt?raw'
+import zwdsTxt from '../../../data/my-charts/zwds.txt?raw'
 
 const FX: Record<string, string> = { 'bazi.txt': baziTxt, 'vedic.txt': vedicTxt, 'western.txt': westernTxt, 'zhengyu.txt': zhengyuTxt, 'zwds.txt': zwdsTxt }
 const fx = (n: string) => FX[n]

@@ -1,5 +1,6 @@
 import type { BirthInfo } from './bazi'
 import type { Element } from './ganzhi'
+import { MY_EXPORT } from '../data/my-charts'
 import { birthFromImport, importText, type ExportKind, type ImportResult, type ParseIssue } from './parsers'
 import type { BaziExport } from './parsers/bazi'
 import type { VedicChart } from './parsers/vedic'
@@ -40,11 +41,26 @@ export interface Profile {
 }
 
 export const ME_ID = 'me'
+/** 本人档案的称呼（不用真名） */
+export const ME_NAME = '聆聆聆'
+
+let myImport: ImportResult | undefined
+/** 内置的本人命盘，只解析一次 */
+const myCharts = () => (myImport ??= importText(MY_EXPORT))
+
+/** 本人档案：没导入过命盘就补上内置的；还叫默认的「我」就换成昵称 */
+export function upgradeMe(p: Profile): Profile {
+  if (!p.isMe) return p
+  let next = p
+  if (Object.keys(p.charts).length === 0) next = { ...applyImport(p, myCharts(), false), importedAt: undefined }
+  if (next.name === '我') next = { ...next, name: ME_NAME }
+  return next
+}
 
 export function defaultMe(): Profile {
-  return {
+  return upgradeMe({
     id: ME_ID,
-    name: '我',
+    name: ME_NAME,
     isMe: true,
     birth: { date: '2006-03-04', time: '08:13', gender: 'female' },
     place: '山东新泰',
@@ -58,7 +74,7 @@ export function defaultMe(): Profile {
     charts: {},
     raw: {},
     importIssues: [],
-  }
+  })
 }
 
 export function newProfile(name = ''): Profile {

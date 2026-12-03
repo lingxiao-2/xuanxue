@@ -9,7 +9,7 @@ import type { AppData } from '../lib/store'
 type Sub = 'save' | 'check' | 'diet' | 'mood' | 'acc'
 const SUBS: [Sub, string][] = [['save', '攒钱'], ['check', '打卡'], ['diet', '饮食'], ['mood', '心情'], ['acc', '准确率']]
 
-/** 自我监督：只记在「我」名下，不跟着顶部切换档案 */
+/** 自我监督：只记在本人档案名下，不跟着顶部切换档案 */
 export function LogPage({ data, update }: { data: AppData; update: (fn: (d: AppData) => AppData) => void }) {
   const [sub, setSub] = useState<Sub>('save')
   return (

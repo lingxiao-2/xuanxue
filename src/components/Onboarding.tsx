@@ -12,7 +12,7 @@ const STEPS: { focus: 'birth' | 'import' | 'xi'; title: string; text: string }[]
   { focus: 'xi', title: '设喜用神', text: '选喜用和忌神。每天的星级、宜忌、幸运色都由它推出来。' },
 ]
 
-/** 首次打开的简单引导：三步，每步都打开「我」的档案并定位到对应位置 */
+/** 首次打开的简单引导：三步，每步都打开本人档案并定位到对应位置 */
 export function Onboarding({ data, update }: { data: AppData; update: Update }) {
   const [step, setStep] = useState<number | null>(null)
   const me = data.profiles.find((p) => p.isMe) ?? data.profiles.find((p) => p.id === ME_ID) ?? data.profiles[0]
