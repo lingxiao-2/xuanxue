@@ -5,12 +5,18 @@ import { VitePWA } from 'vite-plugin-pwa'
 // GitHub Pages 部署在子路径时用 BASE=/xuanxue/ npm run build
 const base = process.env.BASE ?? '/'
 
+// 版本号：构建日期 + 提交号（GitHub Actions 里有 GITHUB_SHA）
+const now = new Date(Date.now() + 8 * 3600e3).toISOString()
+const version = `${now.slice(0, 10).replaceAll('-', '.')} ${now.slice(11, 16)}${process.env.GITHUB_SHA ? ' · ' + process.env.GITHUB_SHA.slice(0, 7) : ''}`
+
 export default defineConfig({
   base,
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: '玄澈每日簿',
