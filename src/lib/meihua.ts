@@ -49,6 +49,26 @@ export function fromLines(lines: number[]): Hexagram {
 
 export type Wang = '旺' | '相' | '休' | '囚' | '死'
 
+/** 起卦时的状态：行则速、坐卧则迟（邵雍「行卧坐立之迟速」） */
+export type Posture = '行' | '立' | '坐' | '卧'
+const POSTURE_FACTOR: Record<Posture, number> = { 行: 0.5, 立: 1, 坐: 2, 卧: 2 }
+
+/**
+ * 应期三层：
+ * 1. 体用生克定快慢：用生体最快，比和较快，体克用中等，体生用、用克体偏慢；
+ * 2. 取「生体（吉事）/ 克体（凶事）」五行旺相的日、月作时间窗口；
+ * 3. 上下卦先天数之和作基数，按起卦时的行立坐卧折算。
+ */
+export interface Yingqi {
+  speed: '最快' | '较快' | '中等' | '偏慢'
+  /** 卦数（折算后） */
+  n: number
+  window: string
+  /** 关键五行及其旺的地支 */
+  key: { element: Element; why: string; branches: string }[]
+  text: string
+}
+
 export interface MeihuaResult {
   method: 'time' | 'number'
   /** 起卦用的数 */
@@ -66,7 +86,7 @@ export interface MeihuaResult {
   verdict: '大吉' | '吉' | '平' | '小凶' | '凶'
   monthBranch?: number
   tiWang?: Wang
-  yingqi: string
+  yingqi: Yingqi
   summary: string
 }
 
@@ -85,10 +105,8 @@ export function wangOf(e: Element, season: Element): Wang {
 /** 月支 → 当令五行（四季月土旺） */
 const MONTH_ELEMENT: Element[] = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水']
 
-const BRANCH_ANIMAL = '子丑寅卯辰巳午未申酉戌亥'
-
 /** 由上卦数、下卦数、动爻数排出全套 */
-export function analyze(upperN: number, lowerN: number, movingN: number, method: MeihuaResult['method'], numbers: number[], monthBranch?: number): MeihuaResult {
+export function analyze(upperN: number, lowerN: number, movingN: number, method: MeihuaResult['method'], numbers: number[], monthBranch?: number, posture?: Posture): MeihuaResult {
   const upper = mod(upperN - 1, 8)
   const lower = mod(lowerN - 1, 8)
   const moving = mod(movingN - 1, 6) + 1
@@ -116,12 +134,7 @@ export function analyze(upperN: number, lowerN: number, movingN: number, method:
   const strong = tiWang === '旺' || tiWang === '相'
   const weak = tiWang === '囚' || tiWang === '死'
 
-  // 应期：生体的五行所值之日；数取上下卦先天数之和
-  const helper = ELEMENTS[mod(ei(te) - 1, 5)]
-  const helperBranches = MONTH_ELEMENT.map((e, i) => (e === helper ? BRANCH_ANIMAL[i] : '')).filter(Boolean)
-  const n = upper + 1 + lower + 1
-  const fast = strong || verdict === '大吉'
-  const yingqi = `${fast ? `快的话 ${n} 天内` : `慢的话 ${n} 天到 ${n} 个月`}有结果；逢${helperBranches.join('、')}日（${helper}生体）更容易应。`
+  const yingqi = computeYingqi(relation, te, upper + 1 + lower + 1, posture)
 
   const head: Record<MeihuaResult['verdict'], string> = {
     大吉: '有外力帮你，事情好办', 吉: '你能掌控局面，可以做', 平: '不好不坏', 小凶: '要你多付出、多耗心力', 凶: '外力压着你，先缓一缓',
@@ -133,29 +146,51 @@ export function analyze(upperN: number, lowerN: number, movingN: number, method:
   return { method, numbers, moving, ben, bian, hu, cuo, zong, ti, yong, relation, verdict, monthBranch, tiWang, yingqi, summary }
 }
 
+const BRANCH_CHARS = '子丑寅卯辰巳午未申酉戌亥'
+const branchesOf = (e: Element) => MONTH_ELEMENT.map((x, i) => (x === e ? BRANCH_CHARS[i] : '')).join('')
+
+export function computeYingqi(relation: string, te: Element, base: number, posture?: Posture): Yingqi {
+  const speed: Yingqi['speed'] = relation === '用生体' ? '最快' : relation === '体用比和' ? '较快' : relation === '体克用' ? '中等' : '偏慢'
+  const n = Math.max(1, Math.round(base * (posture ? POSTURE_FACTOR[posture] : 1)))
+  const sheng = ELEMENTS[mod(ei(te) - 1, 5)]
+  const ke = ELEMENTS[mod(ei(te) - 2, 5)]
+  const key: Yingqi['key'] = []
+  if (relation === '用克体') {
+    key.push({ element: ke, why: `${ke}克体，凶事易在这时应`, branches: branchesOf(ke) })
+    key.push({ element: sheng, why: `${sheng}生体，到这时能缓过来`, branches: branchesOf(sheng) })
+  } else {
+    key.push({ element: sheng, why: `${sheng}生体`, branches: branchesOf(sheng) })
+    if (relation !== '体生用') key.push({ element: te, why: `${te}与体比和`, branches: branchesOf(te) })
+  }
+  const window = speed === '最快' ? `约 ${n} 天内` : speed === '较快' ? `${n} 天左右` : speed === '中等' ? `${n} 天到 ${n} 周` : `${n} 周到 ${n} 个月`
+  const pace = { 最快: '事情会主动找上门', 较快: '顺着走就能成', 中等: '要自己出力，等时机', 偏慢: '有消耗或阻碍，来得慢' }[speed]
+  const text = `${pace}，${window}；逢${key.map((k) => `${k.branches.split('').join('、')}日（${k.why}）`).join('，或')}更容易应。`
+  return { speed, n, window, key, text }
+}
+
 /** 时间起卦：(年支数 + 农历月 + 农历日) 为上卦，再加时支数为下卦，总数除 6 余数为动爻 */
-export function castByTimeNumbers(yearBranch: number, lunarMonth: number, lunarDay: number, hourBranch: number, monthBranch?: number) {
+export function castByTimeNumbers(yearBranch: number, lunarMonth: number, lunarDay: number, hourBranch: number, monthBranch?: number, posture?: Posture) {
   const y = yearBranch + 1
   const h = hourBranch + 1
   const s1 = y + lunarMonth + lunarDay
   const s2 = s1 + h
-  return analyze(s1, s2, s2, 'time', [y, lunarMonth, lunarDay, h], monthBranch)
+  return analyze(s1, s2, s2, 'time', [y, lunarMonth, lunarDay, h], monthBranch, posture)
 }
 
-export function castByTime(d: Date) {
+export function castByTime(d: Date, posture?: Posture) {
   const s = lunar.Solar.fromYmdHms(d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), 0)
   const l = s.getLunar()
   const ec = l.getEightChar()
-  return castByTimeNumbers(branchIndex(l.getYearZhi()), Math.abs(l.getMonth()), l.getDay(), branchIndex(ec.getTime()[1]), branchIndex(ec.getMonth()[1]))
+  return castByTimeNumbers(branchIndex(l.getYearZhi()), Math.abs(l.getMonth()), l.getDay(), branchIndex(ec.getTime()[1]), branchIndex(ec.getMonth()[1]), posture)
 }
 
 /**
- * 报数起卦：第一个数为上卦，第二个数为下卦，两数之和除 6 余数为动爻。
- * 勾选「动爻加时辰」时，和里再加上时辰数。
+ * 报数起卦（先天卦）：第一个数为上卦，第二个数为下卦，两数之和除 6 余数为动爻，不加时辰。
+ * 勾选「动爻加时辰」时按后天端法，和里再加上时辰数。
  */
-export function castByNumbers(a: number, b: number, opts: { hourBranch?: number; monthBranch?: number } = {}) {
+export function castByNumbers(a: number, b: number, opts: { hourBranch?: number; monthBranch?: number; posture?: Posture } = {}) {
   const extra = opts.hourBranch !== undefined ? opts.hourBranch + 1 : 0
-  return analyze(a, b, a + b + extra, 'number', opts.hourBranch !== undefined ? [a, b, extra] : [a, b], opts.monthBranch)
+  return analyze(a, b, a + b + extra, 'number', opts.hourBranch !== undefined ? [a, b, extra] : [a, b], opts.monthBranch, opts.posture)
 }
 
 /** 当前月支（节气月） */

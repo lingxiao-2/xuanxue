@@ -1,6 +1,7 @@
 /** 本机存储（IndexedDB，idb-keyval） */
 import { get, set } from 'idb-keyval'
 import { defaultMe, ME_ID, normalizeProfile, type Profile } from './profile'
+import type { Posture } from './meihua'
 import type { DrawnCard, SpreadId } from './tarot'
 
 /** 准 / 不准 / 还没标 */
@@ -20,7 +21,7 @@ export interface MeihuaRecord {
   at: string
   question: string
   /** 起卦输入，打开记录时重新排盘 */
-  input: { kind: 'time'; at: string } | { kind: 'number'; a: number; b: number; hourBranch?: number; monthBranch?: number }
+  input: ({ kind: 'time'; at: string } | { kind: 'number'; a: number; b: number; hourBranch?: number; monthBranch?: number }) & { posture?: Posture }
   /** 摘要，列表里显示 */
   ben: string
   bian: string

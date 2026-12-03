@@ -81,7 +81,26 @@ describe('梅花易数', () => {
     expect(r2.relation).toBe('体克用')
     // 亥月（立冬后）水旺，土为囚
     expect(r2.tiWang).toBe('囚')
-    expect(r2.yingqi).toMatch(/巳|午/)
+    // 体克用：应期中等；坤土体，生体为火（巳午），比和为土（辰戌丑未）
+    expect(r2.yingqi.speed).toBe('中等')
+    expect(r2.yingqi.n).toBe(6 + 8)
+    expect(r2.yingqi.key.map((k) => [k.element, k.branches])).toEqual([['火', '巳午'], ['土', '丑辰未戌']])
+  })
+  it('应期：快慢、凶事取克体、行立坐卧折算', () => {
+    // 报数 6、8：坎水体被坤土克 → 偏慢，先取克体的土
+    const r = castByNumbers(6, 8, { posture: '行' })
+    expect(r.yingqi.speed).toBe('偏慢')
+    expect(r.yingqi.key[0].element).toBe('土')
+    expect(r.yingqi.key[1].element).toBe('金')
+    expect(r.yingqi.n).toBe(7)
+    expect(castByNumbers(6, 8, { posture: '坐' }).yingqi.n).toBe(28)
+    // 报数 1、8：天地否，3 爻动 → 下卦坤土为用、上卦乾金为体，土生金 = 用生体，最快
+    const t = castByNumbers(1, 8)
+    expect(t.ben.name).toBe('天地否')
+    expect(t.moving).toBe(3)
+    expect(t.relation).toBe('用生体')
+    expect(t.yingqi.speed).toBe('最快')
+    expect(t.yingqi.key.map((k) => k.element)).toEqual(['土', '金'])
   })
 })
 
