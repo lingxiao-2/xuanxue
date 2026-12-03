@@ -18,12 +18,12 @@ export function Seal({ stars, label }: { stars: number; label: string }) {
           </filter>
         </defs>
         <g filter="url(#seal-rough)">
-          <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" strokeWidth="4.5" />
-          <circle cx="60" cy="60" r="48" fill="none" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" strokeWidth="3.4" />
+          <circle cx="60" cy="60" r="49" fill="none" stroke="currentColor" strokeWidth=".9" />
         </g>
         <g>
           {pts(stars).map((p, i) => (
-            <path key={i} d={star(p.x, p.y, 6.4)} fill="currentColor" />
+            <path key={i} d={star(p.x, p.y, 5.6)} fill="currentColor" />
           ))}
           <text x="60" y="84" textAnchor="middle" className="seal-text">{label}</text>
         </g>

@@ -20,24 +20,23 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1 className="serif">玄澈每日簿</h1>
+        <h1 className="serif">玄澈<span>每日簿</span></h1>
+        {tab === 'today' && (
+          <div className="who" role="tablist" aria-label="看谁的运势">
+            {data.profiles.map((p) => (
+              <button
+                key={p.id}
+                role="tab"
+                aria-selected={p.id === profile.id}
+                className={p.id === profile.id ? 'on' : ''}
+                onClick={() => update((d) => ({ ...d, activeProfileId: p.id }))}
+              >
+                {p.name}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
-
-      {tab === 'today' && data.profiles.length > 0 && (
-        <div className="who" role="tablist" aria-label="看谁的运势">
-          {data.profiles.map((p) => (
-            <button
-              key={p.id}
-              role="tab"
-              aria-selected={p.id === profile.id}
-              className={p.id === profile.id ? 'on' : ''}
-              onClick={() => update((d) => ({ ...d, activeProfileId: p.id }))}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
 
       <main>
         {tab === 'today' ? <TodayPage profile={profile} /> : <p className="card muted">这一页在确认首页风格后制作。</p>}
@@ -47,7 +46,7 @@ export default function App() {
       <nav className="tabbar" aria-label="主导航">
         {TABS.map(({ id, label, Icon }) => (
           <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
-            <Icon size={22} strokeWidth={1.5} />
+            <Icon size={21} strokeWidth={1.3} />
             <span>{label}</span>
           </button>
         ))}

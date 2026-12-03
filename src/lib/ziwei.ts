@@ -79,6 +79,9 @@ export function lunarOf(d: Date) {
     // 闰月按本月算：lunar-javascript 闰月返回负数
     month: Math.abs(l.getMonth()),
     day: l.getDay(),
+    yearGz: l.getYearInGanZhi(),
+    monthCn: `${l.getMonthInChinese()}月`,
+    dayCn: l.getDayInChinese(),
     label: `${l.getYearInGanZhi()}年${l.getMonthInChinese()}月${l.getDayInChinese()}`,
   }
 }
