@@ -31,12 +31,52 @@ export interface MeihuaRecord {
 
 export const HISTORY_LIMIT = 50
 
+/* ── 自我监督（只记在「我」名下） ── */
+
+/** 5 很好 · 4 不错 · 3 一般 · 2 低落 · 1 很难受 */
+export type MoodLevel = 1 | 2 | 3 | 4 | 5
+
+export interface SavingsGoal { id: string; name: string; amount: number }
+export interface SavingsEntry {
+  id: string
+  /** YYYY-MM-DD */
+  date: string
+  /** 正数存入，负数花掉 */
+  amount: number
+  note: string
+  category: string
+  /** 花钱时的心情 */
+  mood?: MoodLevel
+}
+export interface Savings { start: number; goals: SavingsGoal[]; entries: SavingsEntry[] }
+
+export interface CheckItem { id: string; name: string }
+export interface Checkin {
+  items: CheckItem[]
+  /** 日期 → 当天完成的项目 id */
+  days: Record<string, string[]>
+}
+
+export type MealSlot = '早餐' | '午餐' | '晚餐' | '加餐'
+export type MealTag = 'protein' | 'veg' | 'fruit' | 'carb' | 'heavy'
+export interface MealEntry { id: string; date: string; slot: MealSlot; text: string; tags: MealTag[] }
+
+export type MoodTag = '性格观察' | '心理状态'
+export interface MoodEntry { id: string; at: string; level: MoodLevel; text: string; tags: MoodTag[] }
+
+export interface Guide { done: boolean; steps: [boolean, boolean, boolean] }
+
 export interface AppData {
   version: 1
   profiles: Profile[]
   activeProfileId: string
   tarot: TarotRecord[]
   meihua: MeihuaRecord[]
+  savings: Savings
+  checkin: Checkin
+  meals: MealEntry[]
+  moods: MoodEntry[]
+  guide: Guide
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -46,8 +86,24 @@ export const pushRecord = <T>(list: T[], r: T) => [r, ...list].slice(0, HISTORY_
 
 const KEY = 'xuanche-data'
 
+export const SPEND_CATEGORIES = ['吃饭', '零食饮料', '衣服', '护肤化妆', '交通', '学习', '娱乐', '日用', '人情', '其他']
+export const INCOME_CATEGORIES = ['工资', '兼职', '红包', '理财', '其他']
+
+const DEFAULT_CHECKS = ['喝牛奶', '吃鸡蛋', '吃水果', '吃蔬菜', '喝够水', '护颈拉伸', '没有冲动消费']
+
+export const defaultSavings = (): Savings => ({
+  start: 30000,
+  goals: [{ id: 'g1', name: '十万', amount: 100000 }],
+  entries: [],
+})
+export const defaultCheckin = (): Checkin => ({ items: DEFAULT_CHECKS.map((name, i) => ({ id: `c${i + 1}`, name })), days: {} })
+const defaultGuide = (): Guide => ({ done: false, steps: [false, false, false] })
+
 export function emptyData(): AppData {
-  return { version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [] }
+  return {
+    version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
+    savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: defaultGuide(),
+  }
 }
 
 export async function loadData(): Promise<AppData> {
@@ -75,5 +131,34 @@ export function normalizeData(v: AppData): AppData {
     activeProfileId: active,
     tarot: Array.isArray(v.tarot) ? v.tarot.slice(0, HISTORY_LIMIT) : [],
     meihua: Array.isArray(v.meihua) ? v.meihua.slice(0, HISTORY_LIMIT) : [],
+    savings: normSavings(v.savings),
+    checkin: v.checkin && Array.isArray(v.checkin.items) && v.checkin.days && typeof v.checkin.days === 'object' ? v.checkin : defaultCheckin(),
+    meals: Array.isArray(v.meals) ? v.meals : [],
+    moods: Array.isArray(v.moods) ? v.moods : [],
+    guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
+}
+
+function normSavings(s: Savings | undefined): Savings {
+  if (!s || typeof s !== 'object') return defaultSavings()
+  const d = defaultSavings()
+  return {
+    start: Number.isFinite(s.start) ? s.start : d.start,
+    goals: Array.isArray(s.goals) && s.goals.length ? s.goals : d.goals,
+    entries: Array.isArray(s.entries) ? s.entries.filter((e) => e && Number.isFinite(e.amount) && typeof e.date === 'string') : [],
+  }
+}
+
+/** 读备份文件：不认识的内容抛错，认得的补齐字段 */
+export function parseBackup(text: string): AppData {
+  let v: unknown
+  try { v = JSON.parse(text) } catch { throw new Error('不是有效的 JSON 文件') }
+  const o = v as Partial<AppData> & { app?: string; data?: AppData }
+  const d = (o && o.app === 'xuanche' && o.data ? o.data : o) as AppData
+  if (!d || !Array.isArray(d.profiles) || !d.profiles.length) throw new Error('文件里没有档案，看起来不是本应用的备份')
+  return normalizeData(d)
+}
+
+export function backupText(d: AppData) {
+  return JSON.stringify({ app: 'xuanche', exportedAt: new Date().toISOString(), data: d }, null, 2)
 }

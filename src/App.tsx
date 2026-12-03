@@ -2,8 +2,10 @@ import { CalendarDays, CircleUserRound, NotebookPen, ScrollText, Sparkles } from
 import { useState } from 'react'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
+import { LogPage } from './pages/LogPage'
 import { MePage } from './pages/MePage'
 import { TodayPage } from './pages/TodayPage'
+import { Onboarding } from './components/Onboarding'
 import { useAppData } from './lib/useAppData'
 
 type Tab = 'today' | 'chart' | 'divine' | 'log' | 'me'
@@ -16,7 +18,7 @@ const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
 ]
 
 export default function App() {
-  const { data, update } = useAppData()
+  const { data, ready, update } = useAppData()
   const [tab, setTab] = useState<Tab>('today')
   const profile = data.profiles.find((p) => p.id === data.activeProfileId) ?? data.profiles[0]
 
@@ -46,9 +48,11 @@ export default function App() {
         {tab === 'chart' && <ChartPage profile={profile} />}
         {tab === 'me' && <MePage data={data} update={update} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
-        {tab === 'log' && <p className="card">这一页下一步做。</p>}
+        {tab === 'log' && <LogPage data={data} update={update} />}
         <footer className="foot">运势按命盘推算，仅供参考</footer>
       </main>
+
+      {ready && !data.guide.done && <Onboarding data={data} update={update} />}
 
       <nav className="tabbar" aria-label="主导航">
         {TABS.map(({ id, label, Icon }) => (

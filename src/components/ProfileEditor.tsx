@@ -1,5 +1,5 @@
 import { RefreshCw, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ELEMENTS, type Element } from '../lib/ganzhi'
 import { KIND_LABEL, type ExportKind } from '../lib/parsers'
 import { applyImport, birthMismatch, reparse, type Profile } from '../lib/profile'
@@ -8,14 +8,20 @@ import { Confirm, Sheet } from './Sheet'
 
 const KINDS: ExportKind[] = ['bazi', 'zwds', 'western', 'vedic', 'zhengyu']
 
-export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose }: {
+export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose, focus }: {
   initial: Profile
+  /** 打开时滚到哪一段（首次引导用） */
+  focus?: 'birth' | 'xi' | 'import'
   isNew: boolean
   onSave: (p: Profile) => void
   onDelete?: () => void
   onClose: () => void
 }) {
   const [p, setP] = useState(initial)
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (focus) root.current?.querySelector(`[data-sec="${focus}"]`)?.scrollIntoView({ block: 'start' })
+  }, [focus])
   const [confirmDel, setConfirmDel] = useState(false)
   const [note, setNote] = useState('')
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP((x) => ({ ...x, [k]: v }))
@@ -47,7 +53,8 @@ export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose }: {
         </>
       }
     >
-      <section className="form">
+      <div ref={root} className="pe-root">
+      <section className="form" data-sec="birth">
         <label className="f-row">
           <span>称呼</span>
           <input className="field" value={p.name} maxLength={16} placeholder="比如：室友小林" onChange={(e) => set('name', e.target.value)} />
@@ -96,7 +103,7 @@ export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose }: {
         </label>
       </section>
 
-      <section className="form">
+      <section className="form" data-sec="xi">
         <h3 className="label">喜用与忌神</h3>
         <p className="soft f-hint">按命盘自己判断后选。评分表、幸运色都由这里推出来。</p>
         {(['xi', 'ji'] as const).map((w) => (
@@ -111,7 +118,7 @@ export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose }: {
         ))}
       </section>
 
-      <section className="form">
+      <section className="form" data-sec="import">
         <h3 className="label">导入命盘</h3>
         {imported.length > 0 && (
           <div className="have">
@@ -131,6 +138,7 @@ export function ProfileEditor({ initial, isNew, onSave, onDelete, onClose }: {
           }}
         />
       </section>
+      </div>
 
       {confirmDel && onDelete && (
         <Confirm

@@ -53,6 +53,13 @@ export function chartsOf(p: Profile) {
   return v
 }
 
+/** 只要星级时用这个，省掉流日命宫等计算 */
+export function dayStars(p: Profile, d: Date) {
+  const { table } = chartsOf(p)
+  const pillar = dayPillar(d)
+  return starsFromScore(table.stems[pillar.stem].score + table.branches[pillar.branch].score)
+}
+
 export function dayFortune(p: Profile, d: Date): DayFortune {
   const { bazi, table } = chartsOf(p)
   const pillar = dayPillar(d)
