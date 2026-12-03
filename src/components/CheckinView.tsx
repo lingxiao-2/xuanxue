@@ -71,19 +71,19 @@ export function CheckinView({ data, update }: { data: AppData; update: Update })
 
       <section className="block">
         <h3 className="label">最近 7 天</h3>
-        <div className="wk" role="img" aria-label={`最近 7 天完成率：${week.map((d) => `${d.getMonth() + 1}月${d.getDate()}日 ${Math.round(dayRate(c, dayKey(d)) * 100)}%`).join('，')}`}>
-          <span className="wk-line" style={{ bottom: `calc((100% - 14px) * ${PASS_RATE})` }}><em>六成</em></span>
+        <div className="ckw" role="img" aria-label={`最近 7 天完成率：${week.map((d) => `${d.getMonth() + 1}月${d.getDate()}日 ${Math.round(dayRate(c, dayKey(d)) * 100)}%`).join('，')}`}>
+          <span className="ckw-line" style={{ bottom: `calc((100% - 14px) * ${PASS_RATE})` }}><em>六成</em></span>
           {week.map((d) => {
             const r = dayRate(c, dayKey(d))
             return (
-              <div key={dayKey(d)} className={`wk-col ${dayPassed(c, dayKey(d)) ? 'ok' : ''}`}>
-                <span className="wk-v">{r ? `${Math.round(r * 100)}` : ''}</span>
-                <span className="wk-bar"><i style={{ height: `${r * 100}%` }} /></span>
+              <div key={dayKey(d)} className={`ckw-col ${dayPassed(c, dayKey(d)) ? 'ok' : ''}`}>
+                <span className="ckw-v">{r ? `${Math.round(r * 100)}` : ''}</span>
+                <span className="ckw-bar"><i style={{ height: `${r * 100}%` }} /></span>
               </div>
             )
           })}
         </div>
-        <div className="wk-x">{week.map((d) => <span key={dayKey(d)}>{dayKey(d) === dayKey(today) ? '今' : wd(d)}</span>)}</div>
+        <div className="ckw-x">{week.map((d) => <span key={dayKey(d)}>{dayKey(d) === dayKey(today) ? '今' : wd(d)}</span>)}</div>
       </section>
 
       <section className="block">

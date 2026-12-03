@@ -32,6 +32,13 @@ declare module 'lunar-javascript' {
     getDayInChinese(): string
     getEightChar(): EightChar
     getJieQi(): string
+    getYearInGanZhiExact(): string
+    getMonthInGanZhiExact(): string
+    getPrevJie(wholeDay?: boolean): JieQi
+  }
+  export interface JieQi {
+    getName(): string
+    getSolar(): Solar
   }
   export interface Solar {
     getYear(): number

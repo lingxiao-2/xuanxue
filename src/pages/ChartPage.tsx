@@ -1,4 +1,7 @@
 import { Fragment, useState } from 'react'
+import { KLineView } from '../components/KLineView'
+import { MonthView, WeekView, YearView } from '../components/FortuneViews'
+import type { AppData } from '../lib/store'
 import { Timeline } from '../components/Timeline'
 import { ZiweiGrid } from '../components/ZiweiGrid'
 import { chartsOf } from '../lib/fortune'
@@ -14,7 +17,7 @@ const PILLAR_LABEL = ['年', '月', '日', '时']
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
 const lordCn = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
 
-export function ChartPage({ profile: p }: { profile: Profile }) {
+export function ChartView({ profile: p }: { profile: Profile }) {
   const { bazi } = chartsOf(p)
   const [now] = useState(() => new Date())
   const nowY = yearFrac(now)
@@ -37,7 +40,7 @@ export function ChartPage({ profile: p }: { profile: Profile }) {
   const dasha = v ? currentDasha(v, today) : undefined
 
   return (
-    <div className="page chart">
+    <div className="chart">
       {/* ── 八字 ── */}
       <section className="block first">
         <h3 className="label">八字</h3>
@@ -193,6 +196,27 @@ export function ChartPage({ profile: p }: { profile: Profile }) {
       ) : (
         <p className="soft block">这个档案设了「只看八字和紫微」，西占、印占、七政四余不显示。</p>
       )}
+    </div>
+  )
+}
+
+type Sub = 'chart' | 'week' | 'month' | 'year' | 'kline'
+const SUBS: [Sub, string][] = [['chart', '命盘'], ['week', '下周'], ['month', '每月'], ['year', '流年'], ['kline', 'K线']]
+
+export function ChartPage({ data, update, profile }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; profile: Profile }) {
+  const [sub, setSub] = useState<Sub>('chart')
+  return (
+    <div className="page">
+      <nav className="subnav" role="tablist" aria-label="命盘与运势">
+        {SUBS.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={sub === id} className={sub === id ? 'on' : ''} onClick={() => setSub(id)}>{label}</button>
+        ))}
+      </nav>
+      {sub === 'chart' && <ChartView profile={profile} />}
+      {sub === 'week' && <WeekView data={data} update={update} profile={profile} />}
+      {sub === 'month' && <MonthView profile={profile} />}
+      {sub === 'year' && <YearView profile={profile} />}
+      {sub === 'kline' && <KLineView data={data} update={update} profile={profile} />}
     </div>
   )
 }

@@ -64,6 +64,11 @@ export interface MealEntry { id: string; date: string; slot: MealSlot; text: str
 export type MoodTag = '性格观察' | '心理状态'
 export interface MoodEntry { id: string; at: string; level: MoodLevel; text: string; tags: MoodTag[] }
 
+export interface ProphecyDay { date: string; gz: string; stars: number; label: string; line: string; accurate: Verdict }
+export interface ProphecyRecord { id: string; at: string; profileId: string; profileName: string; days: ProphecyDay[] }
+
+export interface KWeights { bazi: number; zwds: number; vedic: number; year: number }
+
 export interface Guide { done: boolean; steps: [boolean, boolean, boolean] }
 
 export interface AppData {
@@ -77,6 +82,8 @@ export interface AppData {
   meals: MealEntry[]
   moods: MoodEntry[]
   guide: Guide
+  prophecy: ProphecyRecord[]
+  klineWeights: KWeights
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -103,6 +110,7 @@ export function emptyData(): AppData {
   return {
     version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
     savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: defaultGuide(),
+    prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 },
   }
 }
 
@@ -135,6 +143,8 @@ export function normalizeData(v: AppData): AppData {
     checkin: v.checkin && Array.isArray(v.checkin.items) && v.checkin.days && typeof v.checkin.days === 'object' ? v.checkin : defaultCheckin(),
     meals: Array.isArray(v.meals) ? v.meals : [],
     moods: Array.isArray(v.moods) ? v.moods : [],
+    prophecy: Array.isArray(v.prophecy) ? v.prophecy.slice(0, HISTORY_LIMIT) : [],
+    klineWeights: v.klineWeights && typeof v.klineWeights.bazi === 'number' ? v.klineWeights : { bazi: 35, zwds: 25, vedic: 25, year: 15 },
     guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
 }

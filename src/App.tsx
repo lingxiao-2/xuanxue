@@ -45,7 +45,7 @@ export default function App() {
 
       <main>
         {tab === 'today' && <TodayPage profile={profile} />}
-        {tab === 'chart' && <ChartPage profile={profile} />}
+        {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} />}
         {tab === 'me' && <MePage data={data} update={update} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
         {tab === 'log' && <LogPage data={data} update={update} />}

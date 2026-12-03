@@ -4,6 +4,7 @@ import type { AppData } from '../lib/store'
 /** 汇总所有标过「准 / 不准」的记录 */
 export function AccuracyView({ data }: { data: AppData }) {
   const a = accuracyAll([
+    { name: '下周预言', items: data.prophecy.flatMap((r) => r.days) },
     { name: '塔罗', items: data.tarot },
     { name: '梅花易数', items: data.meihua },
   ])
@@ -12,7 +13,7 @@ export function AccuracyView({ data }: { data: AppData }) {
       <section className="block first">
         <h3 className="label">总的准确率</h3>
         {a.rate === null ? (
-          <p className="soft">还没有标过准不准。在「占卜」里每条记录后面点「准 / 不准」，这里就会汇总。</p>
+          <p className="soft">还没有标过准不准。在「命盘 · 下周」存下预言，或在「占卜」的记录后面点「准 / 不准」，这里就会汇总。</p>
         ) : (
           <>
             <p className="acc-big serif">{a.rate}<small>%</small></p>
