@@ -1,15 +1,15 @@
-import { CalendarDays, Layers, NotebookPen, PiggyBank, Settings, SquareCheckBig } from 'lucide-react'
+import { CalendarDays, CircleUserRound, NotebookPen, ScrollText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { TodayPage } from './pages/TodayPage'
 import { useAppData } from './lib/useAppData'
 
-type Tab = 'today' | 'tarot' | 'money' | 'check' | 'mood'
+type Tab = 'today' | 'chart' | 'divine' | 'log' | 'me'
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
-  { id: 'tarot', label: '塔罗', Icon: Layers },
-  { id: 'money', label: '攒钱', Icon: PiggyBank },
-  { id: 'check', label: '打卡', Icon: SquareCheckBig },
-  { id: 'mood', label: '心情', Icon: NotebookPen },
+  { id: 'chart', label: '命盘', Icon: ScrollText },
+  { id: 'divine', label: '占卜', Icon: Sparkles },
+  { id: 'log', label: '记录', Icon: NotebookPen },
+  { id: 'me', label: '我的', Icon: CircleUserRound },
 ]
 
 export default function App() {
@@ -21,9 +21,6 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1 className="serif">玄澈每日簿</h1>
-        <button className="icon-btn" aria-label="设置">
-          <Settings size={20} strokeWidth={1.6} />
-        </button>
       </header>
 
       {tab === 'today' && data.profiles.length > 0 && (
@@ -44,7 +41,7 @@ export default function App() {
 
       <main>
         {tab === 'today' ? <TodayPage profile={profile} /> : <p className="card muted">这一页在确认首页风格后制作。</p>}
-        <footer className="foot">运势按八字和紫微推算，仅供参考</footer>
+        <footer className="foot">运势按命盘推算，仅供参考</footer>
       </main>
 
       <nav className="tabbar" aria-label="主导航">

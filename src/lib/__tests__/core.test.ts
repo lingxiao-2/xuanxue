@@ -95,3 +95,28 @@ describe('吉时', () => {
     expect(BRANCHES[h.find((x) => x.kind === 'caution')!.branch]).toBe('巳')
   })
 })
+
+describe('幸运色 / 方位 / 数字（喜金水）', () => {
+  it('颜色 黑白银深蓝，方位 北西，数字 1 6 4 9', () => {
+    const l = dayFortune(me, parseYmd('2026-12-03')).luck
+    expect([...l.colors].sort()).toEqual(['白', '深蓝', '银', '黑'].sort())
+    expect([...l.directions].sort()).toEqual(['北', '西'].sort())
+    expect([...l.numbers].sort()).toEqual([1, 4, 6, 9])
+  })
+  it('火土重的日子主推水（黑）来压', () => {
+    // 2026-12-08 丙辰：丙火、辰土都是忌
+    const f = dayFortune(me, parseYmd('2026-12-08'))
+    expect(f.pillar.text).toBe('丙辰')
+    expect(f.luck.focus).toBe('水')
+    expect(f.luck.outfit).toContain('黑')
+  })
+})
+
+describe('会遇到什么事', () => {
+  it('3–5 条，且包含流日四化的内容', () => {
+    const f = dayFortune(me, parseYmd('2026-12-02'))
+    expect(f.events.length).toBeGreaterThanOrEqual(3)
+    expect(f.events.length).toBeLessThanOrEqual(5)
+    expect(f.events.join('')).toContain('计划容易被临时打乱') // 戌冲辰
+  })
+})

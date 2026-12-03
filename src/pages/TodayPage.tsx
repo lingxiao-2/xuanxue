@@ -88,6 +88,15 @@ export function TodayPage({ profile }: Props) {
           </div>
         )}
 
+        <section className="events" aria-labelledby="ev-h">
+          <div className="section-label" id="ev-h">会遇到什么事</div>
+          <ol>
+            {f.events.map((e, i) => (
+              <li key={i}><span className="ev-no serif">{CN_NUM[i + 1]}</span><span>{e}</span></li>
+            ))}
+          </ol>
+        </section>
+
         <div className="yiji">
           <div className="yi">
             <em className="serif">宜</em>
@@ -110,6 +119,34 @@ export function TodayPage({ profile }: Props) {
           ))}
         </div>
       </div>
+
+      <section className="card luck-card">
+        <header className="card-head">
+          <h2 className="serif">今日幸运</h2>
+          <span className="muted">按喜用{profile.xi.join('') || '（未设）'}</span>
+        </header>
+        <dl className="luck">
+          <div>
+            <dt>颜色</dt>
+            <dd className="swatches">
+              {f.luck.colors.map((c) => (
+                <span key={c} className={c === f.luck.focusColor ? 'sw on' : 'sw'}>
+                  <i style={{ background: SWATCH[c] ?? 'transparent' }} />{c}
+                </span>
+              ))}
+            </dd>
+          </div>
+          <div>
+            <dt>方位</dt>
+            <dd className="serif big-dd">{f.luck.directions.join(' · ')}</dd>
+          </div>
+          <div>
+            <dt>数字</dt>
+            <dd className="serif big-dd">{f.luck.numbers.join(' · ')}</dd>
+          </div>
+        </dl>
+        <p className="outfit"><b>穿搭</b>{f.luck.outfit}</p>
+      </section>
 
       {zw ? (
         <section className="card ziwei-card">
@@ -167,6 +204,11 @@ export function TodayPage({ profile }: Props) {
       )}
     </div>
   )
+}
+
+const SWATCH: Record<string, string> = {
+  黑: '#111111', 深蓝: '#1d3557', 白: '#ffffff', 银: 'linear-gradient(135deg,#e9ebee,#a9adb3)', 绿: '#2f7d4a', 青: '#2b7a78',
+  红: '#c62a1f', 紫: '#6b3fa0', 黄: '#e0b43a', 咖啡: '#6f4e37',
 }
 
 const fmt = (n: number) => (n > 0 ? `+${n}` : n === 0 ? '±0' : `−${-n}`)

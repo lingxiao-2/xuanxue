@@ -50,7 +50,7 @@ h1, h2 { margin: 0; }
 /* 顶栏 */
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 12px 0 4px;
+  padding: 16px 0 6px;
 }
 .topbar h1 { font-size: 19px; font-weight: 900; letter-spacing: .12em; }
 .icon-btn {
@@ -139,6 +139,28 @@ h1, h2 { margin: 0; }
 .hour.good i { color: var(--red); background: var(--red-soft); }
 .hour.caution { border-style: dashed; }
 .hour.caution i { color: var(--mute); background: var(--soft); }
+
+/* 会遇到什么事 */
+.events ol { list-style: none; margin: 0 0 16px; padding: 0; }
+.events li {
+  display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: baseline;
+  padding: 8px 0; border-top: 1px dashed var(--rule); font-size: 15px; line-height: 1.6;
+}
+.events li:first-child { border-top: 0; padding-top: 0; }
+.ev-no { color: var(--red); font-weight: 900; font-size: 15px; text-align: center; }
+
+/* 今日幸运 */
+.luck { margin: 0; display: grid; gap: 10px; }
+.luck > div { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; }
+.luck dt { font-size: 13px; color: var(--mute); letter-spacing: .2em; }
+.luck dd { margin: 0; }
+.big-dd { font-size: 18px; font-weight: 900; letter-spacing: .04em; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 10px 3px 4px; border: 1px solid var(--rule); border-radius: 99px; }
+.sw i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .45); }
+.sw.on { border-color: var(--red); color: var(--red); }
+.outfit { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; line-height: 1.7; }
+.outfit b { font-family: var(--serif); font-weight: 900; margin-right: 10px; color: var(--red); }
 
 /* 卡片 */
 .card { border: 1px solid var(--rule); border-radius: 12px; padding: 16px; margin-top: 16px; }

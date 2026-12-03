@@ -1,6 +1,8 @@
 /** 把八字评分、紫微流日、吉时组合成某一天的运势 */
 import { paipan, type BaziChart } from './bazi'
-import { BRANCHES, dayPillar, HOUR_RANGES, mod } from './ganzhi'
+import { dayEvents } from './events'
+import { BRANCHES, dayPillar, HOUR_RANGES, mod, STEM_ELEMENT } from './ganzhi'
+import { dayLuck, type DayLuck } from './lucky'
 import type { Profile } from './profile'
 import { buildScoreTable, STAR_LABEL, starsFromScore, type ScoreTable } from './scoring'
 import { liuRi, type LiuRiResult } from './ziwei'
@@ -20,6 +22,8 @@ export interface DayFortune {
   tags: string[]
   hours: HourMark[]
   ziwei?: LiuRiResult
+  events: string[]
+  luck: DayLuck
 }
 
 /** 吉时：按地支分排序，去掉冲日支的时辰，取最高两个；冲日支的标「留心」 */
@@ -75,5 +79,7 @@ export function dayFortune(p: Profile, d: Date): DayFortune {
     tags: [...s.tags, ...b.tags],
     hours: luckyHours(table, pillar.branch),
     ziwei: zw,
+    events: dayEvents(s, b, zw),
+    luck: dayLuck(p.xi, p.ji, pillar.stem, pillar.branch, STEM_ELEMENT[bazi.dayStem]),
   }
 }
