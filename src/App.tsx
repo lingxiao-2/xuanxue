@@ -1,4 +1,4 @@
-import { CalendarDays, CircleUserRound, NotebookPen, ScrollText, Sparkles } from 'lucide-react'
+import { CalendarDays, CircleUserRound, ScrollText } from 'lucide-react'
 import { useState } from 'react'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
@@ -9,11 +9,10 @@ import { Onboarding } from './components/Onboarding'
 import { useAppData } from './lib/useAppData'
 
 type Tab = 'today' | 'chart' | 'divine' | 'log' | 'me'
+// 占卜、记录先从导航隐藏（页面和数据都还在）
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
   { id: 'chart', label: '命盘', Icon: ScrollText },
-  { id: 'divine', label: '占卜', Icon: Sparkles },
-  { id: 'log', label: '记录', Icon: NotebookPen },
   { id: 'me', label: '我的', Icon: CircleUserRound },
 ]
 
@@ -26,7 +25,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
-        {(tab === 'today' || tab === 'chart' || tab === 'divine') && data.profiles.length > 1 && (
+        {(tab === 'chart' || tab === 'divine') && data.profiles.length > 1 && (
           <div className="who" role="tablist" aria-label="看谁的运势">
             {data.profiles.map((p) => (
               <button
@@ -44,7 +43,7 @@ export default function App() {
       </header>
 
       <main>
-        {tab === 'today' && <TodayPage profile={profile} />}
+        {tab === 'today' && <TodayPage data={data} update={update} />}
         {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} />}
         {tab === 'me' && <MePage data={data} update={update} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}

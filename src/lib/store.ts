@@ -84,6 +84,8 @@ export interface AppData {
   guide: Guide
   prophecy: ProphecyRecord[]
   klineWeights: KWeights
+  /** 今日页：对答案（1 准 / 0.5 一半 / 0 不准）、每日一签（签号），按日期 */
+  daily: { verdict: Record<string, number>; qian: Record<string, number> }
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -112,7 +114,7 @@ export function emptyData(): AppData {
   return {
     version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
     savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: readyGuide(),
-    prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 },
+    prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 }, daily: { verdict: {}, qian: {} },
   }
 }
 
@@ -131,6 +133,9 @@ export async function saveData(d: AppData) {
 }
 
 /** 补齐旧数据缺的字段；导入备份时也走这里 */
+const numMap = (o: unknown): Record<string, number> =>
+  o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k, x]) => /^\d{4}-\d\d-\d\d$/.test(k) && typeof x === 'number')) : {}
+
 export function normalizeData(v: AppData): AppData {
   const profiles = v.profiles.map((p) => upgradeMe(normalizeProfile(p)))
   const active = profiles.some((p) => p.id === v.activeProfileId) ? v.activeProfileId : profiles[0].id
@@ -147,6 +152,7 @@ export function normalizeData(v: AppData): AppData {
     moods: Array.isArray(v.moods) ? v.moods : [],
     prophecy: Array.isArray(v.prophecy) ? v.prophecy.slice(0, HISTORY_LIMIT) : [],
     klineWeights: v.klineWeights && typeof v.klineWeights.bazi === 'number' ? v.klineWeights : { bazi: 35, zwds: 25, vedic: 25, year: 15 },
+    daily: { verdict: numMap(v.daily?.verdict), qian: numMap(v.daily?.qian) },
     guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
 }
