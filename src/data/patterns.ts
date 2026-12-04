@@ -31,6 +31,9 @@ export const PATTERNS: Pattern[] = [
   { id: '097', name: '双鱼莲花纹', title: '年年有余', need: '好运', el: '水', say: '双鱼戏莲，年年有余' },
 ]
 
+/** 书法字体子集里收的字（public/fonts/mashanzheng-sub.woff2 就是按这串字从 Google Fonts 取的） */
+export const FONT_CHARS = '出入平安万事如意祥云护佑一帆风顺锦鲤附体财源广进好成双流水龙腾九霄前程似步高升桃花朵月圆良缘天定蝶恋开心想喜上眉梢运连年有余辞旧迎新春大吉元宵团端午康七夕中秋快乐除节立清明夏小暑寒露冬雨惊蛰分谷满芒种至处白霜降雪生日宜忌'
+
 /** 五项运势里哪项最高，就讨哪方面的口彩 */
 const CAT_NEED: Record<string, Need> = { 财运: '财', 学业: '事业', 感情: '感情', 身体: '平安', 人际: '好运' }
 

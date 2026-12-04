@@ -898,14 +898,19 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 @media (prefers-color-scheme: dark) { .today { --dai: #c3cfe6; --gold: #d6b06a; } }
 .today .hero { position: relative; min-height: min(calc(100svh - 120px), 640px); padding-bottom: 8px; display: flex; flex-direction: column; align-items: center; }
 .today .hero .leaf-date { align-self: stretch; position: relative; z-index: 2; }
+@property --ink { syntax: '<percentage>'; inherits: false; initial-value: 58%; }
+.hero-art-wrap { position: relative; width: min(100%, 380px); aspect-ratio: 1 / .94; margin-top: 4px; will-change: transform, opacity; }
 .hero-art {
-  width: min(100%, 380px); aspect-ratio: 1 / .94; margin-top: 4px;
+  position: absolute; inset: 0;
   background: center / cover no-repeat;
-  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
-  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
-  will-change: transform, opacity; animation: artIn 1.2s cubic-bezier(.2, .7, .2, 1) both;
+  --ink: 58%;
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 var(--ink), transparent calc(var(--ink) + 42%));
+  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 var(--ink), transparent calc(var(--ink) + 42%));
+  animation: artIn 1.3s cubic-bezier(.2, .7, .2, 1) both;
 }
-@keyframes artIn { from { opacity: 0; transform: scale(1.06); } }
+.hero-art.is-out { animation: artOut 1s cubic-bezier(.4, 0, .6, 1) both; }
+@keyframes artIn { from { --ink: -42%; opacity: .2; transform: scale(1.04); filter: blur(6px); } }
+@keyframes artOut { to { --ink: 70%; opacity: 0; transform: scale(1.08); filter: blur(10px); } }
 .hero-cal { position: relative; margin-top: clamp(-64px, -15vw, -44px); text-align: center; will-change: transform, opacity; }
 .hero-title { font-family: var(--brush); font-weight: 400; font-size: clamp(56px, 21vw, 84px); line-height: 1.05; letter-spacing: .02em; color: var(--dai); white-space: nowrap; text-shadow: 0 0 18px var(--paper), 0 0 6px var(--paper); }
 .hero-title span { display: inline-block; animation: ink .9s cubic-bezier(.2, .7, .2, 1) both; }
@@ -968,5 +973,6 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .credit a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .hero-art, .hero-title span { animation: none; }
+  .hero-art.is-out { display: none; }
   .today .block, .today .block * { transition: none !important; }
 }

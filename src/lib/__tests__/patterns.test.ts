@@ -25,3 +25,17 @@ describe('pickPattern', () => {
     expect(new Set(PATTERNS.map((p) => p.id)).size).toBe(PATTERNS.length)
   })
 })
+
+describe('specialDay', async () => {
+  const { specialDay, SPECIAL_TITLES } = await import('../../data/special')
+  const { FONT_CHARS } = await import('../../data/patterns')
+  it('节日、节气、生日', () => {
+    expect(specialDay(new Date(2027, 1, 6, 12))?.title).toBe('新春大吉')
+    expect(specialDay(new Date(2026, 11, 22, 12))?.title).toBe('冬至')
+    expect(specialDay(new Date(2026, 11, 4, 12))).toBeNull()
+    expect(specialDay(new Date(2027, 2, 9, 12), '2003-03-09')?.title).toBe('生日快乐')
+  })
+  it('所有口彩的字都在书法字体子集里', () => {
+    for (const t of [...PATTERNS.map((p) => p.title), ...SPECIAL_TITLES, '宜忌']) for (const c of t) expect(FONT_CHARS).toContain(c)
+  })
+})
