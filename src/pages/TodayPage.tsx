@@ -3,7 +3,8 @@ import { useMemo, useRef, useState } from 'react'
 import { Seal } from '../components/Seal'
 import { QIAN } from '../data/today-text'
 import { dayCalc, dayReading } from '../lib/daily'
-import { addDays, ymd } from '../lib/ganzhi'
+import { dayFortune } from '../lib/fortune'
+import { addDays, BRANCHES, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
 type Update = (fn: (d: AppData) => AppData) => void
@@ -13,7 +14,10 @@ const today = () => {
   const n = new Date()
   return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12)
 }
-const SWATCH: Record<string, string> = { 黑: '#141414', 深蓝: '#1d3557', 白: '#ffffff', 银: 'linear-gradient(135deg,#eef0f2,#a4a9b0)' }
+const SWATCH: Record<string, string> = {
+  黑: '#141414', 深蓝: '#1d3557', 白: '#ffffff', 银: 'linear-gradient(135deg,#eef0f2,#a4a9b0)', 绿: '#2f7d4a', 青: '#2b7a78',
+  红: '#c62a1f', 紫: '#6b3fa0', 黄: '#e0b43a', 咖啡: '#6f4e37',
+}
 const VERDICTS: [number, string][] = [[1, '准'], [0.5, '一半'], [0, '不准']]
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -21,12 +25,15 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const me = data.profiles.find((p) => p.isMe) ?? data.profiles[0]
   const chart = me.ziwei
   const [view, setView] = useState(today)
+  // 星级、总评、会遇到的事、宜忌、时辰、幸运：按导入命盘的评分表（原来的算法）
+  const o = useMemo(() => dayFortune(me, view), [me, view])
   const f = useMemo(() => dayCalc(chart, view), [chart, view])
-  const r = useMemo(() => dayReading(f), [f])
+  // 五项运势条、分项细看、紫微流日：参考页的文案，倾向跟着原来的星级走
+  const r = useMemo(() => dayReading({ ...f, sc: o.stemScore + o.branchScore, stars: o.stars }), [f, o])
   const key = ymd(view)
   const todayKey = ymd(today())
   const isToday = key === todayKey
-  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayCalc(chart, d) } }), [chart, view])
+  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }), [me, view])
 
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
@@ -125,9 +132,11 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
             <span className="leaf-lunar-md">{lunar.monthCn}{lunar.dayCn}</span>
           </div>
           <h2 className="leaf-gz serif" aria-label={`${stem}${branch}日`}><span>{stem}</span><span>{branch}</span></h2>
-          <div className="leaf-seal"><Seal stars={f.stars} label={r.starLabel} /></div>
+          <div className="leaf-seal"><Seal stars={o.stars} label={o.starLabel} /></div>
         </div>
-        <p className="leaf-lead">{r.lead}</p>
+        <p className="leaf-line serif">{o.summary}</p>
+        {o.tags.length > 0 && <p className="leaf-meta">{o.tags.join('　')}</p>}
+        <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
       </section>
 
       {/* ── 五项运势 ── */}
@@ -148,7 +157,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       <section className="block">
         <h3 className="label">今天会遇到的事</h3>
         <ol className="events">
-          {r.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
+          {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
         </ol>
       </section>
 
@@ -181,17 +190,17 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
 
       {/* ── 宜忌 ── */}
       <section className="block yiji">
-        <div><span className="yj-mark serif is-yi">宜</span><p>{r.yi.map((t) => <span key={t}>{t}</span>)}</p></div>
-        <div><span className="yj-mark serif">忌</span><p>{r.ji.map((t) => <span key={t}>{t}</span>)}</p></div>
+        <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
+        <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
       </section>
 
       {/* ── 时辰 ── */}
       <section className="block">
         <h3 className="label">时辰</h3>
         <div className="hours">
-          {r.hours.map((h) => (
-            <div key={h.branch} className={`hour${h.good ? '' : ' is-caution'}`}>
-              <b className="serif">{h.branch}</b><span>{h.range}</span><em>{h.good ? '顺' : '留心'}</em>
+          {o.hours.filter((h) => h.kind === 'good' || h.kind === 'caution').map((h) => (
+            <div key={h.branch} className={`hour${h.kind === 'good' ? '' : ' is-caution'}`}>
+              <b className="serif">{BRANCHES[h.branch]}</b><span>{h.range}</span><em>{h.kind === 'good' ? '顺' : '留心'}</em>
             </div>
           ))}
         </div>
@@ -202,13 +211,13 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         <h3 className="label">今日幸运</h3>
         <div className="luck">
           <div className="luck-col">
-            <div className="swatches"><i className="on" style={{ background: SWATCH[r.lucky.color] }} /></div>
-            <span className="luck-cap">{r.lucky.color}</span>
+            <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
+            <span className="luck-cap">{o.luck.colors.join(' ')}</span>
           </div>
-          <div className="luck-col"><b className="num">{r.lucky.number}</b><span className="luck-cap">数字</span></div>
-          <div className="luck-col"><b className="serif">{r.lucky.direction}</b><span className="luck-cap">方位</span></div>
+          <div className="luck-col"><b className="serif">{o.luck.directions.join(' ')}</b><span className="luck-cap">方位</span></div>
+          <div className="luck-col"><b className="num">{o.luck.numbers.join(' ')}</b><span className="luck-cap">数字</span></div>
         </div>
-        <p className="outfit">{r.lucky.attitude}</p>
+        <p className="outfit">{o.luck.outfit}</p>
       </section>
 
       {/* ── 前后七天 ── */}

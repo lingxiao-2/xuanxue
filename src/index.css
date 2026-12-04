@@ -887,4 +887,3 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .block .week { margin-top: 0; padding-top: 0; border-top: 0; }
 .verdict3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .verdict3 .pill { min-height: 44px; }
-.today .hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
