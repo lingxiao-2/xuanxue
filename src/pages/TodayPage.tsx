@@ -18,7 +18,6 @@ const SWATCH: Record<string, string> = {
   黑: '#141414', 深蓝: '#1d3557', 白: '#ffffff', 银: 'linear-gradient(135deg,#eef0f2,#a4a9b0)', 绿: '#2f7d4a', 青: '#2b7a78',
   红: '#c62a1f', 紫: '#6b3fa0', 黄: '#e0b43a', 咖啡: '#6f4e37',
 }
-const CN_NO = '一二三四五六七八九十'
 const VERDICTS: [number, string][] = [[1, '准'], [0.5, '一半'], [0, '不准']]
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -147,9 +146,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           {r.cats.map((c) => (
             <div key={c.name} className="fbar">
               <span>{c.name}</span>
-              <span className="fcells" role="img" aria-label={`${c.name} ${c.value} 分（满分 5）`}>
-                {[1, 2, 3, 4, 5].map((n) => <i key={n} className={c.value >= n ? 'f' : c.value >= n - 0.5 ? 'h' : ''} />)}
-              </span>
+              <span className="fbar-t" role="img" aria-label={`${c.name} ${c.value} 分（满分 5）`}><i style={{ width: `${(c.value / 5) * 100}%` }} /></span>
               <span className="fbar-n">{c.value.toFixed(1)}</span>
             </div>
           ))}
@@ -160,7 +157,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       <section className="block">
         <h3 className="label">今天会遇到的事</h3>
         <ol className="events">
-          {o.events.map((e, i) => <li key={i}><span className="ev-no serif">{CN_NO[i]}</span><span>{e}</span></li>)}
+          {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
         </ol>
       </section>
 
@@ -168,7 +165,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       <section className="block">
         <h3 className="label">分项细看</h3>
         <div className="fdetail">
-          {r.detail.map(([k, t]) => <p key={k}><b className="tagseal serif">{k}</b>{t}</p>)}
+          {r.detail.map(([k, t]) => <p key={k}><b>【{k}】</b>{t}</p>)}
         </div>
       </section>
 
@@ -203,7 +200,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         <div className="hours">
           {o.hours.filter((h) => h.kind === 'good' || h.kind === 'caution').map((h) => (
             <div key={h.branch} className={`hour${h.kind === 'good' ? '' : ' is-caution'}`}>
-              <b className="serif">{BRANCHES[h.branch]}<small>时</small></b><span>{h.range}</span><em>{h.kind === 'good' ? '顺' : '留心'}</em>
+              <b className="serif">{BRANCHES[h.branch]}</b><span>{h.range}</span><em>{h.kind === 'good' ? '顺' : '留心'}</em>
             </div>
           ))}
         </div>
