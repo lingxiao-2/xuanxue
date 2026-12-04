@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { pickPattern } from '../data/patterns'
+import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
 import { dayCalc, dayReading } from '../lib/daily'
 import { dayFortune } from '../lib/fortune'
@@ -37,11 +38,17 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const isToday = key === todayKey
   const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }), [me, view])
 
-  const pat = useMemo(() => pickPattern({
+  const special = useMemo(() => specialDay(view, me.birth?.date), [view, me.birth?.date])
+  const picked = useMemo(() => pickPattern({
     cats: r.cats, stars: o.stars, xi: me.xi, ji: me.ji,
     dayEls: [STEM_ELEMENT[o.pillar.stem], BRANCH_ELEMENT[o.pillar.branch]],
     dayNo: Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5),
   }), [r.cats, o, me.xi, me.ji, view])
+  const pat = special ?? picked
+  /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
+  const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
+  if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
+  const prevArt = art.key === key ? art.prev : null
   const stars = '★★★★★'.slice(0, o.stars) + '☆☆☆☆☆'.slice(0, 5 - o.stars)
 
   /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
@@ -150,12 +157,15 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           </div>
           <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
         </div>
-        <div className="hero-art" ref={artRef} role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
+        <div className="hero-art-wrap" ref={artRef}>
+          {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
+          <div className="hero-art" role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
+        </div>
         <div className="hero-cal" ref={titleRef}>
           <h2 className="hero-title" aria-label={pat.title}>
             {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
           </h2>
-          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{pat.name} · {pat.say}</span></p>
+          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
         </div>
         <div className="hero-info" ref={infoRef}>
           <p className="hero-gz serif" aria-label={`${stem}${branch}日，${o.starLabel}`}>{stem}{branch}<i />{o.starLabel}</p>
