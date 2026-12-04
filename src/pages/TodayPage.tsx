@@ -47,7 +47,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
   const rootRef = useRef<HTMLDivElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
-  const titleRef = useRef<HTMLHeadingElement>(null)
+  const titleRef = useRef<HTMLDivElement>(null)
   const infoRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = rootRef.current
@@ -151,9 +151,17 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
         </div>
         <div className="hero-art" ref={artRef} role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
-        <h2 className="hero-title" ref={titleRef} aria-label={pat.title}>
-          {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
-        </h2>
+        <div className="hero-cal" ref={titleRef}>
+          <p className="hero-say">{pat.name} · {pat.say}</p>
+          <h2 className="hero-title" aria-label={pat.title}>
+            {[pat.title.slice(0, 2), pat.title.slice(2)].map((col, j) => (
+              <span key={j} className="hero-col" aria-hidden>
+                {col.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.2 + (j * 2 + i) * 0.2}s` }}>{c}</span>)}
+              </span>
+            ))}
+          </h2>
+          <span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span>
+        </div>
         <div className="hero-info" ref={infoRef}>
           <p className="hero-gz serif" aria-label={`${stem}${branch}日，${o.starLabel}`}>{stem}{branch}<i />{o.starLabel}</p>
           <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${o.stars}星`}>{stars}</b></p>
@@ -311,7 +319,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       </section>
       <p className="credit">
         纹样图片：<a href="https://github.com/dososo/chinese-traditional-patterns" target="_blank" rel="noreferrer">dososo/chinese-traditional-patterns</a>（CC BY-NC 4.0，有裁剪）<br />
-        回纹角：enhaopang-dot/chinese-patterns（MIT） · 书法字：刘建毛草（OFL） · 滑动：Lenis（MIT）
+        回纹角：enhaopang-dot/chinese-patterns（MIT） · 书法字：马善政（OFL） · 滑动：Lenis（MIT）
       </p>
     </div>
   )
