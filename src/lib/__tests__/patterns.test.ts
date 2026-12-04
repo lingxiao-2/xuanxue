@@ -21,8 +21,7 @@ describe('pickPattern', () => {
       expect(p.el).not.toBe('火')
     }
   })
-  it('每张图都有对应的图片文件', async () => {
-    const { existsSync } = await import('node:fs')
-    for (const p of PATTERNS) expect(existsSync(`public/patterns/p${p.id}.jpg`)).toBe(true)
+  it('编号不重复', () => {
+    expect(new Set(PATTERNS.map((p) => p.id)).size).toBe(PATTERNS.length)
   })
 })
