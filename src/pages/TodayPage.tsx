@@ -5,9 +5,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { pickPattern } from '../data/patterns'
 import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
+import { accOf, adjustOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
 import { dayCalc, dayReading } from '../lib/daily'
+import { STAR_LABEL } from '../lib/scoring'
+import { EVENTS, pickDays } from '../lib/zeri'
 import { dayFortune } from '../lib/fortune'
-import { addDays, BRANCH_ELEMENT, BRANCHES, STEM_ELEMENT, ymd } from '../lib/ganzhi'
+import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
 type Update = (fn: (d: AppData) => AppData) => void
@@ -30,13 +33,17 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const [view, setView] = useState(today)
   // 星级、总评、会遇到的事、宜忌、时辰、幸运：按导入命盘的评分表（原来的算法）
   const o = useMemo(() => dayFortune(me, view), [me, view])
+  /* 越用越准：拿对过答案的日子校准 */
+  const cal = useMemo(() => calibrate(Object.entries(data.daily.verdict).map(([k, v]) => ({ o: dayFortune(me, parseYmd(k)), v, dir: data.daily.dir[k] }))), [me, data.daily.verdict, data.daily.dir])
+  const ad = adjustOf(o, cal)
+  const shownStars = adjustedStars(o, cal)
   const f = useMemo(() => dayCalc(chart, view), [chart, view])
   // 五项运势条、分项细看、紫微流日：参考页的文案，倾向跟着原来的星级走
   const r = useMemo(() => dayReading({ ...f, sc: o.stemScore + o.branchScore, stars: o.stars }), [f, o])
   const key = ymd(view)
   const todayKey = ymd(today())
   const isToday = key === todayKey
-  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }), [me, view])
+  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }).map((w) => ({ ...w, s: adjustedStars(w.f, cal) })), [me, view, cal])
 
   const special = useMemo(() => specialDay(view, me.birth?.date), [view, me.birth?.date])
   const picked = useMemo(() => pickPattern({
@@ -49,7 +56,8 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
   if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
   const prevArt = art.key === key ? art.prev : null
-  const stars = '★★★★★'.slice(0, o.stars) + '☆☆☆☆☆'.slice(0, 5 - o.stars)
+  const stars = '★★★★★'.slice(0, shownStars) + '☆☆☆☆☆'.slice(0, 5 - shownStars)
+  const starLabel = STAR_LABEL[shownStars]
 
   /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
   const rootRef = useRef<HTMLDivElement>(null)
@@ -134,8 +142,24 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
     const verdict = { ...d.daily.verdict }
     if (verdict[key] === n) delete verdict[key]
     else verdict[key] = n
-    return { ...d, daily: { ...d.daily, verdict } }
+    const dir = { ...d.daily.dir }
+    if (verdict[key] !== 0 && verdict[key] !== 0.5) delete dir[key]
+    return { ...d, daily: { ...d.daily, verdict, dir } }
   })
+  const dv = data.daily.dir[key]
+  const setDir = (n: number) => update((d) => {
+    const dir = { ...d.daily.dir }
+    if (dir[key] === n) delete dir[key]
+    else dir[key] = n
+    return { ...d, daily: { ...d.daily, dir } }
+  })
+  const rules = topRules(cal)
+  /* 择日 */
+  const [ev, setEv] = useState<string | null>(null)
+  const zr = useMemo(() => {
+    const e = EVENTS.find((x) => x.id === ev)
+    return e ? { e, ...pickDays(me, today(), e, cal) } : null
+  }, [ev, me, cal])
 
   const stem = f.pillar.text[0]
   const branch = f.pillar.text[1]
@@ -168,14 +192,15 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
         </div>
         <div className="hero-info" ref={infoRef}>
-          <p className="hero-gz serif" aria-label={`${stem}${branch}日，${o.starLabel}`}>{stem}{branch}<i />{o.starLabel}</p>
-          <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${o.stars}星`}>{stars}</b></p>
+          <p className="hero-gz serif" aria-label={`${stem}${branch}日，${starLabel}`}>{stem}{branch}<i />{starLabel}</p>
+          <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${shownStars}星`}>{stars}</b></p>
         </div>
       </section>
 
       <section className="block lead-block">
         <p className="leaf-line serif">{o.summary}</p>
         {o.tags.length > 0 && <p className="leaf-meta">{o.tags.join('　')}</p>}
+        {ad.adj !== 0 && <p className="calib-note">按你 {cal.days} 天的反馈{ad.adj > 0 ? '上调' : '下调'}一级 · {ad.why.join('，')}</p>}
         <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
       </section>
 
@@ -298,15 +323,44 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       <section className="block">
         <h3 className="label">前后七天</h3>
         <nav className="week" aria-label="前后七天">
-          {week.map(({ k, d, f: wf }) => (
+          {week.map(({ k, d, f: wf, s: ws }) => (
             <button key={k} className={k === 0 ? 'on' : ''} aria-current={k === 0 ? 'date' : undefined} onClick={() => setView(d)}>
               <span className="wk">{ymd(d) === todayKey ? '今' : `${d.getMonth() + 1}/${d.getDate()}`}</span>
               <span className="wg serif">{wf.pillar.text}</span>
-              <span className="dots" aria-label={`${wf.stars}星`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < wf.stars ? 'f' : ''} />)}</span>
+              <span className="dots" aria-label={`${ws}星`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < ws ? 'f' : ''} />)}</span>
             </button>
           ))}
         </nav>
         <button className="btn btn-quiet btn-wide gap-top" disabled={isToday} onClick={() => setView(today())}>{isToday ? '正在看今天' : '回到今天'}</button>
+      </section>
+
+      {/* ── 择日 ── */}
+      <section className="block">
+        <h3 className="label">择日</h3>
+        <p className="soft">有件事要定日子？选一件，从今天起往后 60 天里挑。</p>
+        <div className="zr-ev" role="group" aria-label="选事情">
+          {EVENTS.map((e) => <button key={e.id} className={ev === e.id ? 'on' : ''} aria-pressed={ev === e.id} onClick={() => setEv(ev === e.id ? null : e.id)}>{e.name}</button>)}
+        </div>
+        {zr && (
+          <div className="zr">
+            <h4 className="sub-label">{zr.e.name}最好的日子</h4>
+            {zr.best.length ? zr.best.map((p) => (
+              <button key={+p.date} className="zr-day" onClick={() => setView(p.date)}>
+                <span className="zr-date serif">{p.date.getMonth() + 1}月{p.date.getDate()}日<small>周{WEEK[p.date.getDay()]} · {p.o.pillar.text}</small></span>
+                <span className="zr-why">{p.good.join('；')}{p.bad.length ? <em>　小心：{p.bad.join('；')}</em> : null}</span>
+              </button>
+            )) : <p className="soft">这 60 天没有特别合适的，挑个平稳日就行。</p>}
+            {zr.avoid.length > 0 && <>
+              <h4 className="sub-label">尽量避开</h4>
+              {zr.avoid.map((p) => (
+                <button key={+p.date} className="zr-day is-bad" onClick={() => setView(p.date)}>
+                  <span className="zr-date serif">{p.date.getMonth() + 1}月{p.date.getDate()}日<small>周{WEEK[p.date.getDay()]} · {p.o.pillar.text}</small></span>
+                  <span className="zr-why">{p.bad.join('；')}</span>
+                </button>
+              ))}
+            </>}
+          </div>
+        )}
       </section>
 
       {/* ── 对答案 ── */}
@@ -318,9 +372,22 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
             <div className="verdict3" role="group" aria-label="准不准">
               {VERDICTS.map(([n, t]) => <button key={t} className={`pill${v === n ? ' on' : ''}`} aria-pressed={v === n} onClick={() => setVerdict(n)}>{t}</button>)}
             </div>
+            {(v === 0 || v === 0.5) && (
+              <div className="dir-ask">
+                <span>实际比说的</span>
+                {([[1, '更好'], [-1, '更差']] as const).map(([n, t]) => <button key={t} className={dv === n ? 'on' : ''} aria-pressed={dv === n} onClick={() => setDir(n)}>{t}</button>)}
+              </div>
+            )}
           </>
         )}
         <p className="soft f-hint gap-top">{vals.length ? `已经对了 ${vals.length} 天答案，准确率 ${acc}%（一半算半个）` : '还没对过答案'}</p>
+        <h4 className="sub-label">对你最灵的规律</h4>
+        {rules.best.length ? (
+          <ol className="rules">
+            {rules.best.map((s) => <li key={s.key}><b className="serif">{s.key}</b><span>{s.n} 天里准 {Math.round(accOf(s) * 100)}%</span></li>)}
+          </ol>
+        ) : <p className="soft">每条规律至少碰上 3 次才看得出灵不灵。多对几天答案，这里就会列出对你最准的三条；「不准」时再点一下实际更好还是更差，往后的星级会照你的情况调。</p>}
+        {rules.worst.length > 0 && <p className="soft gap-top">对你不太灵的：{rules.worst.map((s) => `${s.key}（准 ${Math.round(accOf(s) * 100)}%）`).join('、')}</p>}
       </section>
       <p className="credit">
         纹样图片：<a href="https://github.com/dososo/chinese-traditional-patterns" target="_blank" rel="noreferrer">dososo/chinese-traditional-patterns</a>（CC BY-NC 4.0，有裁剪）<br />
