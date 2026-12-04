@@ -625,7 +625,7 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .sv-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--ink); }
 .sv-bar > span { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px; background: var(--mute); }
 .sv-bar > span.reached { background: var(--red); }
-.sv-bar > span em { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--mute); white-space: nowrap; }
+.sv-bar > span em { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--mute); white-space: nowrap; font-family: var(--serif); }
 .sv-bar > span:last-child em { transform: translateX(-100%); }
 .sv-bar > span.reached em { color: var(--red); }
 .sv-hint { font-size: 13px; color: var(--ink-2); line-height: 1.8; margin-bottom: 18px; }
@@ -890,11 +890,11 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 
 /* ════ 今日页：吉祥纹样 + 书法口彩 + 往下滑的动效 ════
    颜色只用黛蓝（水）和金（金），都是喜用；不用朱红
-   书法字体：刘建毛草（Google Fonts，OFL），只取了用到的几十个字，放在 public/fonts
+   书法字体：马善政（Google Fonts，OFL），只取了用到的几十个字，放在 public/fonts
    回纹角：enhaopang-dot/chinese-patterns（MIT）
    纹样图：dososo/chinese-traditional-patterns（CC BY-NC 4.0） */
-@font-face { font-family: 'LJMC'; src: url('/fonts/liujianmaocao-sub.woff2') format('woff2'); font-display: swap; }
-.today { --dai: #1f2f4d; --gold: #b8892c; --red: var(--gold); --red-soft: rgb(184 137 44 / .1); --brush: 'LJMC', 'Liu Jian Mao Cao', var(--serif); }
+@font-face { font-family: 'MSZ'; src: url('/fonts/mashanzheng-sub.woff2') format('woff2'); font-display: swap; }
+.today { --dai: #1f2f4d; --gold: #b8892c; --red: var(--gold); --red-soft: rgb(184 137 44 / .1); --brush: 'MSZ', 'Ma Shan Zheng', 'STKaiti', 'KaiTi', var(--serif); }
 @media (prefers-color-scheme: dark) { .today { --dai: #c3cfe6; --gold: #d6b06a; } }
 .today .hero { position: relative; min-height: min(calc(100svh - 120px), 640px); padding-bottom: 8px; display: flex; flex-direction: column; align-items: center; }
 .today .hero .leaf-date { align-self: stretch; position: relative; z-index: 2; }
@@ -906,9 +906,13 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
   will-change: transform, opacity; animation: artIn 1.2s cubic-bezier(.2, .7, .2, 1) both;
 }
 @keyframes artIn { from { opacity: 0; transform: scale(1.06); } }
-.hero-title { margin-top: -6px; font-family: var(--brush); font-weight: 400; font-size: clamp(46px, 14vw, 60px); line-height: 1.1; color: var(--dai); letter-spacing: .04em; will-change: transform, opacity; }
+.hero-cal { position: relative; margin-top: clamp(-64px, -15vw, -44px); text-align: center; will-change: transform, opacity; }
+.hero-title { font-family: var(--brush); font-weight: 400; font-size: clamp(56px, 21vw, 84px); line-height: 1.05; letter-spacing: .02em; color: var(--dai); white-space: nowrap; text-shadow: 0 0 18px var(--paper), 0 0 6px var(--paper); }
 .hero-title span { display: inline-block; animation: ink .9s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes ink { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.hero-sub { margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .3em; color: var(--mute); }
+.hero-seal { flex: none; width: 24px; padding: 4px 0; background: var(--dai); color: #e3c27a; font-size: 11px; letter-spacing: 0; line-height: 1.2; text-align: center; }
+@media (prefers-color-scheme: dark) { .hero-seal { background: #1f2f4d; } }
 .hero-info { margin-top: 18px; text-align: center; }
 .hero-gz { font-size: 16px; font-weight: 600; letter-spacing: .5em; padding-left: .5em; }
 .hero-gz i { display: inline-block; width: 20px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 12px 0 4px; }
