@@ -887,3 +887,82 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .block .week { margin-top: 0; padding-top: 0; border-top: 0; }
 .verdict3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
 .verdict3 .pill { min-height: 44px; }
+
+/* ════ 今日页：吉祥纹样 + 书法口彩 + 往下滑的动效 ════
+   颜色只用黛蓝（水）和金（金），都是喜用；不用朱红
+   书法字体：刘建毛草（Google Fonts，OFL），只取了用到的几十个字，放在 public/fonts
+   回纹角：enhaopang-dot/chinese-patterns（MIT）
+   纹样图：dososo/chinese-traditional-patterns（CC BY-NC 4.0） */
+@font-face { font-family: 'LJMC'; src: url('/fonts/liujianmaocao-sub.woff2') format('woff2'); font-display: swap; }
+.today { --dai: #1f2f4d; --gold: #b8892c; --red: var(--gold); --red-soft: rgb(184 137 44 / .1); --brush: 'LJMC', 'Liu Jian Mao Cao', var(--serif); }
+@media (prefers-color-scheme: dark) { .today { --dai: #c3cfe6; --gold: #d6b06a; } }
+.today .hero { position: relative; min-height: min(calc(100svh - 120px), 640px); padding-bottom: 8px; display: flex; flex-direction: column; align-items: center; }
+.today .hero .leaf-date { align-self: stretch; position: relative; z-index: 2; }
+.hero-art {
+  width: min(100%, 380px); aspect-ratio: 1 / .94; margin-top: 4px;
+  background: center / cover no-repeat;
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+  will-change: transform, opacity; animation: artIn 1.2s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes artIn { from { opacity: 0; transform: scale(1.06); } }
+.hero-title { margin-top: -6px; font-family: var(--brush); font-weight: 400; font-size: clamp(46px, 14vw, 60px); line-height: 1.1; color: var(--dai); letter-spacing: .04em; will-change: transform, opacity; }
+.hero-title span { display: inline-block; animation: ink .9s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes ink { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.hero-info { margin-top: 18px; text-align: center; }
+.hero-gz { font-size: 16px; font-weight: 600; letter-spacing: .5em; padding-left: .5em; }
+.hero-gz i { display: inline-block; width: 20px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 12px 0 4px; }
+.hero-m { margin-top: 8px; font-size: 12px; letter-spacing: .24em; color: var(--mute); }
+.hero-m b { color: var(--gold); font-weight: 400; letter-spacing: .12em; }
+.today .lead-block .leaf-line { margin-top: 0; }
+
+/* 小标题：像一笔写出来，后面的金线跟着画出去 */
+.today .label { color: var(--dai); font-weight: 600; font-size: 13px; }
+.today .label::before { display: none; }
+.today .label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold), transparent); transform-origin: left; }
+.today .block { transition: opacity .9s, transform .9s cubic-bezier(.2, .7, .2, 1); }
+.today .block:not([data-in]) { opacity: 0; transform: translateY(26px); }
+.today .block:not([data-in]) .label { clip-path: inset(0 100% 0 0); }
+.today .block:not([data-in]) .label::after { transform: scaleX(0); }
+.today .block .label { transition: clip-path 1s .15s cubic-bezier(.6, 0, .2, 1); }
+.today .block .label::after { transition: transform 1.2s .45s cubic-bezier(.6, 0, .2, 1); }
+.today .fbar-t i { background: var(--dai); transform-origin: left; transition: transform 1.4s .3s cubic-bezier(.2, .7, .2, 1); }
+.today .fbar.is-top .fbar-t i { background: var(--gold); }
+.today .block:not([data-in]) .fbar-t i { transform: scaleX(0); }
+.today .yj-mark { font-family: var(--brush); font-weight: 400; font-size: 44px; color: var(--dai); transition: opacity 1s .3s, transform 1.2s .3s cubic-bezier(.2, .7, .2, 1); }
+.today .yj-mark.is-yi { color: var(--dai); }
+.today .block:not([data-in]) .yj-mark { opacity: 0; transform: scale(1.3); }
+.today .poem span { transition: opacity .8s; }
+.today .poem span + span { transition-delay: .6s; }
+.today .block:not([data-in]) .poem span { opacity: 0; }
+
+/* 回纹按钮 */
+.today .btn-primary, .today .btn-quiet, .today .verdict3 {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 202 202'%3E%3Cg transform='rotate%280 100 100%29'%3E%3Cpath d='M0.0 0.0 L0.0 120.0 L120.0 120.0 L120.0 0.0 L0.0 0.0 M10.0 10.0 L110.0 10.0 L110.0 110.0 L10.0 110.0 L10.0 10.0 M132.5 40.0 L132.5 132.5 L40.0 132.5 L40.0 192.5 L75.0 192.5 L75.0 167.5 L90.0 167.5 L90.0 200.0 L100.0 200.0 L100.0 157.5 L65.0 157.5 L65.0 182.5 L50.0 182.5 L50.0 142.5 L142.5 142.5 L142.5 50.0 L182.5 50.0 L182.5 65.0 L157.5 65.0 L157.5 100.0 L200.0 100.0 L200.0 90.0 L167.5 90.0 L167.5 75.0 L192.5 75.0 L192.5 40.0 L132.5 40.0' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 202 202'%3E%3Cg transform='rotate%2890 100 100%29'%3E%3Cpath d='M0.0 0.0 L0.0 120.0 L120.0 120.0 L120.0 0.0 L0.0 0.0 M10.0 10.0 L110.0 10.0 L110.0 110.0 L10.0 110.0 L10.0 10.0 M132.5 40.0 L132.5 132.5 L40.0 132.5 L40.0 192.5 L75.0 192.5 L75.0 167.5 L90.0 167.5 L90.0 200.0 L100.0 200.0 L100.0 157.5 L65.0 157.5 L65.0 182.5 L50.0 182.5 L50.0 142.5 L142.5 142.5 L142.5 50.0 L182.5 50.0 L182.5 65.0 L157.5 65.0 L157.5 100.0 L200.0 100.0 L200.0 90.0 L167.5 90.0 L167.5 75.0 L192.5 75.0 L192.5 40.0 L132.5 40.0' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 202 202'%3E%3Cg transform='rotate%28270 100 100%29'%3E%3Cpath d='M0.0 0.0 L0.0 120.0 L120.0 120.0 L120.0 0.0 L0.0 0.0 M10.0 10.0 L110.0 10.0 L110.0 110.0 L10.0 110.0 L10.0 10.0 M132.5 40.0 L132.5 132.5 L40.0 132.5 L40.0 192.5 L75.0 192.5 L75.0 167.5 L90.0 167.5 L90.0 200.0 L100.0 200.0 L100.0 157.5 L65.0 157.5 L65.0 182.5 L50.0 182.5 L50.0 142.5 L142.5 142.5 L142.5 50.0 L182.5 50.0 L182.5 65.0 L157.5 65.0 L157.5 100.0 L200.0 100.0 L200.0 90.0 L167.5 90.0 L167.5 75.0 L192.5 75.0 L192.5 40.0 L132.5 40.0' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 202 202'%3E%3Cg transform='rotate%28180 100 100%29'%3E%3Cpath d='M0.0 0.0 L0.0 120.0 L120.0 120.0 L120.0 0.0 L0.0 0.0 M10.0 10.0 L110.0 10.0 L110.0 110.0 L10.0 110.0 L10.0 10.0 M132.5 40.0 L132.5 132.5 L40.0 132.5 L40.0 192.5 L75.0 192.5 L75.0 167.5 L90.0 167.5 L90.0 200.0 L100.0 200.0 L100.0 157.5 L65.0 157.5 L65.0 182.5 L50.0 182.5 L50.0 142.5 L142.5 142.5 L142.5 50.0 L182.5 50.0 L182.5 65.0 L157.5 65.0 L157.5 100.0 L200.0 100.0 L200.0 90.0 L167.5 90.0 L167.5 75.0 L192.5 75.0 L192.5 40.0 L132.5 40.0' fill='%23000' stroke='%23000' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+.today .btn-primary, .today .btn-quiet { position: relative; border-radius: 0; letter-spacing: .4em; padding: 0 30px 0 36px; min-height: 48px; font-family: var(--serif); }
+.today .btn-primary { background: var(--dai); border-color: var(--dai); color: #e3c27a; }
+@media (prefers-color-scheme: dark) { .today .btn-primary { background: #1f2f4d; border-color: #1f2f4d; } }
+.today .btn-quiet { border: 1px solid color-mix(in srgb, var(--dai) 55%, transparent); color: var(--dai); }
+.today .btn-primary::before, .today .btn-quiet::before { content: ''; position: absolute; inset: 4px; border: 1px solid currentColor; opacity: .5; pointer-events: none; }
+.today .btn-primary::after, .today .btn-quiet::after, .today .verdict3::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--gold);
+  -webkit-mask: var(--corner); mask: var(--corner);
+  -webkit-mask-size: 12px; mask-size: 12px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: 0 0, 100% 0, 0 100%, 100% 100%; mask-position: 0 0, 100% 0, 0 100%, 100% 100%;
+}
+.today .btn-quiet::after { background: var(--dai); }
+.today .btn:active { transform: scale(.97); }
+.today .btn:disabled { opacity: .35; }
+.today .verdict3 { position: relative; gap: 0; border: 1px solid var(--dai); outline: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); outline-offset: 3px; margin: 14px 4px 0; }
+.today .verdict3::after { inset: -4px; }
+.today .verdict3 .pill { border-radius: 0; border: 0; min-height: 46px; font-family: var(--serif); letter-spacing: .3em; color: var(--dai); transition: background .3s, color .3s; }
+.today .verdict3 .pill + .pill { border-left: 1px solid var(--dai); }
+.today .verdict3 .pill.on { background: var(--dai); color: var(--paper); }
+@media (prefers-color-scheme: light) { .today .verdict3 .pill.on { color: #e3c27a; } }
+.credit { margin-top: 40px; font-size: 11px; line-height: 1.8; color: var(--mute); text-align: center; }
+.credit a { color: inherit; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-art, .hero-title span { animation: none; }
+  .today .block, .today .block * { transition: none !important; }
+}
