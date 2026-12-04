@@ -979,7 +979,6 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 
 /* 择日 · 越用越准 */
 .today .sub-label { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--gold); letter-spacing: .1em; }
-.today .calib-note { margin-top: 8px; text-align: center; font-size: 13px; color: var(--gold); line-height: 1.6; }
 .today .zr-ev { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 4px; }
 .today .zr-ev button, .today .dir-ask button { min-height: 40px; font-family: var(--serif); font-size: 16px; color: var(--dai); border-bottom: 1px solid transparent; }
 .today .zr-ev button.on, .today .dir-ask button.on { border-bottom-color: var(--gold); color: var(--gold); font-weight: 600; }

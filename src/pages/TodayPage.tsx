@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { pickPattern } from '../data/patterns'
 import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
-import { accOf, adjustOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
+import { accOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
 import { dayCalc, dayReading } from '../lib/daily'
 import { STAR_LABEL } from '../lib/scoring'
 import { EVENTS, pickDays } from '../lib/zeri'
@@ -35,7 +35,6 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const o = useMemo(() => dayFortune(me, view), [me, view])
   /* 越用越准：拿对过答案的日子校准 */
   const cal = useMemo(() => calibrate(Object.entries(data.daily.verdict).map(([k, v]) => ({ o: dayFortune(me, parseYmd(k)), v, dir: data.daily.dir[k] }))), [me, data.daily.verdict, data.daily.dir])
-  const ad = adjustOf(o, cal)
   const shownStars = adjustedStars(o, cal)
   const f = useMemo(() => dayCalc(chart, view), [chart, view])
   // 五项运势条、分项细看、紫微流日：参考页的文案，倾向跟着原来的星级走
@@ -199,8 +198,6 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
 
       <section className="block lead-block">
         <p className="leaf-line serif">{o.summary}</p>
-        {o.tags.length > 0 && <p className="leaf-meta">{o.tags.join('　')}</p>}
-        {ad.adj !== 0 && <p className="calib-note">按你 {cal.days} 天的反馈{ad.adj > 0 ? '上调' : '下调'}一级 · {ad.why.join('，')}</p>}
         <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
       </section>
 
