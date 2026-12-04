@@ -152,15 +152,10 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         </div>
         <div className="hero-art" ref={artRef} role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
         <div className="hero-cal" ref={titleRef}>
-          <p className="hero-say">{pat.name} · {pat.say}</p>
           <h2 className="hero-title" aria-label={pat.title}>
-            {[pat.title.slice(0, 2), pat.title.slice(2)].map((col, j) => (
-              <span key={j} className="hero-col" aria-hidden>
-                {col.split('').map((c, i) => <span key={i} style={{ animationDelay: `${0.2 + (j * 2 + i) * 0.2}s` }}>{c}</span>)}
-              </span>
-            ))}
+            {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
           </h2>
-          <span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span>
+          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{pat.name} · {pat.say}</span></p>
         </div>
         <div className="hero-info" ref={infoRef}>
           <p className="hero-gz serif" aria-label={`${stem}${branch}日，${o.starLabel}`}>{stem}{branch}<i />{o.starLabel}</p>
