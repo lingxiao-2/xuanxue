@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
-import { Seal } from '../components/Seal'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { pickPattern } from '../data/patterns'
 import { QIAN } from '../data/today-text'
 import { dayCalc, dayReading } from '../lib/daily'
 import { dayFortune } from '../lib/fortune'
-import { addDays, BRANCHES, ymd } from '../lib/ganzhi'
+import { addDays, BRANCH_ELEMENT, BRANCHES, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
 type Update = (fn: (d: AppData) => AppData) => void
@@ -34,6 +36,62 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const todayKey = ymd(today())
   const isToday = key === todayKey
   const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }), [me, view])
+
+  const pat = useMemo(() => pickPattern({
+    cats: r.cats, stars: o.stars, xi: me.xi, ji: me.ji,
+    dayEls: [STEM_ELEMENT[o.pillar.stem], BRANCH_ELEMENT[o.pillar.branch]],
+    dayNo: Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5),
+  }), [r.cats, o, me.xi, me.ji, view])
+  const stars = '★★★★★'.slice(0, o.stars) + '☆☆☆☆☆'.slice(0, 5 - o.stars)
+
+  /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
+  const rootRef = useRef<HTMLDivElement>(null)
+  const artRef = useRef<HTMLDivElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const infoRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const still = reduced()
+    const blocks = root.querySelectorAll<HTMLElement>('.block')
+    let io: IntersectionObserver | undefined
+    if (still || !('IntersectionObserver' in window)) blocks.forEach((b) => { b.dataset.in = '1' })
+    else {
+      io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { (e.target as HTMLElement).dataset.in = '1'; io?.unobserve(e.target) }
+      }), { threshold: 0.18 })
+      blocks.forEach((b) => io?.observe(b))
+    }
+    if (still) return () => io?.disconnect()
+    const fx = (y: number) => {
+      const h = window.innerHeight
+      if (y > h * 1.2) return
+      const k = Math.min(1, Math.max(0, y / h))
+      const art = artRef.current, title = titleRef.current, info = infoRef.current
+      if (art) { art.style.transform = `translate3d(0,${y * 0.3}px,0) scale(${1 + k * 0.15})`; art.style.opacity = String(Math.max(0, 1 - k * 1.2)) }
+      if (title) { title.style.transform = `translate3d(0,${y * 0.25}px,0)`; title.style.opacity = String(Math.max(0, 1 - k * 1.8)) }
+      if (info) info.style.opacity = String(Math.max(0, 1 - k * 2.4))
+    }
+    let lenis: Lenis | undefined
+    let raf = 0
+    const onScroll = () => fx(window.scrollY)
+    try {
+      lenis = new Lenis({ lerp: 0.08, smoothWheel: true, syncTouch: true })
+      lenis.on('scroll', (l: Lenis) => fx(l.scroll))
+      const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop) }
+      raf = requestAnimationFrame(loop)
+    } catch {
+      lenis = undefined
+      window.addEventListener('scroll', onScroll, { passive: true })
+    }
+    fx(window.scrollY)
+    return () => {
+      io?.disconnect()
+      cancelAnimationFrame(raf)
+      lenis?.destroy()
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [])
 
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onTouchStart = (e: React.TouchEvent) => {
@@ -77,43 +135,9 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const lunar = f.lunar
 
   return (
-    <div className="today" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {/* ── 每日一签 ── */}
-      <section className="block qian first">
-        <h3 className="label">每日一签</h3>
-        {q === undefined ? (
-          <div className="qian-ask">
-            <div className={`tube${shaking ? ' shake' : ''}`} aria-hidden>
-              <div className="sticks"><i style={{ height: 40 }} /><i style={{ height: 52 }} /><i style={{ height: 34 }} /><i style={{ height: 48 }} /><i style={{ height: 38 }} /></div>
-              <div className="tube-body serif">签</div>
-            </div>
-            <div>
-              {isToday ? (
-                <>
-                  <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
-                  <p className="soft f-hint gap-top">每天只能求一签，心里想着今天的事再摇。</p>
-                </>
-              ) : (
-                <p className="soft">{key > todayKey ? '到了这一天再来求签。' : '这一天没有求签。'}</p>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="qian-res" aria-live="polite">
-            <div className="poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
-              <span>{QIAN[q][2]}</span>
-              <span>{QIAN[q][3]}</span>
-            </div>
-            <div className="qian-txt">
-              <p><span className={`lv serif lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}</span><b className="serif">第{q + 1}签 · {QIAN[q][1]}</b></p>
-              <p><span className="soft">解曰：</span>{QIAN[q][4]}</p>
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* ── 黄历页 ── */}
-      <section className="leaf" key={key}>
+    <div className="today" ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      {/* ── 顶部：一幅吉祥纹样 + 今天的口彩 ── */}
+      <section className="hero" key={key}>
         <div className="leaf-date">
           <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
           <div className="leaf-greg">
@@ -126,14 +150,17 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           </div>
           <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
         </div>
-        <div className="leaf-body">
-          <div className="leaf-lunar serif" aria-label={lunar.label}>
-            <span>{lunar.yearGz}年</span>
-            <span className="leaf-lunar-md">{lunar.monthCn}{lunar.dayCn}</span>
-          </div>
-          <h2 className="leaf-gz serif" aria-label={`${stem}${branch}日`}><span>{stem}</span><span>{branch}</span></h2>
-          <div className="leaf-seal"><Seal stars={o.stars} label={o.starLabel} /></div>
+        <div className="hero-art" ref={artRef} role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
+        <h2 className="hero-title" ref={titleRef} aria-label={pat.title}>
+          {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
+        </h2>
+        <div className="hero-info" ref={infoRef}>
+          <p className="hero-gz serif" aria-label={`${stem}${branch}日，${o.starLabel}`}>{stem}{branch}<i />{o.starLabel}</p>
+          <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${o.stars}星`}>{stars}</b></p>
         </div>
+      </section>
+
+      <section className="block lead-block">
         <p className="leaf-line serif">{o.summary}</p>
         {o.tags.length > 0 && <p className="leaf-meta">{o.tags.join('　')}</p>}
         <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
@@ -144,7 +171,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         <h3 className="label">今日运势</h3>
         <div className="fbars">
           {r.cats.map((c) => (
-            <div key={c.name} className="fbar">
+            <div key={c.name} className={`fbar${c.value === Math.max(...r.cats.map((x) => x.value)) ? ' is-top' : ''}`}>
               <span>{c.name}</span>
               <span className="fbar-t" role="img" aria-label={`${c.name} ${c.value} 分（满分 5）`}><i style={{ width: `${(c.value / 5) * 100}%` }} /></span>
               <span className="fbar-n">{c.value.toFixed(1)}</span>
@@ -192,6 +219,40 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       <section className="block yiji">
         <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
         <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
+      </section>
+
+      {/* ── 每日一签 ── */}
+      <section className="block qian">
+        <h3 className="label">每日一签</h3>
+        {q === undefined ? (
+          <div className="qian-ask">
+            <div className={`tube${shaking ? ' shake' : ''}`} aria-hidden>
+              <div className="sticks"><i style={{ height: 40 }} /><i style={{ height: 52 }} /><i style={{ height: 34 }} /><i style={{ height: 48 }} /><i style={{ height: 38 }} /></div>
+              <div className="tube-body serif">签</div>
+            </div>
+            <div>
+              {isToday ? (
+                <>
+                  <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
+                  <p className="soft f-hint gap-top">每天只能求一签，心里想着今天的事再摇。</p>
+                </>
+              ) : (
+                <p className="soft">{key > todayKey ? '到了这一天再来求签。' : '这一天没有求签。'}</p>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="qian-res" aria-live="polite">
+            <div className="poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
+              <span>{QIAN[q][2]}</span>
+              <span>{QIAN[q][3]}</span>
+            </div>
+            <div className="qian-txt">
+              <p><span className={`lv serif lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}</span><b className="serif">第{q + 1}签 · {QIAN[q][1]}</b></p>
+              <p><span className="soft">解曰：</span>{QIAN[q][4]}</p>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── 时辰 ── */}
@@ -248,6 +309,10 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         )}
         <p className="soft f-hint gap-top">{vals.length ? `已经对了 ${vals.length} 天答案，准确率 ${acc}%（一半算半个）` : '还没对过答案'}</p>
       </section>
+      <p className="credit">
+        纹样图片：<a href="https://github.com/dososo/chinese-traditional-patterns" target="_blank" rel="noreferrer">dososo/chinese-traditional-patterns</a>（CC BY-NC 4.0，有裁剪）<br />
+        回纹角：enhaopang-dot/chinese-patterns（MIT） · 书法字：刘建毛草（OFL） · 滑动：Lenis（MIT）
+      </p>
     </div>
   )
 }
