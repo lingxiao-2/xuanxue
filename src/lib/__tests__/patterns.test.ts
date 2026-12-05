@@ -39,3 +39,22 @@ describe('specialDay', async () => {
     for (const t of [...PATTERNS.map((p) => p.title), ...SPECIAL_TITLES, '宜忌']) for (const c of t) expect(FONT_CHARS).toContain(c)
   })
 })
+
+describe('本命色 · 每日一句', async () => {
+  const { COLORS, pickColor } = await import('../../data/colors')
+  const { POEMS, pickPoem } = await import('../../data/poems')
+  const { FONT_CHARS } = await import('../../data/patterns')
+  it('本命色只从喜用里挑', () => {
+    for (let n = 0; n < 60; n++) expect(['金', '水']).toContain(pickColor(['金', '水'], 20000 + n)[2])
+  })
+  it('色名都在书法字子集里', () => {
+    for (const c of COLORS) for (const ch of c[0]) expect(FONT_CHARS).toContain(ch)
+  })
+  it('五类都有诗，没有长寿、子孙这类', () => {
+    for (const k of ['财', '事业', '感情', '平安', '好运']) {
+      expect(POEMS[k].length).toBeGreaterThan(8)
+      expect(pickPoem(k, -3)).toBeTruthy()
+    }
+    expect(JSON.stringify(POEMS)).not.toMatch(/寿|子孙|多子/)
+  })
+})
