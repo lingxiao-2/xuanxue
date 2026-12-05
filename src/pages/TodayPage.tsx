@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { WeatherFx } from '../components/WeatherFx'
 import { isLight, pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
@@ -12,6 +13,7 @@ import { dayCalc, dayReading } from '../lib/daily'
 import { STAR_LABEL } from '../lib/scoring'
 import { EVENTS, pickDays } from '../lib/zeri'
 import { dayFortune } from '../lib/fortune'
+import { currentWeather, type Wx } from '../lib/weather'
 import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
@@ -62,6 +64,16 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const prevArt = art.key === key ? art.prev : null
   const stars = '★★★★★'.slice(0, shownStars) + '☆☆☆☆☆'.slice(0, 5 - shownStars)
   const starLabel = STAR_LABEL[shownStars]
+
+  /* 此刻的天气：只在看今天时入画 */
+  const [wx, setWx] = useState<Wx | null>(null)
+  useEffect(() => {
+    let alive = true
+    const load = () => currentWeather().then((w) => alive && setWx(w))
+    load()
+    const id = setInterval(load, 30 * 60e3)
+    return () => { alive = false; clearInterval(id) }
+  }, [])
 
   /* 大吉日、生日节日：打开时金粉飘下来一阵，同一天只飘一次 */
   const lucky = shownStars === 5 || !!special
@@ -197,7 +209,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
           <div className="leaf-greg">
             {isToday && <><span>今天</span><span className="dot" /></>}
-            <span>{view.getFullYear()}</span>
+            {isToday && wx ? <span>{wx.text} {wx.temp}°</span> : <span>{view.getFullYear()}</span>}
             <span className="dot" />
             <span>{CN_NUM[view.getMonth() + 1]}月{view.getDate()}日</span>
             <span className="dot" />
@@ -208,6 +220,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         <div className="hero-art-wrap" ref={artRef}>
           {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
           <div className="hero-art" role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
+          {isToday && wx && <WeatherFx kind={wx.kind} />}
         </div>
         <div className="hero-cal" ref={titleRef}>
           <h2 className="hero-title" aria-label={pat.title}>
