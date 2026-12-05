@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # 每天北京时间 7:23 重新发布一次，顺带更新「前沿」页的 AI 大事件
+  schedule:
+    - cron: '23 23 * * *'
 
 permissions:
   contents: read
@@ -27,9 +30,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      # 定时触发时事件里没有仓库名，从 GITHUB_REPOSITORY 取
+      - run: echo "BASE=/${GITHUB_REPOSITORY#*/}/" >> "$GITHUB_ENV"
+      # AI 大事件：抓不到也不影响发布；在仓库 Settings → Secrets 里加 DEEPSEEK_API_KEY 就会整理成中文
+      - name: AI 大事件
+        continue-on-error: true
+        run: node scripts/ai-news.mjs
         env:
-          BASE: /${{ github.event.repository.name }}/
+          SITE_URL: https://${{ github.repository_owner }}.github.io${{ env.BASE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

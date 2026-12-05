@@ -43,6 +43,11 @@ export default defineConfig({
             options: { cacheName: 'patterns', expiration: { maxEntries: 40, maxAgeSeconds: 31536000 } },
           },
           {
+            urlPattern: /\/ai\/news\.json$/,
+            handler: 'NetworkFirst',
+            options: { cacheName: 'ai-news', networkTimeoutSeconds: 6, expiration: { maxEntries: 2 } },
+          },
+          {
             urlPattern: /\/(ni\/[\w-]+\.json|(pi|learn)\/[\w-]+\.md)$/,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'ni', expiration: { maxEntries: 10 } },
