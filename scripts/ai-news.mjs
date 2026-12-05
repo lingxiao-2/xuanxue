@@ -81,54 +81,90 @@ const clean = (t) => t.replace(/\s+/g, ' ').trim()
 const htmlParas = (html) => { const { document } = parseHTML(`<div>${html}</div>`); return [...document.querySelectorAll('p, li, h2, h3, blockquote')].map((e) => clean(e.textContent || '')).filter((t) => t.length > 30) }
 
 async function source(p) {
-  if (p.abstract) return { paras: p.abstract.split(/\n\s*\n/).map(clean).filter(Boolean), partial: false, kind: '论文摘要' }
+  if (p.abstract) return { all: p.abstract.split(/\n\s*\n/).map(clean).filter(Boolean), kind: '论文摘要' }
+  const ax = p.url?.match(/arxiv\.org\/(?:pdf|abs)\/([\d.]+)/)
+  if (ax) {
+    const r = await fetch(`https://arxiv.org/abs/${ax[1]}`, { signal: AbortSignal.timeout(15000) })
+    if (r.ok) { const { document } = parseHTML(await r.text()); const a = clean((document.querySelector('blockquote.abstract')?.textContent || '').replace(/^Abstract:?/, '')); if (a) return { all: [a], kind: '论文摘要' } }
+  }
   if (p.repo && process.env.GITHUB_TOKEN) {
     const r = await fetch(`https://api.github.com/repos/${p.repo}/readme`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.html+json' } })
-    if (r.ok) return { ...clip(htmlParas(await r.text())), kind: 'README' }
+    if (r.ok) return { all: htmlParas(await r.text()), kind: 'README' }
   }
   if (p.repo) {
     const r = await fetch(`https://raw.githubusercontent.com/${p.repo}/HEAD/README.md`)
     if (r.ok) {
       const md = (await r.text()).replace(/```[\s\S]*?```/g, '').replace(/<[^>]+>/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
       const paras = md.split(/\n\s*\n/).map((b) => clean(b.replace(/^[#>*\-\s|]+/gm, ' ').replace(/[*_`|]/g, ''))).filter((t) => t.length > 30)
-      if (paras.length) return { ...clip(paras), kind: 'README' }
+      if (paras.length) return { all: paras, kind: 'README' }
     }
   }
-  if (p.text) return { ...clip(htmlParas(p.text)), kind: '帖子' }
-  if (!p.url || /\.pdf($|\?)/i.test(p.url)) return null
+  const post = p.text ? htmlParas(p.text) : []
+  if (post.length && (post.length >= 2 || p.url.includes('news.ycombinator.com/item'))) return { all: post, kind: '帖子' }
+  if (!p.url) return null
+  if (/\.pdf($|\?)/i.test(p.url)) {
+    const u = p.url.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, 'https://raw.githubusercontent.com/$1/')
+    const r = await fetch(u, { signal: AbortSignal.timeout(60000) })
+    if (!r.ok) { console.warn('pdf', u, r.status); return null }
+    const { extractText, getDocumentProxy } = await import('unpdf')
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(await r.arrayBuffer())), { mergePages: true })
+    const all = text.replace(/-\n(?=[a-z])/g, '').split(/\n\s*\n|(?<=[.!?])\n(?=[A-Z])/).map(clean).filter((t) => t.length > 60)
+    return all.length ? { all, kind: 'PDF 正文' } : null
+  }
   const r = await fetch(p.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; daily-reader)' }, signal: AbortSignal.timeout(15000) })
   if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) return null
   const { document } = parseHTML(await r.text())
   const art = new Readability(document).parse()
   if (!art?.content) return null
-  const c = clip(htmlParas(art.content))
-  return c.paras.length ? { ...c, kind: '正文' } : null
+  const all = htmlParas(art.content)
+  return all.length ? { all, kind: '正文' } : null
 }
 
+/* 通读全文写摘要：覆盖整篇，不只开头 */
+async function digest(title, all) {
+  const words = []; let n = 0
+  for (const p of all) { n += p.split(/\s+/).length; if (n > 9000) break; words.push(p) }
+  const prompt = `通读下面这篇英文文章的全文，写一份完整的摘要：按原文的结构顺序，用 4–7 段把整篇讲清楚（论点、关键事实和数字、结论），每段配英文。只根据原文，不推测、不评价。再用中英文各写三条要点。
+只输出 JSON：{"summary":[{"zh":"","en":""}],"points":[{"zh":"","en":""}]}
+标题：${title}
+全文：${JSON.stringify(words)}`
+  return JSON.parse((await ds(prompt)).choices[0].message.content)
+}
+
+const ds = (prompt) => j('https://api.deepseek.com/chat/completions', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
+  body: JSON.stringify({ model: process.env.DEEPSEEK_MODEL || 'deepseek-flash', messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' }, temperature: 0.2 }),
+})
+
 async function translate(title, paras) {
-  const prompt = `把下面这篇英文内容逐段译成中文，忠实原文，不增不减，术语准确、读起来自然；再用中英文各写三条要点（只根据原文，不要推测）。
-只输出 JSON：{"zh":["第1段译文", ...与原文段数相同],"points":[{"zh":"","en":""}]}
+  const prompt = `把下面这篇英文内容逐段译成中文，忠实原文，不增不减，术语准确、读起来自然；
+只输出 JSON：{"zh":["第1段译文", ...与原文段数相同]}
 标题：${title}
 段落：${JSON.stringify(paras)}`
-  const r = await j('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
-    body: JSON.stringify({ model: process.env.DEEPSEEK_MODEL || 'deepseek-flash', messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' }, temperature: 0.2 }),
-  })
-  return JSON.parse(r.choices[0].message.content)
+  return JSON.parse((await ds(prompt)).choices[0].message.content)
 }
 
 await Promise.all(out.items.map(async (it) => {
   const p = pool.find((x) => x.url === it.url)
   if (!p) return
   const s = await safe(`read ${it.url}`, () => source(p))
-  if (!s || Array.isArray(s) || !s.paras.length) return
-  it.read = { kind: s.kind, partial: s.partial, paras: s.paras.map((en) => ({ en, zh: '' })), points: [] }
+  if (!s || Array.isArray(s) || !s.all.length) { console.warn('没法在 App 里读：', it.url); return }
+  const c = clip(s.all)
+  it.read = { kind: s.kind, partial: c.partial, paras: c.paras.map((en) => ({ en, zh: '' })), points: [], summary: [] }
   if (process.env.DEEPSEEK_API_KEY) {
-    const t = await safe(`translate ${it.url}`, () => translate(it.title, s.paras))
-    if (t && !Array.isArray(t) && Array.isArray(t.zh)) {
-      it.read.paras.forEach((x, k) => { x.zh = t.zh[k] || '' })
-      it.read.points = Array.isArray(t.points) ? t.points.slice(0, 3) : []
+    const [t, d] = await Promise.all([
+      safe(`translate ${it.url}`, () => translate(it.title, c.paras)),
+      c.partial ? safe(`digest ${it.url}`, () => digest(it.title, s.all)) : null,
+    ])
+    if (t && !Array.isArray(t) && Array.isArray(t.zh)) it.read.paras.forEach((x, k) => { x.zh = t.zh[k] || '' })
+    if (d && !Array.isArray(d)) {
+      it.read.summary = Array.isArray(d.summary) ? d.summary.slice(0, 7) : []
+      it.read.points = Array.isArray(d.points) ? d.points.slice(0, 3) : []
+    }
+    if (!it.read.points.length) {
+      const q = await safe(`points ${it.url}`, () => ds(`用中英文各写三条要点（只根据原文，不推测）。只输出 JSON：{"points":[{"zh":"","en":""}]}\n标题：${it.title}\n原文：${JSON.stringify(c.paras)}`).then((r) => JSON.parse(r.choices[0].message.content)))
+      if (q && Array.isArray(q.points)) it.read.points = q.points.slice(0, 3)
     }
   }
 }))
