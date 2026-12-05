@@ -1,22 +1,29 @@
 /**
  * 择日：选一件事，从接下来的日子里挑最合适的几天和要避开的几天，每天写清理由
- * 打分 = 八字日分（已按你的反馈校准） + 这件事对应的分项 + 紫微流日宫位 / 四化 + 冲日
+ *
+ * 两部分分开算，理由里都写明：
+ * 一、通书古法（lunar-javascript 按《协纪辨方书》算出的黄历）
+ *   黄历「忌」这件事 −3、「诸事不宜」−3；黄历「宜」这件事 +1
+ *   建除破日 −2（破日大事不宜）；值神黄道 +0.5、黑道 −0.5
+ * 二、按你的盘（个人化，权重是本 App 自定的）
+ *   八字日分（已按你的反馈校准）+ 这件事对应的分项 + 紫微流日宫位 / 四化 + 冲日支
  */
 import { adjustOf, type Calib } from './calibrate'
+import { huangli } from './huangli'
 import { dayCalc, dayReading } from './daily'
 import { dayFortune, type DayFortune } from './fortune'
 import { addDays, STEM_ELEMENT } from './ganzhi'
 import type { Profile } from './profile'
 
-export interface ZeriEvent { id: string; name: string; cat: string; pal: string[]; chong: number }
+export interface ZeriEvent { id: string; name: string; cat: string; pal: string[]; chong: number; /** 黄历里对应的事项 */ hl: string[] }
 export const EVENTS: ZeriEvent[] = [
-  { id: 'exam', name: '面试考试', cat: '学业', pal: ['官禄', '父母'], chong: -1.5 },
-  { id: 'deal', name: '签约谈事', cat: '财运', pal: ['官禄', '财帛'], chong: -2 },
-  { id: 'love', name: '表白约会', cat: '感情', pal: ['夫妻', '福德'], chong: -1.5 },
-  { id: 'move', name: '搬家', cat: '身体', pal: ['田宅'], chong: -3 },
-  { id: 'trip', name: '出远门', cat: '身体', pal: ['迁移'], chong: -3 },
-  { id: 'money', name: '理财大额花钱', cat: '财运', pal: ['财帛', '田宅'], chong: -1.5 },
-  { id: 'health', name: '看病体检', cat: '身体', pal: ['疾厄'], chong: -1 },
+  { id: 'exam', name: '面试考试', cat: '学业', pal: ['官禄', '父母'], chong: -1.5, hl: ['入学', '赴任', '习艺'] },
+  { id: 'deal', name: '签约谈事', cat: '财运', pal: ['官禄', '财帛'], chong: -2, hl: ['交易', '立券', '订盟', '开市'] },
+  { id: 'love', name: '表白约会', cat: '感情', pal: ['夫妻', '福德'], chong: -1.5, hl: ['会亲友', '订盟', '纳采'] },
+  { id: 'move', name: '搬家', cat: '身体', pal: ['田宅'], chong: -3, hl: ['入宅', '移徙'] },
+  { id: 'trip', name: '出远门', cat: '身体', pal: ['迁移'], chong: -3, hl: ['出行'] },
+  { id: 'money', name: '理财大额花钱', cat: '财运', pal: ['财帛', '田宅'], chong: -1.5, hl: ['纳财', '置产', '交易'] },
+  { id: 'health', name: '看病体检', cat: '身体', pal: ['疾厄'], chong: -1, hl: ['求医', '治病'] },
 ]
 
 export interface DayPick { date: Date; o: DayFortune; score: number; good: string[]; bad: string[] }
@@ -52,6 +59,14 @@ export function scoreDay(me: Profile, d: Date, ev: ZeriEvent, calib: Calib): Day
     if (hit(lu, ev.pal)) { score += 1; good.push(`${z.hua[0].star}化禄入${lu}`) }
     if (hit(ji, ev.pal)) { score -= 2; bad.push(`${z.hua[3].star}化忌入${ji}`) }
   }
+  const h = huangli(d)
+  const hYi = ev.hl.filter((t) => h.yi.includes(t))
+  const hJi = ev.hl.filter((t) => h.ji.includes(t))
+  if (hJi.length) { score -= 3; bad.push(`黄历忌${hJi.join('、')}`) }
+  else if (h.ji.includes('诸事不宜')) { score -= 3; bad.push('黄历诸事不宜') }
+  else if (hYi.length) { score += 1; good.push(`黄历宜${hYi.join('、')}`) }
+  if (h.zhiXing === '破') { score -= 2; bad.push('建除破日，大事不宜') }
+  if (h.huangDao) { score += 0.5; good.push(`${h.shen}黄道`) } else { score -= 0.5; bad.push(`${h.shen}黑道`) }
   const chong = o.tags.find((t) => t.includes('冲'))
   if (chong) { score += ev.chong; bad.push(`${chong}，冲你日柱`) }
   if (o.tags.some((t) => /[刑害破]$/.test(t))) { score -= 0.5; bad.push('有刑害破，小磕绊') }

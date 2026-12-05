@@ -33,9 +33,20 @@ declare module 'lunar-javascript' {
     getEightChar(): EightChar
     getJieQi(): string
     getFestivals(): string[]
+    /** 建除十二神：建 除 满 平 定 执 破 危 成 收 开 闭 */
+    getZhiXing(): string
+    /** 值日天神：青龙 明堂 天刑 朱雀 金匮 天德 白虎 玉堂 天牢 玄武 司命 勾陈 */
+    getDayTianShen(): string
+    /** 黄道 / 黑道 */
+    getDayTianShenType(): string
+    /** 黄历宜 */
+    getDayYi(): string[]
+    /** 黄历忌 */
+    getDayJi(): string[]
     getYearInGanZhiExact(): string
     getMonthInGanZhiExact(): string
     getPrevJie(wholeDay?: boolean): JieQi
+    getPrevJieQi(wholeDay?: boolean): JieQi
   }
   export interface JieQi {
     getName(): string

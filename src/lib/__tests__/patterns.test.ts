@@ -79,3 +79,24 @@ describe('倪师解读', async () => {
     expect(niKey(defaultMe())).toBe('2006-03-04-4-female')
   })
 })
+
+describe('每日一识', async () => {
+  const { dailyZhishi, huangli } = await import('../huangli')
+  const { dayPillar, addDays } = await import('../ganzhi')
+  it('连续 60 天每天都有内容，五类都轮到', () => {
+    const topics = new Set<string>()
+    for (let i = 0; i < 60; i++) {
+      const d = addDays(new Date(2026, 11, 5, 12), i)
+      const z = dailyZhishi(d, dayPillar(d).text, 20000 + i)
+      expect(z.text.length).toBeGreaterThan(12)
+      topics.add(z.topic.split(' · ')[0])
+    }
+    expect(topics.size).toBe(5)
+  })
+  it('黄历：2026-12-05 是满日、玉堂黄道', () => {
+    const h = huangli(new Date(2026, 11, 5, 12))
+    expect(h.zhiXing).toBe('满')
+    expect(h.shen).toBe('玉堂')
+    expect(h.huangDao).toBe(true)
+  })
+})
