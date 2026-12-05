@@ -1028,3 +1028,7 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .ni-body p.ni-sub { margin: -4px 0 8px 1.2em; color: var(--mute); font-size: 14px; }
 .ni-credit { margin-top: 18px; font-size: 12px; color: var(--mute); line-height: 1.6; }
 .ni-credit a { color: inherit; text-decoration: underline; }
+
+/* 每日一识 */
+.today .zs-topic { margin: 10px 0 6px; font-size: 18px; color: var(--dai); letter-spacing: .1em; }
+.today .zs-text { font-size: 15px; line-height: 1.85; }

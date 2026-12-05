@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { KLineView } from '../components/KLineView'
-import { BaziReading, NiReading } from '../components/NiReading'
+import { BaziReading, LearnChart, NiReading } from '../components/NiReading'
 import { MonthView, WeekView, YearView } from '../components/FortuneViews'
 import type { AppData } from '../lib/store'
 import { Timeline } from '../components/Timeline'
@@ -77,6 +77,7 @@ export function ChartView({ profile: p }: { profile: Profile }) {
       </section>
 
       <BaziReading profile={p} />
+      <LearnChart profile={p} />
 
       {/* ── 紫微 ── */}
       <section className="block">

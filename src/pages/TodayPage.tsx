@@ -14,6 +14,7 @@ import { STAR_LABEL } from '../lib/scoring'
 import { EVENTS, pickDays } from '../lib/zeri'
 import { dayFortune } from '../lib/fortune'
 import { currentWeather, type Wx } from '../lib/weather'
+import { dailyZhishi } from '../lib/huangli'
 import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
@@ -58,6 +59,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const pat = special ?? picked
   const poem = pickPoem(pat.need, dayNo)
   const color = pickColor(me.xi, dayNo)
+  const zs = useMemo(() => dailyZhishi(view, o.pillar.text, dayNo), [view, o.pillar.text, dayNo])
   /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
   const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
   if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
@@ -299,6 +301,13 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
       </section>
 
+      {/* ── 每日一识 ── */}
+      <section className="block zs">
+        <h3 className="label">每日一识</h3>
+        <p className="zs-topic serif">{zs.topic}</p>
+        <p className="zs-text">{zs.text}</p>
+      </section>
+
       {/* ── 每日一签 ── */}
       <section className="block qian">
         <h3 className="label">每日一签</h3>
@@ -404,6 +413,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
                 </button>
               ))}
             </>}
+            <p className="soft f-hint gap-top">怎么挑的：先看通书古法——黄历宜忌、建除（破日不用）、值神黄道黑道，由 lunar-javascript 按《协纪辨方书》算出；再看你的盘——日干喜忌、流日宫位、四化、冲不冲你日支。古法是传统规则，按盘的加减分是本 App 自己定的。</p>
           </div>
         )}
       </section>

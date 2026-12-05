@@ -20,6 +20,16 @@ describe('择日', () => {
       if (r.avoid.length) expect(r.best.at(-1)!.score).toBeGreaterThan(r.avoid[0].score)
     }
   })
+  it('挑出来的好日子，黄历不忌这件事，也不是破日', async () => {
+    const { huangli } = await import('../huangli')
+    for (const e of EVENTS) {
+      for (const p of pickDays(me, from, e, empty).best) {
+        const h = huangli(p.date)
+        expect(e.hl.some((t) => h.ji.includes(t))).toBe(false)
+        expect(h.zhiXing).not.toBe('破')
+      }
+    }
+  })
   it('搬家不挑冲日', () => {
     const r = pickDays(me, from, EVENTS.find((e) => e.id === 'move')!, empty)
     for (const p of r.best) expect(p.o.tags.some((t) => t.includes('冲'))).toBe(false)

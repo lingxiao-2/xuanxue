@@ -85,3 +85,31 @@ export function BaziReading({ profile }: { profile: Profile }) {
     </section>
   )
 }
+
+/** 学看盘：用你自己的盘讲，一课一个概念 */
+export function LearnChart({ profile }: { profile: Profile }) {
+  const key = niKey(profile)
+  const [data, setData] = useState<{ key: string; t: string | null } | null>(null)
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    let alive = true
+    fetch(`${import.meta.env.BASE_URL}learn/${key}.md`)
+      .then((r) => (r.ok ? r.text() : null))
+      .then((t) => alive && setData({ key, t: t && t.startsWith('## ') ? t : null }))
+      .catch(() => alive && setData({ key, t: null }))
+    return () => { alive = false }
+  }, [key])
+  if (!data || data.key !== key || !data.t) return null
+  const lessons = data.t.split(/^## /m).filter(Boolean).map((s) => { const n = s.indexOf('\n'); return { name: s.slice(0, n).trim(), body: s.slice(n + 1) } })
+  const cur = lessons[Math.min(i, lessons.length - 1)]
+  return (
+    <section className="block ni">
+      <h3 className="label">学看盘</h3>
+      <div className="ni-dims" role="tablist" aria-label="第几课">
+        {lessons.map((l, k) => <button key={l.name} role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>{l.name}</button>)}
+      </div>
+      <article className="ni-body" role="tabpanel"><Body text={cur.body} /></article>
+      {i < lessons.length - 1 && <button className="btn btn-quiet btn-wide gap-top" onClick={() => setI(i + 1)}>下一课：{lessons[i + 1].name}</button>}
+    </section>
+  )
+}
