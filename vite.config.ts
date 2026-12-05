@@ -43,7 +43,7 @@ export default defineConfig({
             options: { cacheName: 'patterns', expiration: { maxEntries: 40, maxAgeSeconds: 31536000 } },
           },
           {
-            urlPattern: /\/ni\/[\w-]+\.json$/,
+            urlPattern: /\/(ni\/[\w-]+\.json|pi\/[\w-]+\.md)$/,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'ni', expiration: { maxEntries: 10 } },
           },

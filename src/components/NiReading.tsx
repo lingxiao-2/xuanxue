@@ -21,7 +21,7 @@ function inline(s: string): ReactNode[] {
   return s.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((t, i) => (t.startsWith('**') ? <b key={i}>{t.slice(2, -2)}</b> : <Fragment key={i}>{t}</Fragment>))
 }
 
-function Body({ text }: { text: string }) {
+export function Body({ text }: { text: string }) {
   const out: ReactNode[] = []
   text.split('\n').forEach((raw, i) => {
     const l = raw.trimEnd()
@@ -60,6 +60,28 @@ export function NiReading({ profile }: { profile: Profile }) {
       <p className="ni-credit">
         解读来自 <a href="https://github.com/Renhuai123/ziwei-doushu" target="_blank" rel="noreferrer">紫微斗数开源解读数据集 v4.0</a>（作者 王多鱼AI，CC BY 4.0），按倪海厦《天纪》与《紫微斗数全书》写成；文中倪师原话版权归原权利人。按时辰排盘，未做真太阳时校正。
       </p>
+    </section>
+  )
+}
+
+/** 八字批命：按 bazi skill（jinchenma94/bazi-skill）的流程批的，含历史事件校准 */
+export function BaziReading({ profile }: { profile: Profile }) {
+  const key = niKey(profile)
+  const [data, setData] = useState<{ key: string; t: string | null } | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetch(`${import.meta.env.BASE_URL}pi/${key}.md`)
+      .then((r) => (r.ok ? r.text() : null))
+      .then((t) => alive && setData({ key, t: t && t.startsWith('**') ? t : null }))
+      .catch(() => alive && setData({ key, t: null }))
+    return () => { alive = false }
+  }, [key])
+  if (!data || data.key !== key || !data.t) return null
+  return (
+    <section className="block ni">
+      <h3 className="label">八字批命</h3>
+      <article className="ni-body"><Body text={data.t} /></article>
+      <p className="ni-credit">按 <a href="https://github.com/jinchenma94/bazi-skill" target="_blank" rel="noreferrer">bazi-skill</a>（MIT）的流程排盘批的：先推过去的事让你核对，四条都对上了再往下批。</p>
     </section>
   )
 }
