@@ -1,7 +1,8 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number }
+interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[] }
+interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number; read?: Read }
 interface Day { date: string; ai: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
 const WEEK = '日一二三四五六'
@@ -13,6 +14,8 @@ export function FrontierPage() {
   const [days, setDays] = useState<Day[] | null>(null)
   const [err, setErr] = useState(false)
   const [i, setI] = useState(0)
+  const [open, setOpen] = useState<Item | null>(null)
+  const openItem = (x: Item | null) => { setOpen(x); window.scrollTo({ top: 0 }) }
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}ai/news.json`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -23,17 +26,19 @@ export function FrontierPage() {
   if (!days) return <div className="ft"><p className="soft ft-empty">正在取今天的 AI 前沿……</p></div>
   const d = days[i]
   if (!d) return <div className="ft"><p className="soft ft-empty">还没有内容。</p></div>
+  if (open) return <Reader x={open} onBack={() => openItem(null)} />
+  const headItem = d.headline ? d.items.find((x) => x.url === d.headline!.url) : undefined
   return (
     <div className="ft">
       <header className="ft-hero">
         <p className="ft-kicker"><span>AI 前沿</span><i />{fmt(d.date)}</p>
         {d.headline ? (
-          <a className="ft-head" href={d.headline.url} target="_blank" rel="noreferrer">
+          <a className="ft-head" href={d.headline.url} target="_blank" rel="noreferrer" onClick={(e) => { if (headItem) { e.preventDefault(); openItem(headItem) } }}>
             <h2 className="serif">{d.headline.title}</h2>
             {d.headline.titleEn && <p className="ft-en ft-en-head" lang="en">{d.headline.titleEn}</p>}
             <p>{d.headline.lede}</p>
             {d.headline.ledeEn && <p className="ft-en" lang="en">{d.headline.ledeEn}</p>}
-            <span className="ft-src">{d.headline.src} · 读原文 <ArrowUpRight size={14} strokeWidth={1.6} /></span>
+            <span className="ft-src">{d.headline.src} · {headItem?.read ? '在这里读' : '展开'} <ArrowUpRight size={14} strokeWidth={1.6} /></span>
           </a>
         ) : <h2 className="serif ft-head">今天的 AI 大事</h2>}
       </header>
@@ -43,14 +48,14 @@ export function FrontierPage() {
         <ol>
           {d.items.map((x, k) => (
             <li key={x.url}>
-              <a href={x.url} target="_blank" rel="noreferrer">
+              <a href={x.url} onClick={(e) => { e.preventDefault(); openItem(x) }}>
                 <span className="ft-no serif">{String(k + 1).padStart(2, '0')}</span>
                 <span className="ft-body">
                   <b className="serif">{x.zh}</b>
                   {x.zh !== x.title && <span className="ft-orig" lang="en">{x.title}</span>}
                   {x.why && <span className="ft-why">{x.why}</span>}
                   {x.whyEn && <span className="ft-why-en" lang="en">{x.whyEn}</span>}
-                  <span className="ft-meta"><em>{x.tag}</em>{x.src} · {x.heat} {heatUnit(x.src)}</span>
+                  <span className="ft-meta"><em>{x.tag}</em>{x.src} · {x.heat} {heatUnit(x.src)}{x.read ? ' · 可在这里读' : ''}</span>
                 </span>
               </a>
             </li>
@@ -69,5 +74,41 @@ export function FrontierPage() {
         {d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : '今天没有接上 DeepSeek，列的是原标题。'}
       </p>
     </div>
+  )
+}
+
+/** 在 App 里读：要点 + 正文节选中英对照 */
+function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
+  const r = x.read
+  return (
+    <article className="ft rd">
+      <button className="rd-back" onClick={onBack}><ChevronLeft size={18} strokeWidth={1.5} />返回</button>
+      <p className="ft-kicker rd-kicker"><span>{x.tag}</span><i />{x.src}</p>
+      <h2 className="rd-title serif">{x.zh}</h2>
+      {x.zh !== x.title && <p className="rd-title-en serif" lang="en">{x.title}</p>}
+      {x.why && <p className="rd-why">{x.why}{x.whyEn && <span lang="en">{x.whyEn}</span>}</p>}
+
+      {r && r.points.length > 0 && (
+        <section className="rd-points">
+          <h3 className="label">要点</h3>
+          <ol>{r.points.map((p, k) => <li key={k}><b>{p.zh}</b><span lang="en">{p.en}</span></li>)}</ol>
+        </section>
+      )}
+
+      {r ? (
+        <section className="rd-body">
+          <h3 className="label">{r.kind}{r.partial ? ' · 节选' : ''}</h3>
+          {r.paras.map((p, k) => (
+            <div key={k} className="rd-para">
+              {p.zh && <p className="rd-zh">{p.zh}</p>}
+              <p className="rd-en" lang="en">{p.en}</p>
+            </div>
+          ))}
+        </section>
+      ) : <p className="soft rd-none">这篇原文是 PDF、付费墙或不让抓取，没法放进 App 里，只能去原网页读。</p>}
+
+      <a className="btn btn-quiet btn-wide rd-orig" href={x.url} target="_blank" rel="noreferrer">{r?.partial ? '读全文（原网页）' : '打开原网页'} <ArrowUpRight size={14} strokeWidth={1.6} /></a>
+      <p className="ft-credit">{r?.partial ? '为尊重原作者版权，这里只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文逐段翻译整理，以原文为准。</p>
+    </article>
   )
 }
