@@ -994,3 +994,15 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .today .rules li::before { content: counter(r); font-family: var(--brush); color: var(--gold); font-size: 22px; width: 1em; }
 .today .rules b { font-size: 17px; color: var(--dai); flex: 1; }
 .today .rules span { font-size: 13px; color: var(--mute); }
+
+/* 今日一句 · 本命色 */
+.today .verse { text-align: center; padding-top: 8px; }
+.today .verse-line { display: flex; flex-direction: column; gap: 6px; font-family: var(--serif); font-size: 20px; letter-spacing: .18em; color: var(--dai); line-height: 1.5; }
+.today .verse-src { margin-top: 10px; font-size: 12px; color: var(--mute); letter-spacing: .1em; }
+.today .verse-src::before { content: ''; display: block; width: 28px; height: 1px; margin: 0 auto 10px; background: var(--gold); }
+.today .hue { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 96px; padding: 14px 16px; margin: 12px 0 8px; color: #fff; border-radius: 2px; }
+.today .hue.is-light { color: var(--dai); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dai) 12%, transparent); }
+.today .hue-name { font-family: var(--brush); font-size: 40px; line-height: 1; }
+.today .hue-hex { font-size: 11px; letter-spacing: .08em; opacity: .85; text-align: right; }
+.today .hue-intro { font-size: 13px; color: var(--mute); margin-bottom: 14px; }
+.today .hero::before { content: ''; position: absolute; inset: -40px -20px auto; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tint, transparent) 16%, transparent), transparent 70%); }

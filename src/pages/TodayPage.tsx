@@ -1,8 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { isLight, pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
+import { pickPoem } from '../data/poems'
 import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
 import { accOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
@@ -45,18 +47,41 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }).map((w) => ({ ...w, s: adjustedStars(w.f, cal) })), [me, view, cal])
 
   const special = useMemo(() => specialDay(view, me.birth?.date), [view, me.birth?.date])
+  const dayNo = Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5)
   const picked = useMemo(() => pickPattern({
     cats: r.cats, stars: o.stars, xi: me.xi, ji: me.ji,
     dayEls: [STEM_ELEMENT[o.pillar.stem], BRANCH_ELEMENT[o.pillar.branch]],
-    dayNo: Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5),
-  }), [r.cats, o, me.xi, me.ji, view])
+    dayNo,
+  }), [r.cats, o, me.xi, me.ji, dayNo])
   const pat = special ?? picked
+  const poem = pickPoem(pat.need, dayNo)
+  const color = pickColor(me.xi, dayNo)
   /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
   const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
   if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
   const prevArt = art.key === key ? art.prev : null
   const stars = '★★★★★'.slice(0, shownStars) + '☆☆☆☆☆'.slice(0, 5 - shownStars)
   const starLabel = STAR_LABEL[shownStars]
+
+  /* 大吉日、生日节日：打开时金粉飘下来一阵，同一天只飘一次 */
+  const lucky = shownStars === 5 || !!special
+  useEffect(() => {
+    if (!lucky || reduced()) return
+    const k = `xc-fx-${key}`
+    try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { /* 无痕模式 */ }
+    let alive = true
+    const t = setTimeout(() => {
+      import('@tsparticles/confetti').then(({ confetti }) => {
+        if (!alive) return
+        const gold = ['#b8892c', '#d8b25a', '#eacd76', '#f2be45', '#fff1c1']
+        const base = { particleCount: 45, spread: 70, angle: 270, startVelocity: 6, gravity: 0.35, decay: 0.96, drift: 0, ticks: 320, scalar: 0.55, colors: gold, shapes: ['circle', 'square'], zIndex: 40, disableForReducedMotion: true }
+        confetti({ ...base, position: { x: 25, y: -5 } })
+        confetti({ ...base, position: { x: 75, y: -5 } })
+        setTimeout(() => alive && confetti({ ...base, particleCount: 30, position: { x: 50, y: -5 } }), 500)
+      }).catch(() => {})
+    }, 900)
+    return () => { alive = false; clearTimeout(t) }
+  }, [lucky, key])
 
   /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
   const rootRef = useRef<HTMLDivElement>(null)
@@ -165,7 +190,7 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const lunar = f.lunar
 
   return (
-    <div className="today" ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className="today" style={{ '--tint': color[1] } as CSSProperties} ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {/* ── 顶部：一幅吉祥纹样 + 今天的口彩 ── */}
       <section className="hero" key={key}>
         <div className="leaf-date">
@@ -194,6 +219,11 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           <p className="hero-gz serif" aria-label={`${stem}${branch}日，${starLabel}`}>{stem}{branch}<i />{starLabel}</p>
           <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${shownStars}星`}>{stars}</b></p>
         </div>
+      </section>
+
+      <section className="block verse" aria-label="今日一句">
+        <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
+        <p className="verse-src">{poem[2]}《{poem[1]}》</p>
       </section>
 
       <section className="block lead-block">
@@ -305,6 +335,11 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
       {/* ── 幸运 ── */}
       <section className="block">
         <h3 className="label">今日幸运</h3>
+        <div className={`hue${isLight(color[1]) ? ' is-light' : ''}`} style={{ background: color[1] }}>
+          <span className="hue-name">{color[0]}</span>
+          <span className="hue-hex">{color[1].toUpperCase()} · 属{color[2]}{(me.xi as string[]).includes(color[2]) ? '，你的喜用' : ''}</span>
+        </div>
+        {color[3] && <p className="hue-intro">{color[3]}</p>}
         <div className="luck">
           <div className="luck-col">
             <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
