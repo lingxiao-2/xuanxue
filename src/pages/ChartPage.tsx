@@ -18,6 +18,16 @@ const PILLAR_LABEL = ['年', '月', '日', '时']
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
 const lordCn = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
 
+/** 三个体系各自的场景插画：段首铺满屏宽，底部渐隐进纸色 */
+function Scene({ src, alt, credit }: { src: string; alt: string; credit?: string }) {
+  return (
+    <figure className="scene">
+      <img src={`${import.meta.env.BASE_URL}scenes/${src}`} alt={alt} loading="lazy" decoding="async" />
+      {credit && <figcaption>{credit}</figcaption>}
+    </figure>
+  )
+}
+
 export function ChartView({ profile: p }: { profile: Profile }) {
   const { bazi } = chartsOf(p)
   const [now] = useState(() => new Date())
@@ -43,6 +53,7 @@ export function ChartView({ profile: p }: { profile: Profile }) {
   return (
     <div className="chart">
       {/* ── 八字 ── */}
+      <Scene src="cn.svg" alt="雨夜宫阙线描：重檐大殿、祥云、灯笼" />
       <section className="block first">
         <h3 className="label">八字</h3>
         <div className="bz">
@@ -105,6 +116,7 @@ export function ChartView({ profile: p }: { profile: Profile }) {
       {showMore ? (
         <>
           {/* ── 印占 ── */}
+          <Scene src="in.svg" alt="印度宫殿线描：雕花拱门、灯、莲池与孔雀" />
           <section className="block">
             <h3 className="label">印度占星</h3>
             {v ? (
@@ -147,6 +159,7 @@ export function ChartView({ profile: p }: { profile: Profile }) {
           </section>
 
           {/* ── 西占 ── */}
+          <Scene src="we.svg" alt="黑底细线星盘与星空" />
           <section className="block">
             <h3 className="label">西洋占星</h3>
             {w ? (
