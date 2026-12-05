@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { KLineView } from '../components/KLineView'
 import { BaziReading, LearnChart, NiReading } from '../components/NiReading'
 import { MonthView, WeekView, YearView } from '../components/FortuneViews'
@@ -6,23 +6,20 @@ import type { AppData } from '../lib/store'
 import { Timeline } from '../components/Timeline'
 import { ZiweiGrid } from '../components/ZiweiGrid'
 import { chartsOf } from '../lib/fortune'
-import { BRANCH_MAIN_STEM, BRANCHES, dayPillar, stemIndex, ymd } from '../lib/ganzhi'
-import { currentDasha, RASI_CN, VEDIC_PLANET_CN } from '../lib/parsers/vedic'
+import { BRANCH_MAIN_STEM, BRANCHES, dayPillar, stemIndex } from '../lib/ganzhi'
 import { SIGNS } from '../lib/parsers/western'
 import type { Profile } from '../lib/profile'
 import { shishen } from '../lib/relations'
-import { buildTimeline, PLANET_THEME, yearFrac } from '../lib/timeline'
+import { buildTimeline, yearFrac } from '../lib/timeline'
 import { liuRi } from '../lib/ziwei'
 
 const PILLAR_LABEL = ['年', '月', '日', '时']
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
-const lordCn = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
 
 export function ChartView({ profile: p }: { profile: Profile }) {
   const { bazi } = chartsOf(p)
   const [now] = useState(() => new Date())
   const nowY = yearFrac(now)
-  const today = ymd(now)
   const birthY = Number(p.birth.date.slice(0, 4))
   const xusui = now.getFullYear() - birthY + 1
 
@@ -36,9 +33,7 @@ export function ChartView({ profile: p }: { profile: Profile }) {
   const ds = bazi.dayStem
   const showMore = !p.baziZiweiOnly
   const w = p.charts.western
-  const v = p.charts.vedic
   const zy = p.charts.zhengyu
-  const dasha = v ? currentDasha(v, today) : undefined
 
   return (
     <div className="chart">
@@ -104,48 +99,6 @@ export function ChartView({ profile: p }: { profile: Profile }) {
 
       {showMore ? (
         <>
-          {/* ── 印占 ── */}
-          <section className="block">
-            <h3 className="label">印度占星</h3>
-            {v ? (
-              <>
-                {dasha?.main && (
-                  <div className="vd-now">
-                    <div>
-                      <span>主限</span>
-                      <b className="serif">{lordCn(dasha.main.lord)}</b>
-                      <em>到 {dasha.main.end.replaceAll('-', '.')}</em>
-                    </div>
-                    {dasha.sub && (
-                      <div>
-                        <span>子限</span>
-                        <b className="serif">{lordCn(dasha.sub.lord)}</b>
-                        <em>到 {dasha.sub.end.replaceAll('-', '.')}</em>
-                      </div>
-                    )}
-                  </div>
-                )}
-                {dasha?.main && (
-                  <p className="vd-theme">
-                    这几年的主题：{PLANET_THEME[dasha.main.lord] ?? '—'}
-                    {dasha.sub && <>；眼下这段：{PLANET_THEME[dasha.sub.lord] ?? '—'}</>}
-                  </p>
-                )}
-                <dl className="kvs">
-                  {v.moonNakshatra && <><dt>月宿</dt><dd>{v.moonNakshatra.cn}{v.moonNakshatra.en && <small> {v.moonNakshatra.en}</small>}{v.moonNakshatra.pada && <small> · {v.moonNakshatra.pada} 足</small>}</dd></>}
-                  {(() => { const asc = v.planets.find((x) => x.name === 'Asc'); return asc && <><dt>上升</dt><dd>{RASI_CN[asc.sign - 1]} {fmtDeg(asc.deg)}</dd></> })()}
-                  {(['AK', 'DK'] as const).map((code) => {
-                    const k = v.karakas.find((x) => x.code === code)
-                    return k && <Fragment key={code}><dt>{code === 'AK' ? 'AK 灵魂星' : 'DK 伴侣星'}</dt><dd>{VEDIC_PLANET_CN[k.planet] ?? k.planet}</dd></Fragment>
-                  })}
-                  {v.yogas.length > 0 && <><dt>Yoga</dt><dd>{v.yogas.map((y) => y.name).join('、')}</dd></>}
-                </dl>
-              </>
-            ) : (
-              <p className="soft">还没有导入印占盘。</p>
-            )}
-          </section>
-
           {/* ── 西占 ── */}
           <section className="block">
             <h3 className="label">西洋占星</h3>
