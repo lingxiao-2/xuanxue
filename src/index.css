@@ -1006,3 +1006,12 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .today .hue-hex { font-size: 11px; letter-spacing: .08em; opacity: .85; text-align: right; }
 .today .hue-intro { font-size: 13px; color: var(--mute); margin-bottom: 14px; }
 .today .hero::before { content: ''; position: absolute; inset: -40px -20px auto; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--tint, transparent) 16%, transparent), transparent 70%); }
+
+/* 天气入画：和画用同一个晕开的边，不出硬边 */
+.today .wx-fx {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+  mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%);
+  animation: wxIn 2s ease both;
+}
+@keyframes wxIn { from { opacity: 0; } }

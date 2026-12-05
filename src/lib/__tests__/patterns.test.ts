@@ -58,3 +58,16 @@ describe('本命色 · 每日一句', async () => {
     expect(JSON.stringify(POEMS)).not.toMatch(/寿|子孙|多子/)
   })
 })
+
+describe('天气入画', async () => {
+  const { wxKind, wxText } = await import('../weather')
+  it('天气代码对上画法', () => {
+    expect(wxKind(63, true)).toBe('rain')
+    expect(wxKind(73, false)).toBe('snow')
+    expect(wxKind(0, true)).toBe('sun')
+    expect(wxKind(1, false)).toBe('moon')
+    expect(wxKind(45, true)).toBe('fog')
+    expect(wxKind(95, true)).toBe('storm')
+    expect(wxText(63)).toBe('中雨')
+  })
+})
