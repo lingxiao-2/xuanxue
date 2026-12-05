@@ -1089,3 +1089,29 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .rd-en { margin-top: 6px; font-size: 14px; line-height: 1.7; color: var(--mute); font-family: var(--serif); }
 .rd-none { margin: 30px 0; }
 .rd-orig { margin-top: 26px; display: inline-flex; justify-content: center; align-items: center; gap: 4px; }
+
+/* ════ 中式富贵：两侧回纹窗棂 + 段间金线纹样 ════
+   窗棂固定在两边，往下滑时比内容慢（--sy 由 App 写入）；
+   段与段之间轮流用回纹、如意云头、方胜，滑到时从中间往两边描出来。纹样是这里手画的 SVG。 */
+:root { --orn-huiwen: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20320%2024%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M8%2012H104M216%2012H312%27%2F%3E%3Cpath%20d%3D%27M4%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M308%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M104%2018H112M112%2018V6H124V14H116V10H120M112%2018H128M128%2018V6H140V14H132V10H136M128%2018H144M144%2018V6H156V14H148V10H152M144%2018H160M160%2018V6H172V14H164V10H168M160%2018H176M176%2018V6H188V14H180V10H184M176%2018H192M192%2018V6H204V14H196V10H200M192%2018H208%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --orn-ruyi: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20320%2024%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M8%2012H132M188%2012H312%27%2F%3E%3Cpath%20d%3D%27M4%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M308%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M160%2021C149%2021%20143%2015%20147%209.5C150%205.5%20156%206%20157.5%209.5C156.5%203%20163.5%203%20162.5%209.5C164%206%20170%205.5%20173%209.5C177%2015%20171%2021%20160%2021Z%27%2F%3E%3Cpath%20d%3D%27M157%2015c0-3%206-3%206%200s-4%203-4%201%27%2F%3E%3Cpath%20d%3D%27M132%2012c4%200%206-5%202-6s-4%204-1%204M188%2012c-4%200-6-5-2-6s4%204%201%204%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --orn-fangsheng: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20320%2024%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M8%2012H140M180%2012H312%27%2F%3E%3Cpath%20d%3D%27M4%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M308%2012l4-3%204%203-4%203z%27%2F%3E%3Cpath%20d%3D%27M152%202L162%2012L152%2022L142%2012Z%27%2F%3E%3Cpath%20d%3D%27M168%202L178%2012L168%2022L158%2012Z%27%2F%3E%3Cpath%20d%3D%27M160%208L164%2012L160%2016L156%2012Z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --lattice: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2044%2044%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271%27%20stroke-linecap%3D%27square%27%3E%3Cpath%20d%3D%27M0%20.5H44M.5%200V44%27%2F%3E%3Cpath%20d%3D%27M9%209H35V35H15V15H29V29H21V23%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+.lattice {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: #b8892c; opacity: .2;
+  -webkit-mask-image: var(--lattice), linear-gradient(90deg, #000, #000 6px, transparent 30px, transparent calc(100% - 30px), #000 calc(100% - 6px), #000);
+  mask-image: var(--lattice), linear-gradient(90deg, #000, #000 6px, transparent 30px, transparent calc(100% - 30px), #000 calc(100% - 6px), #000);
+  -webkit-mask-size: 44px 44px, 100% 100%; mask-size: 44px 44px, 100% 100%;
+  -webkit-mask-position: 0 calc(var(--sy, 0px) * -.3), 0 0; mask-position: 0 calc(var(--sy, 0px) * -.3), 0 0;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+@media (min-width: 640px) { .lattice { -webkit-mask-image: var(--lattice), linear-gradient(90deg, #000, transparent calc(50% - 300px), transparent calc(50% + 300px), #000); mask-image: var(--lattice), linear-gradient(90deg, #000, transparent calc(50% - 300px), transparent calc(50% + 300px), #000); } }
+@media (prefers-color-scheme: dark) { .lattice { background: #d6b06a; opacity: .16; } }
+.today .block + .block::before {
+  content: ""; display: block; width: min(100%, 320px); height: 24px; margin: 0 auto 22px;
+  background: var(--gold); -webkit-mask: var(--orn-huiwen) center / contain no-repeat; mask: var(--orn-huiwen) center / contain no-repeat;
+  clip-path: inset(0 0 0 0); transition: clip-path 1.6s .1s cubic-bezier(.6, 0, .2, 1);
+}
+.today .block:nth-of-type(3n+1) + .block::before { -webkit-mask-image: var(--orn-ruyi); mask-image: var(--orn-ruyi); }
+.today .block:nth-of-type(3n+2) + .block::before { -webkit-mask-image: var(--orn-fangsheng); mask-image: var(--orn-fangsheng); }
+.today .block + .block:not([data-in])::before { clip-path: inset(0 50% 0 50%); }
+@media (prefers-reduced-motion: reduce) { .lattice { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } }
+body { background: none; } /* 底色只留在 html 上，窗棂才能露出来 */

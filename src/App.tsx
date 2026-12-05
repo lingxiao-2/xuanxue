@@ -1,5 +1,5 @@
 import { CalendarDays, CircleUserRound, ScrollText, Telescope } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
 import { FrontierPage } from './pages/FrontierPage'
@@ -21,10 +21,19 @@ const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
 export default function App() {
   const { data, ready, update } = useAppData()
   const [tab, setTab] = useState<Tab>('today')
+  // 两侧窗棂跟着滑动慢半拍：把滚动距离写进 --sy
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => document.documentElement.style.setProperty('--sy', `${window.scrollY}px`)) }
+    window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [])
   const profile = data.profiles.find((p) => p.id === data.activeProfileId) ?? data.profiles[0]
 
   return (
     <div className="app">
+      <div className="lattice" aria-hidden="true" />
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
         {(tab === 'chart' || tab === 'divine') && data.profiles.length > 1 && (
