@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react'
 import { KLineView } from '../components/KLineView'
+import { NiReading } from '../components/NiReading'
 import { MonthView, WeekView, YearView } from '../components/FortuneViews'
 import type { AppData } from '../lib/store'
 import { Timeline } from '../components/Timeline'
@@ -87,6 +88,8 @@ export function ChartView({ profile: p }: { profile: Profile }) {
           <p className="soft">还没有导入紫微盘。到「我的 → 档案」里导入。</p>
         )}
       </section>
+
+      {zw && <NiReading profile={p} />}
 
       {/* ── 时间轴 ── */}
       {rows.length > 0 && (

@@ -43,6 +43,11 @@ export default defineConfig({
             options: { cacheName: 'patterns', expiration: { maxEntries: 40, maxAgeSeconds: 31536000 } },
           },
           {
+            urlPattern: /\/ni\/[\w-]+\.json$/,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'ni', expiration: { maxEntries: 10 } },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
             handler: 'CacheFirst',
             options: { cacheName: 'fonts', expiration: { maxEntries: 60, maxAgeSeconds: 31536000 }, cacheableResponse: { statuses: [0, 200] } },
