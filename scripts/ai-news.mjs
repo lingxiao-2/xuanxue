@@ -48,9 +48,9 @@ if (process.env.DEEPSEEK_API_KEY && pool.length) res = await safe('deepseek', as
 请挑出和人工智能有关、最值得一个关心 AI 前沿的人知道的 8 到 10 条，按重要性排序。
 要求：
 1. 只根据给出的标题和简介写，不要补充没给出的细节、数字或结论；信息不够就只说清它是什么。
-2. 每条给：id；zh（中文标题，20 字以内，说人话）；why（一句话，40 字以内，为什么值得关注）；tag（只能是：模型、产品、研究、开源、行业、安全、政策 之一）。
-3. 另给 headline：从你挑的里面选最重要的一条，写 title（15 字以内，像报纸头条）和 lede（60 字以内）。
-只输出 JSON：{"headline":{"id":0,"title":"","lede":""},"items":[{"id":0,"zh":"","why":"","tag":""}]}
+2. 每条给：id；zh（中文标题，20 字以内，说人话）；why（一句话，40 字以内，为什么值得关注）；why_en（why 的英文对照，25 词以内，地道简洁）；tag（只能是：模型、产品、研究、开源、行业、安全、政策 之一）。
+3. 另给 headline：从你挑的里面选最重要的一条，写 title（15 字以内，像报纸头条）、title_en（英文头条，10 词以内）、lede（60 字以内）和 lede_en（lede 的英文对照，40 词以内）。
+只输出 JSON：{"headline":{"id":0,"title":"","title_en":"","lede":"","lede_en":""},"items":[{"id":0,"zh":"","why":"","why_en":"","tag":""}]}
 
 ${JSON.stringify(pool.map(({ id, src, title, heat, note }) => ({ id, src, title, heat, note })))}`
   const r = await j('https://api.deepseek.com/chat/completions', {
@@ -62,11 +62,11 @@ ${JSON.stringify(pool.map(({ id, src, title, heat, note }) => ({ id, src, title,
 })
 if (res && !Array.isArray(res) && res.items) {
   const pick = (id) => pool.find((p) => p.id === id)
-  const items = res.items.filter((x) => pick(x.id)).map((x) => { const p = pick(x.id); return { zh: x.zh, why: x.why, tag: x.tag, title: p.title, url: p.url, src: p.src, heat: p.heat } })
+  const items = res.items.filter((x) => pick(x.id)).map((x) => { const p = pick(x.id); return { zh: x.zh, why: x.why, whyEn: x.why_en || '', tag: x.tag, title: p.title, url: p.url, src: p.src, heat: p.heat } })
   const h = pick(res.headline?.id)
-  out = { date: day, ai: true, headline: h ? { title: res.headline.title, lede: res.headline.lede, url: h.url, src: h.src } : null, items }
+  out = { date: day, ai: true, headline: h ? { title: res.headline.title, titleEn: res.headline.title_en || h.title, lede: res.headline.lede, ledeEn: res.headline.lede_en || '', url: h.url, src: h.src } : null, items }
 } else {
-  const items = [...hf.slice(0, 5), ...hn.slice(0, 5)].map((p) => ({ zh: p.title, why: '', tag: p.src === 'GitHub' ? '开源' : p.src.includes('论文') ? '研究' : '行业', title: p.title, url: p.url, src: p.src, heat: p.heat }))
+  const items = [...hf.slice(0, 5), ...hn.slice(0, 5)].map((p) => ({ zh: p.title, why: '', whyEn: '', tag: p.src === 'GitHub' ? '开源' : p.src.includes('论文') ? '研究' : '行业', title: p.title, url: p.url, src: p.src, heat: p.heat }))
   out = { date: day, ai: false, headline: null, items }
 }
 

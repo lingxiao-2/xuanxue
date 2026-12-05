@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-interface Item { zh: string; why: string; tag: string; title: string; url: string; src: string; heat: number }
-interface Day { date: string; ai: boolean; headline: { title: string; lede: string; url: string; src: string } | null; items: Item[] }
+interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number }
+interface Day { date: string; ai: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
 const WEEK = '日一二三四五六'
 const fmt = (s: string) => { const d = new Date(`${s}T12:00:00`); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · 周${WEEK[d.getDay()]}` }
@@ -30,7 +30,9 @@ export function FrontierPage() {
         {d.headline ? (
           <a className="ft-head" href={d.headline.url} target="_blank" rel="noreferrer">
             <h2 className="serif">{d.headline.title}</h2>
+            {d.headline.titleEn && <p className="ft-en ft-en-head" lang="en">{d.headline.titleEn}</p>}
             <p>{d.headline.lede}</p>
+            {d.headline.ledeEn && <p className="ft-en" lang="en">{d.headline.ledeEn}</p>}
             <span className="ft-src">{d.headline.src} · 读原文 <ArrowUpRight size={14} strokeWidth={1.6} /></span>
           </a>
         ) : <h2 className="serif ft-head">今天的 AI 大事</h2>}
@@ -45,8 +47,9 @@ export function FrontierPage() {
                 <span className="ft-no serif">{String(k + 1).padStart(2, '0')}</span>
                 <span className="ft-body">
                   <b className="serif">{x.zh}</b>
+                  {x.zh !== x.title && <span className="ft-orig" lang="en">{x.title}</span>}
                   {x.why && <span className="ft-why">{x.why}</span>}
-                  {x.zh !== x.title && <span className="ft-orig">{x.title}</span>}
+                  {x.whyEn && <span className="ft-why-en" lang="en">{x.whyEn}</span>}
                   <span className="ft-meta"><em>{x.tag}</em>{x.src} · {x.heat} {heatUnit(x.src)}</span>
                 </span>
               </a>
@@ -63,7 +66,7 @@ export function FrontierPage() {
 
       <p className="ft-credit">
         每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。
-        {d.ai ? '中文标题和一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : '今天没有接上 DeepSeek，列的是原标题。'}
+        {d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : '今天没有接上 DeepSeek，列的是原标题。'}
       </p>
     </div>
   )
