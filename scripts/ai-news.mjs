@@ -7,9 +7,13 @@
  *   GitHub 过去 7 天新建、星最多的 AI 仓库（需要 GITHUB_TOKEN，Actions 自带）
  * 有 DEEPSEEK_API_KEY 时，用 DeepSeek 挑出和 AI 有关的大事、写中文标题和一句话；
  * 没有就按热度列出原标题。只根据接口给的信息写，不让模型补细节。
- * 往前保留 7 天：先从已发布的网站读回旧的 news.json 再合并。
+ * 在 App 里读：每条取正文开头一段（网页用 Readability 提取，论文用摘要，仓库用 README），
+ * 由 DeepSeek 逐段译成中文、提三条要点，中英对照；只取节选，全文请读原文。
+ * 往前保留 7 天：先从已发布的网站读回旧的 news.json 再合并，3 天前的只留标题不留正文。
  */
 import { mkdir, writeFile } from 'node:fs/promises'
+import { Readability } from '@mozilla/readability'
+import { parseHTML } from 'linkedom'
 
 const now = Math.floor(Date.now() / 1000)
 const day = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) // 北京时间的日期
@@ -20,11 +24,11 @@ const safe = async (name, f) => { try { return await f() } catch (e) { console.w
 const hn = await safe('hn', async () => {
   const q = new URLSearchParams({ tags: 'story', numericFilters: `created_at_i>${now - 86400},points>60`, hitsPerPage: '60' })
   const d = await j(`https://hn.algolia.com/api/v1/search?${q}`)
-  return d.hits.map((h) => ({ src: 'Hacker News', title: h.title, url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, heat: h.points, note: (h.story_text || '').slice(0, 300) }))
+  return d.hits.map((h) => ({ src: 'Hacker News', title: h.title, url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, heat: h.points, note: (h.story_text || '').slice(0, 300), text: h.story_text || '' }))
 })
 const hf = await safe('hf', async () => {
   const d = await j('https://huggingface.co/api/daily_papers?limit=30')
-  return d.map((p) => ({ src: 'Hugging Face 论文', title: p.paper.title, url: `https://huggingface.co/papers/${p.paper.id}`, heat: p.paper.upvotes, note: (p.paper.summary || '').slice(0, 500) }))
+  return d.map((p) => ({ src: 'Hugging Face 论文', title: p.paper.title, url: `https://huggingface.co/papers/${p.paper.id}`, heat: p.paper.upvotes, note: (p.paper.summary || '').slice(0, 500), abstract: p.paper.summary || '' }))
     .sort((a, b) => b.heat - a.heat).slice(0, 12)
 })
 const gh = await safe('github', async () => {
@@ -37,7 +41,7 @@ const gh = await safe('github', async () => {
     for (const r of d.items) seen.set(r.full_name, r)
   }
   const d = { items: [...seen.values()].sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 12) }
-  return d.items.map((r) => ({ src: 'GitHub', title: r.full_name, url: r.html_url, heat: r.stargazers_count, note: r.description || '' }))
+  return d.items.map((r) => ({ src: 'GitHub', title: r.full_name, url: r.html_url, heat: r.stargazers_count, note: r.description || '', repo: r.full_name }))
 })
 
 const pool = [...hn, ...hf, ...gh].map((x, i) => ({ id: i, ...x }))
@@ -70,13 +74,73 @@ if (res && !Array.isArray(res) && res.items) {
   out = { date: day, ai: false, headline: null, items }
 }
 
+/* ── 在 App 里读：取正文开头、逐段对照翻译 ── */
+const MAX_WORDS = 900
+const clip = (paras) => { const out = []; let w = 0; for (const p of paras) { const n = p.split(/\s+/).length; if (w + n > MAX_WORDS && out.length) return { paras: out, partial: true }; out.push(p); w += n } return { paras: out, partial: false } }
+const clean = (t) => t.replace(/\s+/g, ' ').trim()
+const htmlParas = (html) => { const { document } = parseHTML(`<div>${html}</div>`); return [...document.querySelectorAll('p, li, h2, h3, blockquote')].map((e) => clean(e.textContent || '')).filter((t) => t.length > 30) }
+
+async function source(p) {
+  if (p.abstract) return { paras: p.abstract.split(/\n\s*\n/).map(clean).filter(Boolean), partial: false, kind: '论文摘要' }
+  if (p.repo && process.env.GITHUB_TOKEN) {
+    const r = await fetch(`https://api.github.com/repos/${p.repo}/readme`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.html+json' } })
+    if (r.ok) return { ...clip(htmlParas(await r.text())), kind: 'README' }
+  }
+  if (p.repo) {
+    const r = await fetch(`https://raw.githubusercontent.com/${p.repo}/HEAD/README.md`)
+    if (r.ok) {
+      const md = (await r.text()).replace(/```[\s\S]*?```/g, '').replace(/<[^>]+>/g, '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      const paras = md.split(/\n\s*\n/).map((b) => clean(b.replace(/^[#>*\-\s|]+/gm, ' ').replace(/[*_`|]/g, ''))).filter((t) => t.length > 30)
+      if (paras.length) return { ...clip(paras), kind: 'README' }
+    }
+  }
+  if (p.text) return { ...clip(htmlParas(p.text)), kind: '帖子' }
+  if (!p.url || /\.pdf($|\?)/i.test(p.url)) return null
+  const r = await fetch(p.url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; daily-reader)' }, signal: AbortSignal.timeout(15000) })
+  if (!r.ok || !(r.headers.get('content-type') || '').includes('html')) return null
+  const { document } = parseHTML(await r.text())
+  const art = new Readability(document).parse()
+  if (!art?.content) return null
+  const c = clip(htmlParas(art.content))
+  return c.paras.length ? { ...c, kind: '正文' } : null
+}
+
+async function translate(title, paras) {
+  const prompt = `把下面这篇英文内容逐段译成中文，忠实原文，不增不减，术语准确、读起来自然；再用中英文各写三条要点（只根据原文，不要推测）。
+只输出 JSON：{"zh":["第1段译文", ...与原文段数相同],"points":[{"zh":"","en":""}]}
+标题：${title}
+段落：${JSON.stringify(paras)}`
+  const r = await j('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` },
+    body: JSON.stringify({ model: process.env.DEEPSEEK_MODEL || 'deepseek-flash', messages: [{ role: 'user', content: prompt }], response_format: { type: 'json_object' }, temperature: 0.2 }),
+  })
+  return JSON.parse(r.choices[0].message.content)
+}
+
+await Promise.all(out.items.map(async (it) => {
+  const p = pool.find((x) => x.url === it.url)
+  if (!p) return
+  const s = await safe(`read ${it.url}`, () => source(p))
+  if (!s || Array.isArray(s) || !s.paras.length) return
+  it.read = { kind: s.kind, partial: s.partial, paras: s.paras.map((en) => ({ en, zh: '' })), points: [] }
+  if (process.env.DEEPSEEK_API_KEY) {
+    const t = await safe(`translate ${it.url}`, () => translate(it.title, s.paras))
+    if (t && !Array.isArray(t) && Array.isArray(t.zh)) {
+      it.read.paras.forEach((x, k) => { x.zh = t.zh[k] || '' })
+      it.read.points = Array.isArray(t.points) ? t.points.slice(0, 3) : []
+    }
+  }
+}))
+
 let days = [out]
 if (SITE) {
   try {
     const old = await j(new URL('ai/news.json', SITE))
     days = [out, ...(old.days ?? []).filter((d) => d.date !== day)].slice(0, 7)
+      .map((d, k) => (k < 3 ? d : { ...d, items: d.items.map(({ read, ...x }) => x) }))
   } catch (e) { console.warn('old news:', e.message) }
 }
 await mkdir('public/ai', { recursive: true })
 await writeFile('public/ai/news.json', JSON.stringify({ updated: new Date().toISOString(), days }))
-console.log(`AI 大事件 ${day}：${out.items.length} 条${out.ai ? '（DeepSeek 整理）' : '（原标题）'}`)
+console.log(`AI 大事件 ${day}：${out.items.length} 条${out.ai ? '（DeepSeek 整理）' : '（原标题）'}，可在 App 里读 ${out.items.filter((x) => x.read).length} 条`)

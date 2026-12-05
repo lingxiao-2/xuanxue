@@ -1068,3 +1068,24 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .ft-orig { font-size: 13px; color: var(--mute); line-height: 1.5; font-family: var(--serif); }
 .ft-why { margin-top: 4px; }
 .ft-why-en { font-size: 13px; line-height: 1.6; color: var(--mute); font-style: italic; }
+
+/* 在 App 里读 */
+.rd { padding-top: 8px; }
+.rd-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; color: var(--mute); font-size: 14px; }
+.rd-kicker { margin-top: 14px; color: var(--gold); }
+.rd-title { margin-top: 14px; font-size: clamp(26px, 7.5vw, 34px); line-height: 1.3; color: var(--dai); font-weight: 700; }
+.rd-title-en { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--mute); }
+.rd-why { margin-top: 16px; padding-left: 14px; border-left: 2px solid var(--gold); font-size: 15px; line-height: 1.75; }
+.rd-why span { display: block; margin-top: 4px; font-size: 13px; color: var(--mute); font-style: italic; }
+.rd-points, .rd-body { margin-top: 30px; }
+.rd-points ol { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: p; }
+.rd-points li { display: grid; grid-template-columns: 1.6em 1fr; column-gap: 8px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); counter-increment: p; }
+.rd-points li::before { content: counter(p); grid-row: span 2; font-family: var(--serif); font-size: 20px; color: var(--gold); line-height: 1.2; }
+.rd-points b { font-size: 15px; line-height: 1.6; font-weight: 600; }
+.rd-points span { font-size: 13px; line-height: 1.55; color: var(--mute); font-style: italic; }
+.rd-para { padding: 12px 0; border-top: 1px solid color-mix(in srgb, var(--hair) 80%, transparent); }
+.rd-para:first-of-type { border-top: 0; }
+.rd-zh { font-size: 16px; line-height: 1.9; }
+.rd-en { margin-top: 6px; font-size: 14px; line-height: 1.7; color: var(--mute); font-family: var(--serif); }
+.rd-none { margin: 30px 0; }
+.rd-orig { margin-top: 26px; display: inline-flex; justify-content: center; align-items: center; gap: 4px; }
