@@ -71,3 +71,11 @@ describe('天气入画', async () => {
     expect(wxText(63)).toBe('中雨')
   })
 })
+
+describe('倪师解读', async () => {
+  const { niKey } = await import('../../components/NiReading')
+  const { defaultMe } = await import('../profile')
+  it('生日、时辰序号、性别拼出数据集里的键', () => {
+    expect(niKey(defaultMe())).toBe('2006-03-04-4-female')
+  })
+})

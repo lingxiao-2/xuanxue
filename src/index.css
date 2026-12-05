@@ -1015,3 +1015,16 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
   animation: wxIn 2s ease both;
 }
 @keyframes wxIn { from { opacity: 0; } }
+
+/* 倪师解读 */
+.ni-dims { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 10px 0 6px; }
+.ni-dims button { min-height: 38px; font-family: var(--serif); font-size: 16px; color: var(--mute); border-bottom: 1px solid transparent; }
+.ni-dims button.on { color: var(--ink); border-bottom-color: currentColor; font-weight: 600; }
+.ni-body { font-size: 15px; line-height: 1.85; }
+.ni-body h4 { margin: 22px 0 6px; font-family: var(--serif); font-size: 17px; letter-spacing: .08em; }
+.ni-body h4:first-child { margin-top: 8px; }
+.ni-body p { margin: 0 0 10px; }
+.ni-body p.ni-li { margin-bottom: 6px; }
+.ni-body p.ni-sub { margin: -4px 0 8px 1.2em; color: var(--mute); font-size: 14px; }
+.ni-credit { margin-top: 18px; font-size: 12px; color: var(--mute); line-height: 1.6; }
+.ni-credit a { color: inherit; text-decoration: underline; }
