@@ -1,7 +1,7 @@
 import { ArrowUpRight, ChevronLeft } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[] }
+interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[]; summary?: { zh: string; en: string }[] }
 interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number; read?: Read }
 interface Day { date: string; ai: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
@@ -95,6 +95,18 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
         </section>
       )}
 
+      {r?.summary && r.summary.length > 0 && (
+        <section className="rd-body">
+          <h3 className="label">全文摘要</h3>
+          {r.summary.map((p, k) => (
+            <div key={k} className="rd-para">
+              <p className="rd-zh">{p.zh}</p>
+              <p className="rd-en" lang="en">{p.en}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
       {r ? (
         <section className="rd-body">
           <h3 className="label">{r.kind}{r.partial ? ' · 节选' : ''}</h3>
@@ -108,7 +120,7 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
       ) : <p className="soft rd-none">这篇原文是 PDF、付费墙或不让抓取，没法放进 App 里，只能去原网页读。</p>}
 
       <a className="btn btn-quiet btn-wide rd-orig" href={x.url} target="_blank" rel="noreferrer">{r?.partial ? '读全文（原网页）' : '打开原网页'} <ArrowUpRight size={14} strokeWidth={1.6} /></a>
-      <p className="ft-credit">{r?.partial ? '为尊重原作者版权，这里只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文逐段翻译整理，以原文为准。</p>
+      <p className="ft-credit">{r?.partial ? '全文摘要由 DeepSeek 通读整篇写成；原文只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文整理，以原文为准。</p>
     </article>
   )
 }
