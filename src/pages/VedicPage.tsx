@@ -3,6 +3,7 @@ import type { Profile } from '../lib/profile'
 import { PLANET_THEME } from '../lib/timeline'
 import { currentDasha, RASI_CN, VEDIC_PLANET_CN, type VedicChart } from '../lib/parsers/vedic'
 import { ymd } from '../lib/ganzhi'
+import report from '../data/vedic-report.json'
 
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
 const lordCn = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
@@ -77,16 +78,91 @@ function Dashas({ v, today }: { v: VedicChart; today: string }) {
   )
 }
 
+interface Report {
+  method: string
+  chartKey: string
+  overview: string
+  boards: { title: string; body: string[]; basis?: string }[]
+  career?: { body: string[]; basis?: string }
+  love?: { body: string[]; basis?: string }
+  periods?: { lord: string; start: string; end: string; note: string; now?: boolean }[]
+}
+const REPORT = report as Report
+
+/** 报告只对它写的那张盘显示：用上升星座 + 度数对上 */
+function reportFor(v: VedicChart): Report | undefined {
+  const asc = v.planets.find((p) => p.name === 'Asc')
+  if (!asc) return undefined
+  const [sign, deg] = REPORT.chartKey.split('-')
+  const m = /(\d+)°(\d+)/.exec(deg ?? '')
+  return m && Number(sign) === asc.sign && Math.abs(Number(m[1]) + Number(m[2]) / 60 - asc.deg) < 0.02 ? REPORT : undefined
+}
+
+function Reading({ r }: { r: Report }) {
+  const [open, setOpen] = useState<number>(-1)
+  const part = (title: string, x: { body: string[]; basis?: string }, i: number) => (
+    <li key={title} className={open === i ? 'is-open' : ''}>
+      <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><b className="serif">{title}</b><span>{open === i ? '收起' : '展开'}</span></button>
+      {open === i && (
+        <div>
+          {x.body.map((t, k) => <p key={k}>{t}</p>)}
+          {x.basis && <small>依据：{x.basis}</small>}
+        </div>
+      )}
+    </li>
+  )
+  return (
+    <>
+      <section className="block first">
+        <h3 className="label">本命总览</h3>
+        <p className="vd-overview">{r.overview}</p>
+      </section>
+      <section className="block">
+        <h3 className="label">十大板块</h3>
+        <ul className="vd-read">{r.boards.map((b, i) => part(b.title, b, i))}</ul>
+      </section>
+      {(r.career || r.love) && (
+        <section className="block">
+          <h3 className="label">职业与感情</h3>
+          <ul className="vd-read">
+            {r.career && part('职业', r.career, 100)}
+            {r.love && part('感情', r.love, 101)}
+          </ul>
+        </section>
+      )}
+      {r.periods && r.periods.length > 0 && (
+        <section className="block">
+          <h3 className="label">每段大运</h3>
+          <ol className="vd-periods">
+            {r.periods.map((x, i) => (
+              <li key={i} className={x.now ? 'is-now' : ''}>
+                <b className="serif">{lordCn(x.lord)}</b><span>{x.start} — {x.end}</span>
+                <p>{x.note}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <p className="vd-note">{r.method}。由 AI 按盘面数据写成，仅供参考。</p>
+    </>
+  )
+}
+
 export function VedicPage({ profile: p }: { profile: Profile }) {
   const v = p.charts.vedic
   const [today] = useState(() => ymd(new Date()))
+  const [view, setView] = useState<'read' | 'chart'>('read')
   if (!v) return <div className="page"><section className="block first"><h3 className="label">印度占星</h3><p className="soft">还没有导入印占盘，可以在「我的」里导入。</p></section></div>
   const { main, sub } = currentDasha(v, today)
   const asc = v.planets.find((x) => x.name === 'Asc')
   const savMax = Math.max(...v.sav, 1)
+  const r = reportFor(v)
+  const tabs = r ? <nav className="subnav" role="tablist" aria-label="印占">{([['read', '解读'], ['chart', '盘面']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>)}</nav> : null
+  if (r && view === 'read') return <div className="page vedic">{tabs}<Reading r={r} /></div>
 
   return (
     <div className="page vedic">
+      {tabs}
       <section className="block first">
         <h3 className="label">当前大运</h3>
         {main ? (
