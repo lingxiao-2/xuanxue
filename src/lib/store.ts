@@ -85,7 +85,7 @@ export interface AppData {
   prophecy: ProphecyRecord[]
   klineWeights: KWeights
   /** 今日页：对答案（1 准 / 0.5 一半 / 0 不准）、每日一签（签号），按日期 */
-  daily: { verdict: Record<string, number>; qian: Record<string, number> }
+  daily: { verdict: Record<string, number>; qian: Record<string, number>; /** 不准时实际更好 +1 / 更差 −1 */ dir: Record<string, number> }
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -114,7 +114,7 @@ export function emptyData(): AppData {
   return {
     version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
     savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: readyGuide(),
-    prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 }, daily: { verdict: {}, qian: {} },
+    prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 }, daily: { verdict: {}, qian: {}, dir: {} },
   }
 }
 
@@ -152,7 +152,7 @@ export function normalizeData(v: AppData): AppData {
     moods: Array.isArray(v.moods) ? v.moods : [],
     prophecy: Array.isArray(v.prophecy) ? v.prophecy.slice(0, HISTORY_LIMIT) : [],
     klineWeights: v.klineWeights && typeof v.klineWeights.bazi === 'number' ? v.klineWeights : { bazi: 35, zwds: 25, vedic: 25, year: 15 },
-    daily: { verdict: numMap(v.daily?.verdict), qian: numMap(v.daily?.qian) },
+    daily: { verdict: numMap(v.daily?.verdict), qian: numMap(v.daily?.qian), dir: numMap(v.daily?.dir) },
     guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
 }

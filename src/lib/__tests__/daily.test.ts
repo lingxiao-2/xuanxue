@@ -20,6 +20,6 @@ describe('今日页推算（按内置紫微盘）', () => {
   })
   it('签和对答案按日期保存，坏数据丢掉', () => {
     const n = normalizeData({ ...emptyData(), daily: { verdict: { '2026-12-01': 1, x: 2 }, qian: { '2026-12-01': 3, '2026-12-02': 'a' } } } as never)
-    expect(n.daily).toEqual({ verdict: { '2026-12-01': 1 }, qian: { '2026-12-01': 3 } })
+    expect(n.daily).toEqual({ verdict: { '2026-12-01': 1 }, qian: { '2026-12-01': 3 }, dir: {} })
   })
 })
