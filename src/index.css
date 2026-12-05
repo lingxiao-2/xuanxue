@@ -1089,3 +1089,39 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .rd-en { margin-top: 6px; font-size: 14px; line-height: 1.7; color: var(--mute); font-family: var(--serif); }
 .rd-none { margin: 30px 0; }
 .rd-orig { margin-top: 26px; display: inline-flex; justify-content: center; align-items: center; gap: 4px; }
+
+/* 印占页 */
+.vd-kundali { display: block; width: 100%; max-width: 340px; margin: 4px auto 0; height: auto; }
+.vd-kundali path { stroke: var(--ink-2); stroke-width: .8; }
+.vd-kundali .vd-h1 { fill: var(--red); fill-opacity: .1; stroke: var(--red); stroke-width: 1.2; }
+.vd-kundali text { text-anchor: middle; font-family: var(--serif); fill: var(--ink); }
+.vd-kundali .vd-pl { font-size: 15px; }
+.vd-kundali .vd-sn { font-size: 10px; fill: var(--mute); font-family: inherit; }
+.vd-kundali .vd-asc { font-size: 11px; fill: var(--red); letter-spacing: .2em; }
+.vd-note { margin: 12px 0 0; font-size: 12px; line-height: 1.8; color: var(--mute); }
+.vd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.vd-table th { text-align: left; font-weight: 400; font-size: 11px; color: var(--mute); letter-spacing: .1em; padding: 0 0 8px; border-bottom: 1px solid var(--hair); }
+.vd-table td { padding: 9px 0; border-bottom: 1px solid var(--hair); }
+.vd-table small { color: var(--mute); font-size: 11px; font-variant-numeric: tabular-nums; }
+.vd-dasha { list-style: none; margin: 0; padding: 0; }
+.vd-dasha > li { border-bottom: 1px solid var(--hair); }
+.vd-dasha > li > button { all: unset; box-sizing: border-box; width: 100%; min-height: 48px; display: grid; grid-template-columns: 56px 92px 1fr; align-items: center; gap: 8px; cursor: pointer; padding: 8px 0; }
+.vd-dasha b { font-size: 18px; font-weight: 600; }
+.vd-dasha span { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vd-dasha em { font-style: normal; font-size: 12px; color: var(--mute); line-height: 1.5; }
+.vd-dasha .is-past { opacity: .45; }
+.vd-dasha > li.is-now > button b, .vd-dasha > li.is-now > button span { color: var(--red); }
+.vd-dasha ul { list-style: none; margin: 0 0 10px 56px; padding: 0; }
+.vd-dasha ul li { display: flex; justify-content: space-between; font-size: 13px; padding: 5px 0; }
+.vd-dasha ul li.is-now { color: var(--red); }
+.vd-sav { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 120px; align-items: end; }
+.vd-sav div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+.vd-sav i { display: block; width: 60%; min-height: 2px; background: var(--hair); border-radius: 2px 2px 0 0; }
+.vd-sav .is-strong i { background: var(--red); }
+.vd-sav em { font-style: normal; font-size: 11px; font-variant-numeric: tabular-nums; }
+.vd-sav span { font-size: 10px; color: var(--mute); }
+.vd-yogas { list-style: none; margin: 0; padding: 0; }
+.vd-yogas li { padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.vd-yogas b { font-weight: 600; font-size: 15px; }
+.vd-yogas small { color: var(--mute); font-size: 12px; }
+.vd-yogas p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
