@@ -1115,9 +1115,3 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .today .block + .block:not([data-in])::before { clip-path: inset(0 50% 0 50%); }
 @media (prefers-reduced-motion: reduce) { .lattice { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } }
 body { background: none; } /* 底色只留在 html 上，窗棂才能露出来 */
-
-/* 命盘页三体系场景插画 */
-.scene { position: relative; margin: 8px -24px 0; background: #120c0a; }
-.scene img { display: block; width: 100%; height: auto; }
-.scene::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(rgb(0 0 0 / 0), var(--paper)); pointer-events: none; }
-.scene figcaption { position: absolute; left: 0; right: 0; bottom: 8px; z-index: 1; text-align: center; font-size: 10px; letter-spacing: .04em; color: var(--ink-2); }
