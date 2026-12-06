@@ -4,6 +4,7 @@ import { PLANET_THEME } from '../lib/timeline'
 import { currentDasha, RASI_CN, VEDIC_PLANET_CN, type VedicChart } from '../lib/parsers/vedic'
 import { ymd } from '../lib/ganzhi'
 import report from '../data/vedic-report.json'
+import { vedicDay, type Segment } from '../lib/vedicDaily'
 
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
 const lordCn = (s: string) => s.replace('北交点', '罗睺').replace('南交点', '计都')
@@ -113,7 +114,7 @@ function Reading({ r }: { r: Report }) {
   )
   return (
     <>
-      <section className="block first">
+      <section className="block">
         <h3 className="label">本命总览</h3>
         <p className="vd-overview">{r.overview}</p>
       </section>
@@ -148,6 +149,55 @@ function Reading({ r }: { r: Report }) {
   )
 }
 
+const HOUSE_TEXT: Record<number, string> = {
+  1: '回到本命月亮的星座，心情稳', 2: '花钱、口舌上留意', 3: '有冲劲，利主动', 4: '容易想家、情绪起伏', 5: '思虑多，少做重大决定',
+  6: '利解决问题、处理琐事', 7: '利见人、合作', 8: '精力偏低，宜休息', 9: '运气一般，按部就班', 10: '利工作、办正事', 11: '利收获、社交', 12: '容易疲惫，少花钱',
+}
+
+const hm = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+const segTime = (s: Segment, i: number, n: number) => (i === 0 ? `${hm(s.end)} 前` : i === n - 1 ? `${hm(s.start)} 起` : `${hm(s.start)}–${hm(s.end)}`)
+
+/** 印占流日：今天 + 接下来 6 天 */
+function VedicToday({ v }: { v: VedicChart }) {
+  const [days] = useState(() => { const n = new Date(); return Array.from({ length: 7 }, (_, i) => vedicDay(v, new Date(n.getFullYear(), n.getMonth(), n.getDate() + i))).filter((d) => d !== undefined) })
+  const t = days[0]
+  if (!t) return null
+  return (
+    <section className="block first">
+      <h3 className="label">今日流日</h3>
+      <div className="vd-day">
+        <b className={`serif vd-v vd-v-${t.verdict}`}>{t.verdict}</b>
+        <div>
+          <p>月亮在<b>{t.nakshatra}</b> <small>{t.nakshatraEn}</small>，{RASI_CN[t.sign - 1]}座</p>
+          <p>星宿：{t.tara.name} <small>{t.tara.en}</small> · {t.tara.text}</p>
+          <p>月亮：本命月亮起第 {t.chandraHouse} 宫 · {HOUSE_TEXT[t.chandraHouse]}</p>
+        </div>
+      </div>
+      {t.segments.length > 1 && (
+        <ol className="vd-segs">
+          {t.segments.map((s, i) => (
+            <li key={i}>
+              <span>{segTime(s, i, t.segments.length)}</span>
+              <b className={`vd-v-${s.verdict}`}>{s.verdict}</b>
+              <em>{s.nakshatra} · {s.tara.name} · {RASI_CN[s.sign - 1]}第 {s.chandraHouse} 宫</em>
+            </li>
+          ))}
+        </ol>
+      )}
+      <ol className="vd-week">
+        {days.slice(1).map((d) => (
+          <li key={d.date}>
+            <span>{Number(d.date.slice(5, 7))}.{Number(d.date.slice(8))}</span>
+            <b className={`vd-v-${d.verdict}`}>{d.verdict}</b>
+            <em>{d.nakshatra} · {d.tara.name}{d.segments.length > 1 && <small> · {d.segments.slice(1).map((x, k) => `${hm(x.start)} 转${x.nakshatra !== d.segments[k].nakshatra ? x.nakshatra : `${RASI_CN[x.sign - 1]}座`}${x.verdict}`).join('，')}</small>}</em>
+          </li>
+        ))}
+      </ol>
+      <p className="vd-note">大字和每天一档按当天中午的月亮；月亮在当天换星宿或换星座时，下面列出各段的时间。星宿吉凶（Tara Bala）从你的本命月宿数起，月亮吉凶（Chandra Bala）从本命月亮所在星座数起。两样都好为「吉」，都不好为「慎」。</p>
+    </section>
+  )
+}
+
 export function VedicPage({ profile: p }: { profile: Profile }) {
   const v = p.charts.vedic
   const [today] = useState(() => ymd(new Date()))
@@ -158,12 +208,13 @@ export function VedicPage({ profile: p }: { profile: Profile }) {
   const savMax = Math.max(...v.sav, 1)
   const r = reportFor(v)
   const tabs = r ? <nav className="subnav" role="tablist" aria-label="印占">{([['read', '解读'], ['chart', '盘面']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={view === id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{label}</button>)}</nav> : null
-  if (r && view === 'read') return <div className="page vedic">{tabs}<Reading r={r} /></div>
+  if (r && view === 'read') return <div className="page vedic">{tabs}<VedicToday v={v} /><Reading r={r} /></div>
 
   return (
     <div className="page vedic">
       {tabs}
-      <section className="block first">
+      <VedicToday v={v} />
+      <section className="block">
         <h3 className="label">当前大运</h3>
         {main ? (
           <>

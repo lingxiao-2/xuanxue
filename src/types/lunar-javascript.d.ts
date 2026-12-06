@@ -64,6 +64,11 @@ declare module 'lunar-javascript' {
     fromYmd(y: number, m: number, d: number): Solar
     fromYmdHms(y: number, m: number, d: number, h: number, mi: number, s: number): Solar
   }
-  const _default: { Solar: typeof Solar }
+  /** 寿星天文历：t 为 J2000 起算的儒略世纪数（力学时），返回弧度 */
+  export const ShouXingUtil: {
+    mLon(t: number, n: number): number
+    dtT(t: number): number
+  }
+  const _default: { Solar: typeof Solar; ShouXingUtil: typeof ShouXingUtil }
   export default _default
 }
