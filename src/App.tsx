@@ -14,9 +14,9 @@ type Tab = 'today' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
 // 占卜、记录先从导航隐藏（页面和数据都还在）
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
+  { id: 'vedic', label: '印占', Icon: Flower2 },
   { id: 'frontier', label: '前沿', Icon: Telescope },
   { id: 'chart', label: '命盘', Icon: ScrollText },
-  { id: 'vedic', label: '印占', Icon: Flower2 },
   { id: 'me', label: '我的', Icon: CircleUserRound },
 ]
 
