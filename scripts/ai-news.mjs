@@ -44,6 +44,16 @@ const gh = await safe('github', async () => {
   return d.items.map((r) => ({ src: 'GitHub', title: r.full_name, url: r.html_url, heat: r.stargazers_count, note: r.description || '', repo: r.full_name }))
 })
 
+/** 没有 DeepSeek 时的退路：Google 翻译的免费接口，不用密钥；失败就返回空串，页面照常显示英文 */
+async function gt(text) {
+  try {
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(text.slice(0, 4500))}`)
+    if (!r.ok) return ''
+    const d = await r.json()
+    return (d[0] || []).map((x) => x[0]).join('').trim()
+  } catch { return '' }
+}
+
 const pool = [...hn, ...hf, ...gh].map((x, i) => ({ id: i, ...x }))
 let out
 let res = null
@@ -71,7 +81,8 @@ if (res && !Array.isArray(res) && res.items) {
   out = { date: day, ai: true, headline: h ? { title: res.headline.title, titleEn: res.headline.title_en || h.title, lede: res.headline.lede, ledeEn: res.headline.lede_en || '', url: h.url, src: h.src } : null, items }
 } else {
   const items = [...hf.slice(0, 5), ...hn.slice(0, 5)].map((p) => ({ zh: p.title, why: '', whyEn: '', tag: p.src === 'GitHub' ? '开源' : p.src.includes('论文') ? '研究' : '行业', title: p.title, url: p.url, src: p.src, heat: p.heat }))
-  out = { date: day, ai: false, headline: null, items }
+  for (const it of items) it.zh = (await gt(it.title)) || it.title
+  out = { date: day, ai: false, mt: items.some((x) => x.zh !== x.title), headline: null, items }
 }
 
 /* ── 在 App 里读：取正文开头、逐段对照翻译 ── */
@@ -166,6 +177,8 @@ await Promise.all(out.items.map(async (it) => {
       const q = await safe(`points ${it.url}`, () => ds(`用中英文各写三条要点（只根据原文，不推测）。只输出 JSON：{"points":[{"zh":"","en":""}]}\n标题：${it.title}\n原文：${JSON.stringify(c.paras)}`).then((r) => JSON.parse(r.choices[0].message.content)))
       if (q && Array.isArray(q.points)) it.read.points = q.points.slice(0, 3)
     }
+  } else {
+    for (const x of it.read.paras) x.zh = await gt(x.en)
   }
 }))
 
@@ -179,4 +192,4 @@ if (SITE) {
 }
 await mkdir('public/ai', { recursive: true })
 await writeFile('public/ai/news.json', JSON.stringify({ updated: new Date().toISOString(), days }))
-console.log(`AI 大事件 ${day}：${out.items.length} 条${out.ai ? '（DeepSeek 整理）' : '（原标题）'}，可在 App 里读 ${out.items.filter((x) => x.read).length} 条`)
+console.log(`AI 大事件 ${day}：${out.items.length} 条${out.ai ? '（DeepSeek 整理）' : out.mt ? '（Google 机器翻译）' : '（原标题）'}，可在 App 里读 ${out.items.filter((x) => x.read).length} 条`)
