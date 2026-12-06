@@ -1154,3 +1154,9 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .vd-week span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .vd-week b { font-weight: 600; }
 .vd-week em { font-style: normal; color: var(--mute); }
+.vd-segs { list-style: none; margin: 12px 0 0 78px; padding: 0; }
+.vd-segs li { display: grid; grid-template-columns: 78px 24px 1fr; align-items: center; min-height: 30px; font-size: 12px; }
+.vd-segs span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vd-segs b { font-weight: 600; font-size: 13px; }
+.vd-segs em { font-style: normal; color: var(--mute); }
+.vd-week small { font-size: 11px; }

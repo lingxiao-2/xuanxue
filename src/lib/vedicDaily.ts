@@ -45,9 +45,10 @@ const TARA = [
 /** 月亮行运宫位（从本命月亮数）中的吉位 */
 const CHANDRA_GOOD = new Set([1, 3, 6, 7, 10, 11])
 
-export interface VedicDay {
-  /** YYYY-MM-DD */
-  date: string
+export interface Segment {
+  /** 本段开始、结束（本地时间；第一段从 0 点、最后一段到 24 点） */
+  start: Date
+  end: Date
   nakshatra: string
   nakshatraEn: string
   /** 月亮所在星座 1–12 */
@@ -59,29 +60,63 @@ export interface VedicDay {
   verdict: '吉' | '平' | '慎'
 }
 
-export function vedicDay(v: VedicChart, date: Date): VedicDay | undefined {
+export interface VedicDay extends Segment {
+  /** YYYY-MM-DD */
+  date: string
+  /** 这一天按换星宿 / 换星座切成的几段 */
+  segments: Segment[]
+}
+
+const NAK = 360 / 27
+
+function judge(v: VedicChart, lon: number): Omit<Segment, 'start' | 'end'> | undefined {
   const moon = v.planets.find((p) => p.name === 'Moon')
   if (!moon) return undefined
-  const natalLon = (moon.sign - 1) * 30 + moon.deg
-  const birthIdx = Math.floor(natalLon / (360 / 27))
-  // 按当天中午（本地时间）取月亮位置
-  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
-  const lon = moonSidereal(noon)
-  const idx = Math.floor(lon / (360 / 27))
-  const sign = Math.floor(lon / 30) + 1
-  const tara = TARA[(((idx - birthIdx) % 27) + 27) % 27 % 9]
+  const birthIdx = Math.floor(((moon.sign - 1) * 30 + moon.deg) / NAK)
+  const idx = Math.floor(lon / NAK) % 27
+  const sign = (Math.floor(lon / 30) % 12) + 1
+  const tara = TARA[((((idx - birthIdx) % 27) + 27) % 27) % 9]
   const chandraHouse = ((sign - moon.sign + 12) % 12) + 1
   const chandraGood = CHANDRA_GOOD.has(chandraHouse)
   const verdict = tara.good === true && chandraGood ? '吉' : tara.good === false && !chandraGood ? '慎' : '平'
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return {
-    date: `${noon.getFullYear()}-${pad(noon.getMonth() + 1)}-${pad(noon.getDate())}`,
-    nakshatra: NAKSHATRA[idx][0],
-    nakshatraEn: NAKSHATRA[idx][1],
-    sign,
-    tara,
-    chandraHouse,
-    chandraGood,
-    verdict,
+  return { nakshatra: NAKSHATRA[idx][0], nakshatraEn: NAKSHATRA[idx][1], sign, tara, chandraHouse, chandraGood, verdict }
+}
+
+/** 月亮在 [t0, t1] 之间走到黄经 target（已展开，不取模）的时刻：月亮一直顺行，二分即可 */
+function crossing(t0: number, t1: number, l0: number, target: number): number {
+  let a = t0, b = t1
+  for (let i = 0; i < 40; i++) {
+    const m = (a + b) / 2
+    let l = moonSidereal(new Date(m))
+    while (l < l0 - 1) l += 360
+    if (l < target) a = m
+    else b = m
   }
+  return (a + b) / 2
+}
+
+export function vedicDay(v: VedicChart, date: Date): VedicDay | undefined {
+  const d0 = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const d1 = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)
+  const noon = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
+  const main = judge(v, moonSidereal(noon))
+  if (!main) return undefined
+  // 当天所有换星宿、换星座的时刻
+  const l0 = moonSidereal(d0)
+  let l1 = moonSidereal(d1)
+  if (l1 < l0) l1 += 360
+  const marks: number[] = []
+  for (let k = Math.floor(l0 / NAK) + 1; k * NAK < l1; k++) marks.push(k * NAK)
+  for (let k = Math.floor(l0 / 30) + 1; k * 30 < l1; k++) marks.push(k * 30)
+  const cuts = [...new Set(marks.map((m) => Math.round(m * 1e6) / 1e6))].sort((a, b) => a - b)
+    .map((m) => crossing(d0.getTime(), d1.getTime(), l0, m))
+  const bounds = [d0.getTime(), ...cuts, d1.getTime()]
+  const segments: Segment[] = []
+  for (let i = 0; i < bounds.length - 1; i++) {
+    const mid = (bounds[i] + bounds[i + 1]) / 2
+    const j = judge(v, moonSidereal(new Date(mid)))!
+    segments.push({ start: new Date(bounds[i]), end: new Date(bounds[i + 1]), ...j })
+  }
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return { date: `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`, start: d0, end: d1, ...main, segments }
 }

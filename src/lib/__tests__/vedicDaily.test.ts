@@ -19,3 +19,22 @@ describe('印占流日', () => {
     expect(day.chandraHouse).toBe(1)
   })
 })
+
+describe('换星宿时刻', () => {
+  const v = { planets: [{ name: 'Moon', sign: 1, house: 2, deg: 14.22, retro: false, nakshatra: '胃宿', pada: 1 }] } as unknown as VedicChart
+  it('每段首尾相接，铺满一天；切点处月亮正好在星宿或星座边界上', () => {
+    for (let i = 0; i < 30; i++) {
+      const day = vedicDay(v, new Date(2026, 11, 1 + i))!
+      const segs = day.segments
+      expect(segs[0].start.getHours()).toBe(0)
+      expect(segs.at(-1)!.end.getTime() - segs[0].start.getTime()).toBe(86400000)
+      for (let k = 1; k < segs.length; k++) {
+        expect(segs[k].start.getTime()).toBe(segs[k - 1].end.getTime())
+        const lon = moonSidereal(segs[k].start)
+        const off = Math.min(lon % (360 / 27), (360 / 27) - (lon % (360 / 27)), lon % 30, 30 - (lon % 30))
+        expect(off).toBeLessThan(0.001)
+        expect(segs[k].nakshatra !== segs[k - 1].nakshatra || segs[k].sign !== segs[k - 1].sign).toBe(true)
+      }
+    }
+  })
+})
