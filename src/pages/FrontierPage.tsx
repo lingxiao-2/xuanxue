@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[]; summary?: { zh: string; en: string }[] }
 interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number; read?: Read }
-interface Day { date: string; ai: boolean; mt?: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
+interface Day { date: string; ai: boolean; mt?: boolean; cn?: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
 const WEEK = '日一二三四五六'
 const fmt = (s: string) => { const d = new Date(`${s}T12:00:00`); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · 周${WEEK[d.getDay()]}` }
@@ -28,6 +28,7 @@ export function FrontierPage() {
   if (!d) return <div className="ft"><p className="soft ft-empty">还没有内容。</p></div>
   if (open) return <Reader x={open} onBack={() => openItem(null)} />
   const headItem = d.headline ? d.items.find((x) => x.url === d.headline!.url) : undefined
+  const list = d.cn ? d.items.filter((x) => x !== headItem) : d.items
   return (
     <div className="ft">
       <header className="ft-hero">
@@ -44,9 +45,9 @@ export function FrontierPage() {
       </header>
 
       <section className="ft-list" aria-label="今天的大事">
-        <h3 className="label">今天值得知道的 {d.items.length} 件事</h3>
+        <h3 className="label">{d.cn ? '还有' : '今天值得知道的'} {list.length} 件事</h3>
         <ol>
-          {d.items.map((x, k) => (
+          {list.map((x, k) => (
             <li key={x.url}>
               <a href={x.url} onClick={(e) => { e.preventDefault(); openItem(x) }}>
                 <span className="ft-no serif">{String(k + 1).padStart(2, '0')}</span>
@@ -55,7 +56,7 @@ export function FrontierPage() {
                   {x.zh !== x.title && <span className="ft-orig" lang="en">{x.title}</span>}
                   {x.why && <span className="ft-why">{x.why}</span>}
                   {x.whyEn && <span className="ft-why-en" lang="en">{x.whyEn}</span>}
-                  <span className="ft-meta"><em>{x.tag}</em>{x.src} · {x.heat} {heatUnit(x.src)}{x.read ? ' · 可在这里读' : ''}</span>
+                  <span className="ft-meta"><em>{x.tag}</em>{x.heat ? `${x.src} · ${x.heat} ${heatUnit(x.src)}` : ''}{x.read ? `${x.heat ? ' · ' : ''}可在这里读` : ''}</span>
                 </span>
               </a>
             </li>
@@ -70,8 +71,8 @@ export function FrontierPage() {
       )}
 
       <p className="ft-credit">
-        每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。
-        {d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : d.mt ? '中文标题和正文是 Google 机器翻译，可能有生硬的地方，以原文为准。' : '今天没有接上翻译，列的是原标题。'}
+        {d.cn ? '每天早上 7 点半（北京时间）更新，从量子位和爱范儿过去一天的 AI 文章里挑 5 篇，标题和正文都是原文，没有改写。' : <>每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。</>}
+        {d.cn ? '' : d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : d.mt ? '中文标题和正文是 Google 机器翻译，可能有生硬的地方，以原文为准。' : '今天没有接上翻译，列的是原标题。'}
       </p>
     </div>
   )
@@ -83,7 +84,7 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
   return (
     <article className="ft rd">
       <button className="rd-back" onClick={onBack}><ChevronLeft size={18} strokeWidth={1.5} />返回</button>
-      <p className="ft-kicker rd-kicker"><span>{x.tag}</span><i />{x.src}</p>
+      <p className="ft-kicker rd-kicker">{x.tag !== x.src ? <><span>{x.tag}</span><i />{x.src}</> : <span>{x.src}</span>}</p>
       <h2 className="rd-title serif">{x.zh}</h2>
       {x.zh !== x.title && <p className="rd-title-en serif" lang="en">{x.title}</p>}
       {x.why && <p className="rd-why">{x.why}{x.whyEn && <span lang="en">{x.whyEn}</span>}</p>}
@@ -101,7 +102,7 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
           {r.summary.map((p, k) => (
             <div key={k} className="rd-para">
               <p className="rd-zh">{p.zh}</p>
-              <p className="rd-en" lang="en">{p.en}</p>
+              {p.en && <p className="rd-en" lang="en">{p.en}</p>}
             </div>
           ))}
         </section>
@@ -113,14 +114,14 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
           {r.paras.map((p, k) => (
             <div key={k} className="rd-para">
               {p.zh && <p className="rd-zh">{p.zh}</p>}
-              <p className="rd-en" lang="en">{p.en}</p>
+              {p.en && <p className="rd-en" lang="en">{p.en}</p>}
             </div>
           ))}
         </section>
       ) : <p className="soft rd-none">这篇原文是 PDF、付费墙或不让抓取，没法放进 App 里，只能去原网页读。</p>}
 
       <a className="btn btn-quiet btn-wide rd-orig" href={x.url} target="_blank" rel="noreferrer">{r?.partial ? '读全文（原网页）' : '打开原网页'} <ArrowUpRight size={14} strokeWidth={1.6} /></a>
-      <p className="ft-credit">{r?.points.length ? `${r.partial ? '全文摘要由 DeepSeek 通读整篇写成；原文只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文整理，以原文为准。` : '中文是机器翻译，以原文为准。'}</p>
+      <p className="ft-credit">{r && !r.paras.some((p) => p.en) ? `内容来自${x.src}原文，${r.partial ? '这里只放了前面一部分，' : ''}没有改写。` : r?.points.length ? `${r.partial ? '全文摘要由 DeepSeek 通读整篇写成；原文只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文整理，以原文为准。` : '中文是机器翻译，以原文为准。'}</p>
     </article>
   )
 }
