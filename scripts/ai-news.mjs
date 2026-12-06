@@ -45,13 +45,24 @@ const gh = await safe('github', async () => {
 })
 
 /** 没有 DeepSeek 时的退路：Google 翻译的免费接口，不用密钥；失败就返回空串，页面照常显示英文 */
-async function gt(text) {
-  try {
-    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(text.slice(0, 4500))}`)
-    if (!r.ok) return ''
-    const d = await r.json()
-    return (d[0] || []).map((x) => x[0]).join('').trim()
-  } catch { return '' }
+let gtQueue = Promise.resolve()
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+async function gt1(text) {
+  for (let k = 0; k < 4; k++) {
+    try {
+      const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=${encodeURIComponent(text.slice(0, 4500))}`)
+      if (r.ok) { const d = await r.json(); const t = (d[0] || []).map((x) => x[0]).join('').trim(); if (t) return t }
+    } catch { /* 重试 */ }
+    await sleep(1500 * (k + 1))
+  }
+  console.warn('翻译失败：', text.slice(0, 40))
+  return ''
+}
+/** 排队一条一条翻，避免同时发太多被 Google 限流 */
+function gt(text) {
+  const p = gtQueue.then(() => gt1(text))
+  gtQueue = p.then(() => sleep(250))
+  return p
 }
 
 const pool = [...hn, ...hf, ...gh].map((x, i) => ({ id: i, ...x }))
@@ -179,6 +190,9 @@ await Promise.all(out.items.map(async (it) => {
     }
   } else {
     for (const x of it.read.paras) x.zh = await gt(x.en)
+    // 列表里那句「说明」：取译文第一句
+    const first = (it.read.paras[0]?.zh || '').split(/(?<=[。！？])/)[0]
+    if (!it.why && /[\u4e00-\u9fa5]/.test(first.slice(0, 8)) && first.length < 120) it.why = first
   }
 }))
 
