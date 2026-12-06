@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[]; summary?: { zh: string; en: string }[] }
 interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number; read?: Read }
-interface Day { date: string; ai: boolean; mt?: boolean; cn?: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
+interface Day { date: string; ai: boolean; mt?: boolean; cn?: boolean; know?: Item[]; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
 const WEEK = '日一二三四五六'
 const fmt = (s: string) => { const d = new Date(`${s}T12:00:00`); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · 周${WEEK[d.getDay()]}` }
@@ -44,25 +44,8 @@ export function FrontierPage() {
         ) : <h2 className="serif ft-head">今天的 AI 大事</h2>}
       </header>
 
-      <section className="ft-list" aria-label="今天的大事">
-        <h3 className="label">{d.cn ? '还有' : '今天值得知道的'} {list.length} 件事</h3>
-        <ol>
-          {list.map((x, k) => (
-            <li key={x.url}>
-              <a href={x.url} onClick={(e) => { e.preventDefault(); openItem(x) }}>
-                <span className="ft-no serif">{String(k + 1).padStart(2, '0')}</span>
-                <span className="ft-body">
-                  <b className="serif">{x.zh}</b>
-                  {x.zh !== x.title && <span className="ft-orig" lang="en">{x.title}</span>}
-                  {x.why && <span className="ft-why">{x.why}</span>}
-                  {x.whyEn && <span className="ft-why-en" lang="en">{x.whyEn}</span>}
-                  <span className="ft-meta"><em>{x.tag}</em>{x.heat ? `${x.src} · ${x.heat} ${heatUnit(x.src)}` : ''}{x.read ? `${x.heat ? ' · ' : ''}可在这里读` : ''}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <List label="今天的大事" title={`${d.cn ? '还有' : '今天值得知道的'} ${list.length} 件事`} xs={list} onOpen={openItem} />
+      {d.know && d.know.length > 0 && <List label="长知识" title="长知识 · 科普与科学短讯" xs={d.know} onOpen={openItem} />}
 
       {days.length > 1 && (
         <nav className="ft-days" aria-label="往日">
@@ -71,10 +54,34 @@ export function FrontierPage() {
       )}
 
       <p className="ft-credit">
-        {d.cn ? '每天早上 7 点半（北京时间）更新，从量子位和爱范儿过去一天的 AI 文章里挑 5 篇，标题和正文都是原文，没有改写。' : <>每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。</>}
+        {d.cn ? '每天早上 7 点半（北京时间）更新，从量子位和爱范儿过去一天的 AI 文章里挑 5 篇；长知识来自知识分子和 Solidot。标题和正文都是原文，没有改写。' : <>每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。</>}
         {d.cn ? '' : d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : d.mt ? '中文标题和正文是 Google 机器翻译，可能有生硬的地方，以原文为准。' : '今天没有接上翻译，列的是原标题。'}
       </p>
     </div>
+  )
+}
+
+function List({ label, title, xs, onOpen }: { label: string; title: string; xs: Item[]; onOpen: (x: Item) => void }) {
+  return (
+      <section className="ft-list" aria-label={label}>
+      <h3 className="label">{title}</h3>
+      <ol>
+        {xs.map((x, k) => (
+          <li key={x.url}>
+            <a href={x.url} onClick={(e) => { e.preventDefault(); onOpen(x) }}>
+              <span className="ft-no serif">{String(k + 1).padStart(2, '0')}</span>
+              <span className="ft-body">
+                <b className="serif">{x.zh}</b>
+                {x.zh !== x.title && <span className="ft-orig" lang="en">{x.title}</span>}
+                {x.why && <span className="ft-why">{x.why}</span>}
+                {x.whyEn && <span className="ft-why-en" lang="en">{x.whyEn}</span>}
+                <span className="ft-meta"><em>{x.tag}</em>{x.heat ? `${x.src} · ${x.heat} ${heatUnit(x.src)}` : ''}{x.read ? `${x.heat ? ' · ' : ''}可在这里读` : ''}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
