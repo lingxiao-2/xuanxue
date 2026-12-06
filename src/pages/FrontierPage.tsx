@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 
 interface Read { kind: string; partial: boolean; paras: { en: string; zh: string }[]; points: { zh: string; en: string }[]; summary?: { zh: string; en: string }[] }
 interface Item { zh: string; why: string; whyEn?: string; tag: string; title: string; url: string; src: string; heat: number; read?: Read }
-interface Day { date: string; ai: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
+interface Day { date: string; ai: boolean; mt?: boolean; headline: { title: string; titleEn?: string; lede: string; ledeEn?: string; url: string; src: string } | null; items: Item[] }
 
 const WEEK = '日一二三四五六'
 const fmt = (s: string) => { const d = new Date(`${s}T12:00:00`); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} · 周${WEEK[d.getDay()]}` }
@@ -71,7 +71,7 @@ export function FrontierPage() {
 
       <p className="ft-credit">
         每天早上 7 点半（北京时间）更新，来源：Hacker News 过去一天的高分帖、Hugging Face 每日论文、GitHub 一周内新建的热门 AI 仓库。
-        {d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : '今天没有接上 DeepSeek，列的是原标题。'}
+        {d.ai ? '英文标题是原文标题；中文标题、中英文的一句话由 DeepSeek 只根据原标题和简介整理，以原文为准。' : d.mt ? '中文标题和正文是 Google 机器翻译，可能有生硬的地方，以原文为准。' : '今天没有接上翻译，列的是原标题。'}
       </p>
     </div>
   )
@@ -120,7 +120,7 @@ function Reader({ x, onBack }: { x: Item; onBack: () => void }) {
       ) : <p className="soft rd-none">这篇原文是 PDF、付费墙或不让抓取，没法放进 App 里，只能去原网页读。</p>}
 
       <a className="btn btn-quiet btn-wide rd-orig" href={x.url} target="_blank" rel="noreferrer">{r?.partial ? '读全文（原网页）' : '打开原网页'} <ArrowUpRight size={14} strokeWidth={1.6} /></a>
-      <p className="ft-credit">{r?.partial ? '全文摘要由 DeepSeek 通读整篇写成；原文只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文整理，以原文为准。</p>
+      <p className="ft-credit">{r?.points.length ? `${r.partial ? '全文摘要由 DeepSeek 通读整篇写成；原文只放开头一部分。' : ''}中文译文和要点由 DeepSeek 按原文整理，以原文为准。` : '中文是机器翻译，以原文为准。'}</p>
     </article>
   )
 }
