@@ -4,7 +4,7 @@
  * 紫微流日：斗君 = 流年支 − (生月 − 1) + 生时，流月 = 斗君 + 农历月 − 1，流日 = 流月 + 农历日 − 1；
  * 日干四化看本命盘里那颗星落在哪一宫。
  */
-import { BR, HUA, PAL, ST } from '../data/today-text'
+import { BR, HUA, HUA_OVERRIDE, huaInPalace, PAL, ST } from '../data/today-text'
 import { BRANCHES, dayPillar, HOUR_RANGES, mod, STEMS } from './ganzhi'
 import { findStar, liuPalaces, SIHUA, type ZiweiChart } from './ziwei'
 
@@ -55,7 +55,7 @@ export function dayReading(f: DayCalc) {
     if (ji.branch !== null) events.push(`紫微看：${PAL[ji.branch].t}上容易有小状况（${ji.star}化忌），留个心`)
   }
 
-  const hx = (b: number) => (hua ? hua.map((h, j) => (h.branch === b ? HUA[j][1](PAL[b].t) : '')).join('') : '')
+  const hx = (b: number) => (hua ? huaInPalace(hua.flatMap((h, j) => (h.branch === b ? [j] : [])), PAL[b]) : '')
   const detail: [string, string][] = [
     ['感情', S.love + hx(9)],
     ['学业和做事', S.work + hx(3)],
@@ -83,7 +83,7 @@ export function dayReading(f: DayCalc) {
     ? {
         palace: PAL[f.liuRi],
         branch: BRANCHES[f.liuRi],
-        hua: hua.map((h, j) => ({ ...h, palace: h.branch === null ? null : PAL[h.branch].n, text: h.branch === null ? '盘中未见此星。' : HUA[j][1](PAL[h.branch].t) })),
+        hua: hua.map((h, j) => ({ ...h, palace: h.branch === null ? null : PAL[h.branch].n, text: h.branch === null ? '盘中未见此星。' : HUA_OVERRIDE[PAL[h.branch].n]?.[j] ?? HUA[j][1](PAL[h.branch].t) })),
       }
     : null
 
