@@ -1,8 +1,9 @@
-import { CalendarDays, CircleUserRound, Flower2, ScrollText, Telescope } from 'lucide-react'
+import { CalendarDays, CircleUserRound, Coins, Flower2, ScrollText, Telescope } from 'lucide-react'
 import { useState } from 'react'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
 import { FrontierPage } from './pages/FrontierPage'
+import { LiuyaoPage } from './pages/LiuyaoPage'
 import { LogPage } from './pages/LogPage'
 import { MePage } from './pages/MePage'
 import { TodayPage } from './pages/TodayPage'
@@ -10,11 +11,12 @@ import { VedicPage } from './pages/VedicPage'
 import { Onboarding } from './components/Onboarding'
 import { useAppData } from './lib/useAppData'
 
-type Tab = 'today' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
+type Tab = 'today' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
 // 占卜、记录先从导航隐藏（页面和数据都还在）
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
   { id: 'vedic', label: '印占', Icon: Flower2 },
+  { id: 'liuyao', label: '六爻', Icon: Coins },
   { id: 'frontier', label: '前沿', Icon: Telescope },
   { id: 'chart', label: '命盘', Icon: ScrollText },
   { id: 'me', label: '我的', Icon: CircleUserRound },
@@ -48,6 +50,7 @@ export default function App() {
 
       <main>
         {tab === 'today' && <TodayPage data={data} update={update} />}
+        {tab === 'liuyao' && <LiuyaoPage />}
         {tab === 'frontier' && <FrontierPage />}
         {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} />}
         {tab === 'vedic' && <VedicPage profile={profile} />}
