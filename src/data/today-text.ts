@@ -58,6 +58,21 @@ export const HUA: [string, (t: string) => string, number][] = [
   ['化忌', (t) => t + '上容易卡住、操心，或者出点小状况，留个心。', -1],
 ]
 
+/** 通用句子套不上的宫：按 化禄、化权、化科、化忌 另写 */
+export const HUA_OVERRIDE: Record<string, [string, string, string, string]> = {
+  疾厄宫: ['身体状态不错，恢复得快。', '作息和饮食要自己管起来。', '有点小毛病也容易找到对的办法、遇到靠谱的人。', '身体容易有小状况，留个心。'],
+  财帛宫: ['钱上有进账，顺。', '花钱、管钱你说了算，也要多担点责任。', '钱上有人帮衬、指点。', '钱上容易卡住、漏财，花之前多想一下。'],
+}
+
+/** 同一宫落了几个四化：有化忌时先说要注意的，再用「好在」接上吉化 */
+export function huaInPalace(js: number[], palace: { n: string; t: string }): string {
+  const o = HUA_OVERRIDE[palace.n]
+  const say = (j: number) => (o ? o[j] : HUA[j][1](palace.t))
+  const good = js.filter((j) => j !== 3), ji = js.includes(3)
+  if (!ji || !good.length) return js.map(say).join('')
+  return say(3) + '好在' + good.map(say).join('')
+}
+
 /** 每日一签：[等级, 签名, 诗上句, 诗下句, 解] */
 export const QIAN: [string, string, string, string, string][] = [
   ['上上', '春水初生', '一夜东风冰解尽', '满河春水向东流', '卡住的事会松开，顺着走就行。'],
