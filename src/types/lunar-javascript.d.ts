@@ -45,6 +45,9 @@ declare module 'lunar-javascript' {
     getDayJi(): string[]
     getYearInGanZhiExact(): string
     getMonthInGanZhiExact(): string
+    getDayInGanZhi(): string
+    /** 日柱所在旬的空亡，如「子丑」 */
+    getDayXunKong(): string
     getPrevJie(wholeDay?: boolean): JieQi
     getPrevJieQi(wholeDay?: boolean): JieQi
   }
