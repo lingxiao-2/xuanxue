@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { guaText, isMoving, isYang, randomCoins, TOSS_NAME, tossOf, zhuangGua, type Coins, type Liuyao, type Toss } from '../lib/liuyao'
 
 /** 点「解卦」：把卦复制下来，跳到这个 Claude 会话里粘贴 */
-const CLAUDE_SESSION = 'https://claude.ai/code/session_014rZfQ6hrfKwfbaqzbWGYn3'
+const CLAUDE_SESSION = 'https://claude.ai/code/session_014rZfQ62ATCrc3Du8P4iT5a'
 const KEY = 'xuanche.liuyao.history'
 const POS = ['初', '二', '三', '四', '五', '上']
 
