@@ -87,7 +87,7 @@ export function LiuyaoPage() {
 
       <label className="ly-box ly-q">
         <span>所问之事</span>
-        <textarea rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="比如：今晚他会直播到熄灯后吗？" disabled={tosses.length > 0} />
+        <textarea rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="比如：这次考试能考好吗？" disabled={tosses.length > 0} />
       </label>
 
       <section className="ly-box ly-table" aria-live="polite">
