@@ -24,7 +24,7 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
 
   return (
     <>
-      <section className="block first">
+      <section className="block">
         <div className="ck-top">
           <div>
             <p className="ck-streak serif">{englishStreak(days, today)}<small>天</small></p>
