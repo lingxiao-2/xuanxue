@@ -1,22 +1,19 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { EnglishView } from '../components/EnglishView'
-import { EuropeView } from '../components/EuropeView'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
+import { EnglishQuick } from '../components/EnglishView'
 import { WeatherFx } from '../components/WeatherFx'
 import { isLight, pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
 import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
-import { accOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
+import { adjustedStars, calibrate } from '../lib/calibrate'
 import { dayCalc, dayReading } from '../lib/daily'
 import { STAR_LABEL } from '../lib/scoring'
-import { EVENTS, pickDays } from '../lib/zeri'
 import { dayFortune } from '../lib/fortune'
 import { currentWeather, type Wx } from '../lib/weather'
-import { dailyZhishi } from '../lib/huangli'
 import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
@@ -31,13 +28,11 @@ const SWATCH: Record<string, string> = {
   黑: '#141414', 深蓝: '#1d3557', 白: '#ffffff', 银: 'linear-gradient(135deg,#eef0f2,#a4a9b0)', 绿: '#2f7d4a', 青: '#2b7a78',
   红: '#c62a1f', 紫: '#6b3fa0', 黄: '#e0b43a', 咖啡: '#6f4e37',
 }
-const VERDICTS: [number, string][] = [[1, '准'], [0.5, '一半'], [0, '不准']]
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export function TodayPage({ data, update }: { data: AppData; update: Update }) {
+export function TodayPage({ data, update, view, setView }: { data: AppData; update: Update; view: Date; setView: Dispatch<SetStateAction<Date>> }) {
   const me = data.profiles.find((p) => p.isMe) ?? data.profiles[0]
   const chart = me.ziwei
-  const [view, setView] = useState(today)
   // 星级、总评、会遇到的事、宜忌、时辰、幸运：按导入命盘的评分表（原来的算法）
   const o = useMemo(() => dayFortune(me, view), [me, view])
   /* 越用越准：拿对过答案的日子校准 */
@@ -49,7 +44,6 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const key = ymd(view)
   const todayKey = ymd(today())
   const isToday = key === todayKey
-  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }).map((w) => ({ ...w, s: adjustedStars(w.f, cal) })), [me, view, cal])
 
   const special = useMemo(() => specialDay(view, me.birth?.date), [view, me.birth?.date])
   const dayNo = Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5)
@@ -61,7 +55,6 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
   const pat = special ?? picked
   const poem = pickPoem(pat.need, dayNo)
   const color = pickColor(me.xi, dayNo)
-  const zs = useMemo(() => dailyZhishi(view, o.pillar.text, dayNo), [view, o.pillar.text, dayNo])
   /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
   const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
   if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
@@ -174,33 +167,6 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
     }, reduced() ? 0 : 900)
   }
 
-  /* 对答案 */
-  const v = data.daily.verdict[key]
-  const vals = Object.values(data.daily.verdict)
-  const acc = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 100) : 0
-  const setVerdict = (n: number) => update((d) => {
-    const verdict = { ...d.daily.verdict }
-    if (verdict[key] === n) delete verdict[key]
-    else verdict[key] = n
-    const dir = { ...d.daily.dir }
-    if (verdict[key] !== 0 && verdict[key] !== 0.5) delete dir[key]
-    return { ...d, daily: { ...d.daily, verdict, dir } }
-  })
-  const dv = data.daily.dir[key]
-  const setDir = (n: number) => update((d) => {
-    const dir = { ...d.daily.dir }
-    if (dir[key] === n) delete dir[key]
-    else dir[key] = n
-    return { ...d, daily: { ...d.daily, dir } }
-  })
-  const rules = topRules(cal)
-  /* 择日 */
-  const [ev, setEv] = useState<string | null>(null)
-  const zr = useMemo(() => {
-    const e = EVENTS.find((x) => x.id === ev)
-    return e ? { e, ...pickDays(me, today(), e, cal) } : null
-  }, [ev, me, cal])
-
   const stem = f.pillar.text[0]
   const branch = f.pillar.text[1]
   const lunar = f.lunar
@@ -236,21 +202,16 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
           <p className="hero-gz serif" aria-label={`${stem}${branch}日，${starLabel}`}>{stem}{branch}<i />{starLabel}</p>
           <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${shownStars}星`}>{stars}</b></p>
         </div>
+        <div className="verse hero-verse" aria-label="今日一句">
+          <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
+          <p className="verse-src">{poem[2]}《{poem[1]}》</p>
+        </div>
       </section>
 
-      <section className="block verse" aria-label="今日一句">
-        <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
-        <p className="verse-src">{poem[2]}《{poem[1]}》</p>
-      </section>
-
+      {/* ── 总评和五项运势 ── */}
       <section className="block lead-block">
         <p className="leaf-line serif">{o.summary}</p>
         <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
-      </section>
-
-      {/* ── 五项运势 ── */}
-      <section className="block">
-        <h3 className="label">今日运势</h3>
         <div className="fbars">
           {r.cats.map((c) => (
             <div key={c.name} className={`fbar${c.value === Math.max(...r.cats.map((x) => x.value)) ? ' is-top' : ''}`}>
@@ -262,52 +223,11 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         </div>
       </section>
 
-      {/* ── 会遇到什么事 ── */}
-      <section className="block">
-        <h3 className="label">今天会遇到的事</h3>
-        <ol className="events">
-          {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
-        </ol>
-      </section>
-
-      {/* ── 分项细看 ── */}
-      <section className="block">
-        <h3 className="label">分项细看</h3>
-        <div className="fdetail">
-          {r.detail.map(([k, t]) => <p key={k}><b>【{k}】</b>{t}</p>)}
-        </div>
-      </section>
-
-      {/* ── 紫微流日 ── */}
-      <section className="block">
-        <h3 className="label">紫微流日</h3>
-        {r.zw ? (
-          <div className="zw2">
-            <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
-            <p>{r.zw.palace.d}</p>
-            <dl className="zw2-hua">
-              {r.zw.hua.map((h) => (
-                <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
-                  <dt>{h.star}{h.kind}</dt>
-                  <dd>落在{h.palace ?? '—'}：{h.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ) : <p className="soft">还没有导入紫微盘。</p>}
-      </section>
-
       {/* ── 宜忌 ── */}
-      <section className="block yiji">
+      <section className="block yiji has-hue">
         <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
         <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
-      </section>
-
-      {/* ── 每日一识 ── */}
-      <section className="block zs">
-        <h3 className="label">每日一识</h3>
-        <p className="zs-topic serif">{zs.topic}</p>
-        <p className="zs-text">{zs.text}</p>
+        <div><span className="yj-mark serif">色</span><p><span><i className="yj-hue" style={{ background: color[1] }} />{color[0]}</span><span>属{color[2]}</span></p></div>
       </section>
 
       {/* ── 每日一签 ── */}
@@ -344,112 +264,79 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         )}
       </section>
 
-      {/* ── 时辰 ── */}
-      <section className="block">
-        <h3 className="label">时辰</h3>
-        <div className="hours">
-          {o.hours.filter((h) => h.kind === 'good' || h.kind === 'caution').map((h) => (
-            <div key={h.branch} className={`hour${h.kind === 'good' ? '' : ' is-caution'}`}>
-              <b className="serif">{BRANCHES[h.branch]}</b><span>{h.range}</span><em>{h.kind === 'good' ? '顺' : '留心'}</em>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ── 英语打卡 ── */}
+      <EnglishQuick data={data} update={update} />
 
-      {/* ── 幸运 ── */}
-      <section className="block">
-        <h3 className="label">今日幸运</h3>
-        <div className={`hue${isLight(color[1]) ? ' is-light' : ''}`} style={{ background: color[1] }}>
-          <span className="hue-name">{color[0]}</span>
-          <span className="hue-hex">{color[1].toUpperCase()} · 属{color[2]}{(me.xi as string[]).includes(color[2]) ? '，你的喜用' : ''}</span>
-        </div>
-        {color[3] && <p className="hue-intro">{color[3]}</p>}
-        <div className="luck">
-          <div className="luck-col">
-            <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
-            <span className="luck-cap">{o.luck.colors.join(' ')}</span>
-          </div>
-          <div className="luck-col"><b className="serif">{o.luck.directions.join(' ')}</b><span className="luck-cap">方位</span></div>
-          <div className="luck-col"><b className="num">{o.luck.numbers.join(' ')}</b><span className="luck-cap">数字</span></div>
-        </div>
-        <p className="outfit">{o.luck.outfit}</p>
-      </section>
-
-      {/* ── 前后七天 ── */}
-      <section className="block">
-        <h3 className="label">前后七天</h3>
-        <nav className="week" aria-label="前后七天">
-          {week.map(({ k, d, f: wf, s: ws }) => (
-            <button key={k} className={k === 0 ? 'on' : ''} aria-current={k === 0 ? 'date' : undefined} onClick={() => setView(d)}>
-              <span className="wk">{ymd(d) === todayKey ? '今' : `${d.getMonth() + 1}/${d.getDate()}`}</span>
-              <span className="wg serif">{wf.pillar.text}</span>
-              <span className="dots" aria-label={`${ws}星`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < ws ? 'f' : ''} />)}</span>
-            </button>
-          ))}
-        </nav>
-        <button className="btn btn-quiet btn-wide gap-top" disabled={isToday} onClick={() => setView(today())}>{isToday ? '正在看今天' : '回到今天'}</button>
-      </section>
-
-      {/* ── 择日 ── */}
-      <section className="block">
-        <h3 className="label">择日</h3>
-        <p className="soft">有件事要定日子？选一件，从今天起往后 60 天里挑。</p>
-        <div className="zr-ev" role="group" aria-label="选事情">
-          {EVENTS.map((e) => <button key={e.id} className={ev === e.id ? 'on' : ''} aria-pressed={ev === e.id} onClick={() => setEv(ev === e.id ? null : e.id)}>{e.name}</button>)}
-        </div>
-        {zr && (
-          <div className="zr">
-            <h4 className="sub-label">{zr.e.name}最好的日子</h4>
-            {zr.best.length ? zr.best.map((p) => (
-              <button key={+p.date} className="zr-day" onClick={() => setView(p.date)}>
-                <span className="zr-date serif">{p.date.getMonth() + 1}月{p.date.getDate()}日<small>周{WEEK[p.date.getDay()]} · {p.o.pillar.text}</small></span>
-                <span className="zr-why">{p.good.join('；')}{p.bad.length ? <em>　小心：{p.bad.join('；')}</em> : null}</span>
-              </button>
-            )) : <p className="soft">这 60 天没有特别合适的，挑个平稳日就行。</p>}
-            {zr.avoid.length > 0 && <>
-              <h4 className="sub-label">尽量避开</h4>
-              {zr.avoid.map((p) => (
-                <button key={+p.date} className="zr-day is-bad" onClick={() => setView(p.date)}>
-                  <span className="zr-date serif">{p.date.getMonth() + 1}月{p.date.getDate()}日<small>周{WEEK[p.date.getDay()]} · {p.o.pillar.text}</small></span>
-                  <span className="zr-why">{p.bad.join('；')}</span>
-                </button>
-              ))}
-            </>}
-            <p className="soft f-hint gap-top">怎么挑的：先看通书古法——黄历宜忌、建除（破日不用）、值神黄道黑道，由 lunar-javascript 按《协纪辨方书》算出；再看你的盘——日干喜忌、流日宫位、四化、冲不冲你日支。古法是传统规则，按盘的加减分是本 App 自己定的。</p>
-          </div>
-        )}
-      </section>
-
-      {/* ── 对答案 ── */}
-      <section className="block">
-        <h3 className="label">对答案</h3>
-        {key > todayKey ? <p className="soft">到了这一天再来对答案。</p> : (
-          <>
-            <p>{isToday ? '今天' : '这一天'}的运势准吗？</p>
-            <div className="verdict3" role="group" aria-label="准不准">
-              {VERDICTS.map(([n, t]) => <button key={t} className={`pill${v === n ? ' on' : ''}`} aria-pressed={v === n} onClick={() => setVerdict(n)}>{t}</button>)}
-            </div>
-            {(v === 0 || v === 0.5) && (
-              <div className="dir-ask">
-                <span>实际比说的</span>
-                {([[1, '更好'], [-1, '更差']] as const).map(([n, t]) => <button key={t} className={dv === n ? 'on' : ''} aria-pressed={dv === n} onClick={() => setDir(n)}>{t}</button>)}
-              </div>
-            )}
-          </>
-        )}
-        <p className="soft f-hint gap-top">{vals.length ? `已经对了 ${vals.length} 天答案，准确率 ${acc}%（一半算半个）` : '还没对过答案'}</p>
-        <h4 className="sub-label">对你最灵的规律</h4>
-        {rules.best.length ? (
-          <ol className="rules">
-            {rules.best.map((s) => <li key={s.key}><b className="serif">{s.key}</b><span>{s.n} 天里准 {Math.round(accOf(s) * 100)}%</span></li>)}
+      {/* ── 展开看更多 ── */}
+      <details className="more" onToggle={(e) => e.currentTarget.querySelectorAll<HTMLElement>('.block').forEach((b) => { b.dataset.in = '1' })}>
+        <summary className="more-sum">展开看更多<small>会遇到的事 · 分项细看 · 紫微流日 · 时辰 · 幸运</small></summary>
+        {/* ── 会遇到什么事 ── */}
+        <section className="block">
+          <h3 className="label">今天会遇到的事</h3>
+          <ol className="events">
+            {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
           </ol>
-        ) : <p className="soft">每条规律至少碰上 3 次才看得出灵不灵。多对几天答案，这里就会列出对你最准的三条；「不准」时再点一下实际更好还是更差，往后的星级会照你的情况调。</p>}
-        {rules.worst.length > 0 && <p className="soft gap-top">对你不太灵的：{rules.worst.map((s) => `${s.key}（准 ${Math.round(accOf(s) * 100)}%）`).join('、')}</p>}
-      </section>
+        </section>
 
-      {/* ── 欧洲进度、英语打卡 ── */}
-      <EuropeView data={data} update={update} />
-      <EnglishView data={data} update={update} />
+        {/* ── 分项细看 ── */}
+        <section className="block">
+          <h3 className="label">分项细看</h3>
+          <div className="fdetail">
+            {r.detail.map(([k, t]) => <p key={k}><b>【{k}】</b>{t}</p>)}
+          </div>
+        </section>
+
+        {/* ── 紫微流日 ── */}
+        <section className="block">
+          <h3 className="label">紫微流日</h3>
+          {r.zw ? (
+            <div className="zw2">
+              <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
+              <p>{r.zw.palace.d}</p>
+              <dl className="zw2-hua">
+                {r.zw.hua.map((h) => (
+                  <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
+                    <dt>{h.star}{h.kind}</dt>
+                    <dd>落在{h.palace ?? '—'}：{h.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ) : <p className="soft">还没有导入紫微盘。</p>}
+        </section>
+
+        {/* ── 时辰 ── */}
+        <section className="block">
+          <h3 className="label">时辰</h3>
+          <div className="hours">
+            {o.hours.filter((h) => h.kind === 'good' || h.kind === 'caution').map((h) => (
+              <div key={h.branch} className={`hour${h.kind === 'good' ? '' : ' is-caution'}`}>
+                <b className="serif">{BRANCHES[h.branch]}</b><span>{h.range}</span><em>{h.kind === 'good' ? '顺' : '留心'}</em>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 幸运 ── */}
+        <section className="block">
+          <h3 className="label">今日幸运</h3>
+          <div className={`hue${isLight(color[1]) ? ' is-light' : ''}`} style={{ background: color[1] }}>
+            <span className="hue-name">{color[0]}</span>
+            <span className="hue-hex">{color[1].toUpperCase()} · 属{color[2]}{(me.xi as string[]).includes(color[2]) ? '，你的喜用' : ''}</span>
+          </div>
+          {color[3] && <p className="hue-intro">{color[3]}</p>}
+          <div className="luck">
+            <div className="luck-col">
+              <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
+              <span className="luck-cap">{o.luck.colors.join(' ')}</span>
+            </div>
+            <div className="luck-col"><b className="serif">{o.luck.directions.join(' ')}</b><span className="luck-cap">方位</span></div>
+            <div className="luck-col"><b className="num">{o.luck.numbers.join(' ')}</b><span className="luck-cap">数字</span></div>
+          </div>
+          <p className="outfit">{o.luck.outfit}</p>
+        </section>
+      </details>
+
       <p className="credit">
         纹样图片：<a href="https://github.com/dososo/chinese-traditional-patterns" target="_blank" rel="noreferrer">dososo/chinese-traditional-patterns</a>（CC BY-NC 4.0，有裁剪）<br />
         回纹角：enhaopang-dot/chinese-patterns（MIT） · 书法字：马善政（OFL） · 滑动：Lenis（MIT）

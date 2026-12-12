@@ -1220,3 +1220,14 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .ly-hist li a { grid-area: a; align-self: center; color: var(--red); font-weight: 700; text-decoration: none; border: 2px solid var(--red); padding: 4px 8px; }
 @media (prefers-color-scheme: dark) { .ly { --ly-ink: #ecebe7; } }
 @media (prefers-reduced-motion: reduce) { .ly-coins.flip .ly-coin, .ly-stack li.on .ly-bar { animation: none; } }
+
+/* ── 今日页收成 6 块（只管排布，颜色字体不变）── */
+.today .hero { min-height: 0; }
+.today .hero-art-wrap { width: min(62%, 240px); }
+.today .hero-verse { margin-top: 28px; }
+.yiji.has-hue { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.yj-hue { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--hair); }
+.more { margin-top: var(--gap); border-top: 1px solid var(--hair); }
+.more-sum { list-style: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; padding: 20px 0 4px; font-family: var(--serif); font-size: 15px; letter-spacing: .3em; }
+.more-sum::-webkit-details-marker { display: none; }
+.more-sum small { font-family: var(--sans); font-size: 11px; letter-spacing: .1em; color: var(--mute); }
