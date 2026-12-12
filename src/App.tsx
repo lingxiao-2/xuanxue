@@ -1,5 +1,6 @@
-import { CalendarDays, CircleUserRound, Coins, Flower2, ScrollText, Telescope } from 'lucide-react'
+import { CalendarDays, CircleUserRound, Flower2, ScrollText } from 'lucide-react'
 import { useState } from 'react'
+import { today } from './components/DayTools'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
 import { FrontierPage } from './pages/FrontierPage'
@@ -8,16 +9,15 @@ import { LogPage } from './pages/LogPage'
 import { MePage } from './pages/MePage'
 import { TodayPage } from './pages/TodayPage'
 import { VedicPage } from './pages/VedicPage'
+import { ZhanPage } from './pages/ZhanPage'
 import { Onboarding } from './components/Onboarding'
 import { useAppData } from './lib/useAppData'
 
-type Tab = 'today' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
-// 占卜、记录先从导航隐藏（页面和数据都还在）
+type Tab = 'today' | 'zhan' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
+// 占卜（旧）、记录、前沿先从导航隐藏（页面和数据都还在）；印占和六爻合进「占卜」
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
-  { id: 'vedic', label: '印占', Icon: Flower2 },
-  { id: 'liuyao', label: '六爻', Icon: Coins },
-  { id: 'frontier', label: '前沿', Icon: Telescope },
+  { id: 'zhan', label: '占卜', Icon: Flower2 },
   { id: 'chart', label: '命盘', Icon: ScrollText },
   { id: 'me', label: '我的', Icon: CircleUserRound },
 ]
@@ -25,13 +25,16 @@ const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
 export default function App() {
   const { data, ready, update } = useAppData()
   const [tab, setTab] = useState<Tab>('today')
+  // 「今日」正在看哪一天：命盘里的前后七天、择日，我的里的对答案都跟着它
+  const [day, setDay] = useState(today)
+  const goDay = (d: Date) => { setDay(d); setTab('today'); window.scrollTo(0, 0) }
   const profile = data.profiles.find((p) => p.id === data.activeProfileId) ?? data.profiles[0]
 
   return (
     <div className="app">
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
-        {(tab === 'chart' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (
+        {(tab === 'chart' || tab === 'zhan' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (
           <div className="who" role="tablist" aria-label="看谁的运势">
             {data.profiles.map((p) => (
               <button
@@ -49,12 +52,13 @@ export default function App() {
       </header>
 
       <main>
-        {tab === 'today' && <TodayPage data={data} update={update} />}
+        {tab === 'today' && <TodayPage data={data} update={update} view={day} setView={setDay} />}
+        {tab === 'zhan' && <ZhanPage profile={profile} />}
         {tab === 'liuyao' && <LiuyaoPage />}
         {tab === 'frontier' && <FrontierPage />}
-        {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} />}
+        {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} day={day} setDay={setDay} goDay={goDay} />}
         {tab === 'vedic' && <VedicPage profile={profile} />}
-        {tab === 'me' && <MePage data={data} update={update} />}
+        {tab === 'me' && <MePage data={data} update={update} day={day} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
         {tab === 'log' && <LogPage data={data} update={update} />}
         <footer className="foot">运势按命盘推算，仅供参考</footer>

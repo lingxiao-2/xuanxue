@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DaysWeekView, ZeriPanel } from '../components/DayTools'
 import { KLineView } from '../components/KLineView'
 import { BaziReading, LearnChart, NiReading } from '../components/NiReading'
 import { MonthView, WeekView, YearView } from '../components/FortuneViews'
@@ -159,10 +160,10 @@ export function ChartView({ profile: p }: { profile: Profile }) {
   )
 }
 
-type Sub = 'chart' | 'week' | 'month' | 'year' | 'kline'
-const SUBS: [Sub, string][] = [['chart', '命盘'], ['week', '下周'], ['month', '每月'], ['year', '流年'], ['kline', 'K线']]
+type Sub = 'chart' | 'days' | 'zeri' | 'week' | 'month' | 'year' | 'kline'
+const SUBS: [Sub, string][] = [['chart', '命盘'], ['days', '七天'], ['zeri', '择日'], ['week', '下周'], ['month', '每月'], ['year', '流年'], ['kline', 'K线']]
 
-export function ChartPage({ data, update, profile }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; profile: Profile }) {
+export function ChartPage({ data, update, profile, day, setDay, goDay }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; profile: Profile; day: Date; setDay: (d: Date) => void; goDay: (d: Date) => void }) {
   const [sub, setSub] = useState<Sub>('chart')
   return (
     <div className="page">
@@ -172,6 +173,8 @@ export function ChartPage({ data, update, profile }: { data: AppData; update: (f
         ))}
       </nav>
       {sub === 'chart' && <ChartView profile={profile} />}
+      {sub === 'days' && <DaysWeekView data={data} view={day} setView={setDay} goDay={goDay} />}
+      {sub === 'zeri' && <ZeriPanel data={data} goDay={goDay} />}
       {sub === 'week' && <WeekView data={data} update={update} profile={profile} />}
       {sub === 'month' && <MonthView profile={profile} />}
       {sub === 'year' && <YearView profile={profile} />}

@@ -1,5 +1,8 @@
 import { ChevronRight, Download, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { VerdictPanel } from '../components/DayTools'
+import { EnglishView } from '../components/EnglishView'
+import { EuropeView } from '../components/EuropeView'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { Confirm } from '../components/Sheet'
 import { KIND_LABEL, type ExportKind } from '../lib/parsers'
@@ -8,7 +11,7 @@ import { backupText, emptyData, parseBackup, type AppData } from '../lib/store'
 
 const KINDS: ExportKind[] = ['bazi', 'zwds', 'western', 'vedic', 'zhengyu']
 
-export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppData) => AppData) => void }) {
+export function MePage({ data, update, day }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; day: Date }) {
   const [editing, setEditing] = useState<{ p: Profile; isNew: boolean } | null>(null)
   const [pending, setPending] = useState<{ data: AppData; name: string } | null>(null)
   const [clearing, setClearing] = useState(false)
@@ -53,7 +56,12 @@ export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppDa
 
   return (
     <div className="page">
-      <section className="block first">
+      {/* 从「今日」挪过来的：欧洲进度、英语打卡、对答案 */}
+      <EuropeView data={data} update={update} />
+      <EnglishView data={data} update={update} />
+      <VerdictPanel data={data} update={update} view={day} />
+
+      <section className="block">
         <h3 className="label">档案</h3>
         <ul className="plist">
           {data.profiles.map((p) => {

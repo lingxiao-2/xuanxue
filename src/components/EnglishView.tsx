@@ -25,6 +25,7 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
   return (
     <>
       <section className="block">
+        <h3 className="label">英语打卡</h3>
         <div className="ck-top">
           <div>
             <p className="ck-streak serif">{englishStreak(days, today)}<small>天</small></p>
@@ -71,5 +72,32 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
         <p className="heat-read"><span className="soft">红色是练过英语的日子。点哪天就给那天补卡，再点一下取消。</span></p>
       </section>
     </>
+  )
+}
+
+/** 「今日」页上的英语打卡：只有一行按钮和连续天数；日历在「我的」里 */
+export function EnglishQuick({ data, update }: { data: AppData; update: Update }) {
+  const days = data.english.days
+  const [today] = useState(() => new Date())
+  const tk = dayKey(today)
+  const on = days.includes(tk)
+  const toggle = () => update((d) => {
+    const cur = new Set(d.english.days)
+    if (cur.has(tk)) cur.delete(tk)
+    else cur.add(tk)
+    return { ...d, english: { days: [...cur].sort() } }
+  })
+  return (
+    <section className="block">
+      <h3 className="label">英语打卡 · 连续 {englishStreak(days, today)} 天</h3>
+      <ul className="ck-list">
+        <li>
+          <button aria-pressed={on} className={on ? 'on' : ''} onClick={toggle}>
+            <span className="ck-box">{on && <Check size={14} strokeWidth={2.2} />}</span>
+            <span>{on ? '今天练过英语了' : '今天练完英语，点一下打卡'}</span>
+          </button>
+        </li>
+      </ul>
+    </section>
   )
 }
