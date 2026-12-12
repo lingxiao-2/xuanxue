@@ -71,6 +71,11 @@ export interface KWeights { bazi: number; zwds: number; vedic: number; year: num
 
 export interface Guide { done: boolean; steps: [boolean, boolean, boolean] }
 
+/** 去欧洲：雅思开始备考的日子、为去欧洲攒了多少（自己填）、目标金额 */
+export interface Europe { ieltsStart: string; saved: number | null; goal: number }
+/** 英语打卡：练过英语的日子（YYYY-MM-DD） */
+export interface English { days: string[] }
+
 export interface AppData {
   version: 1
   profiles: Profile[]
@@ -86,6 +91,8 @@ export interface AppData {
   klineWeights: KWeights
   /** 今日页：对答案（1 准 / 0.5 一半 / 0 不准）、每日一签（签号），按日期 */
   daily: { verdict: Record<string, number>; qian: Record<string, number>; /** 不准时实际更好 +1 / 更差 −1 */ dir: Record<string, number> }
+  europe: Europe
+  english: English
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -106,6 +113,8 @@ export const defaultSavings = (): Savings => ({
   entries: [],
 })
 export const defaultCheckin = (): Checkin => ({ items: DEFAULT_CHECKS.map((name, i) => ({ id: `c${i + 1}`, name })), days: {} })
+export const defaultEurope = (): Europe => ({ ieltsStart: '', saved: null, goal: 200000 })
+export const defaultEnglish = (): English => ({ days: [] })
 const defaultGuide = (): Guide => ({ done: false, steps: [false, false, false] })
 /** 内置了本人命盘，第一次打开不用再走引导 */
 const readyGuide = (): Guide => ({ done: true, steps: [true, true, true] })
@@ -115,6 +124,7 @@ export function emptyData(): AppData {
     version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
     savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: readyGuide(),
     prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 }, daily: { verdict: {}, qian: {}, dir: {} },
+    europe: defaultEurope(), english: defaultEnglish(),
   }
 }
 
@@ -153,6 +163,8 @@ export function normalizeData(v: AppData): AppData {
     prophecy: Array.isArray(v.prophecy) ? v.prophecy.slice(0, HISTORY_LIMIT) : [],
     klineWeights: v.klineWeights && typeof v.klineWeights.bazi === 'number' ? v.klineWeights : { bazi: 35, zwds: 25, vedic: 25, year: 15 },
     daily: { verdict: numMap(v.daily?.verdict), qian: numMap(v.daily?.qian), dir: numMap(v.daily?.dir) },
+    europe: normEurope(v.europe),
+    english: { days: Array.isArray(v.english?.days) ? v.english.days.filter(isDay) : [] },
     guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
 }
@@ -164,6 +176,17 @@ function normSavings(s: Savings | undefined): Savings {
     start: Number.isFinite(s.start) ? s.start : d.start,
     goals: Array.isArray(s.goals) && s.goals.length ? s.goals : d.goals,
     entries: Array.isArray(s.entries) ? s.entries.filter((e) => e && Number.isFinite(e.amount) && typeof e.date === 'string') : [],
+  }
+}
+
+const isDay = (k: unknown): k is string => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k)
+function normEurope(e: Europe | undefined): Europe {
+  const d = defaultEurope()
+  if (!e || typeof e !== 'object') return d
+  return {
+    ieltsStart: isDay(e.ieltsStart) ? e.ieltsStart : '',
+    saved: typeof e.saved === 'number' && Number.isFinite(e.saved) && e.saved >= 0 ? e.saved : null,
+    goal: typeof e.goal === 'number' && Number.isFinite(e.goal) && e.goal > 0 ? e.goal : d.goal,
   }
 }
 
