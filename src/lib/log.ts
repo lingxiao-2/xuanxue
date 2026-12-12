@@ -94,6 +94,26 @@ export function monthGrid(year: number, month: number) {
   return [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => new Date(year, month, i + 1))]
 }
 
+/* ── 英语打卡 ── */
+
+/** 连续打卡天数：今天还没打不算断；周日没练也不算断（练英语只排周一到周六） */
+export function englishStreak(days: string[], today: Date) {
+  const done = new Set(days)
+  let d = done.has(dayKey(today)) ? today : addDays(today, -1)
+  let n = 0
+  for (let i = 0; i < 5000; i++) {
+    if (done.has(dayKey(d))) n++
+    else if (d.getDay() !== 0) break
+    d = addDays(d, -1)
+  }
+  return n
+}
+
+/* ── 去欧洲 ── */
+
+/** 备考第几天：开始那天算第 1 天；还没到开始那天是 0 或负数 */
+export const daysSince = (start: string, today: Date) => Math.round((fromKey(dayKey(today)).getTime() - fromKey(start).getTime()) / 864e5) + 1
+
 /* ── 饮食 ── */
 
 export const MEAL_TAGS: { id: MealTag; label: string }[] = [
