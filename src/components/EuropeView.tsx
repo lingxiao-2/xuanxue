@@ -33,7 +33,7 @@ export function EuropeView({ data, update }: { data: AppData; update: Update }) 
 
   return (
     <>
-      <section className="block first">
+      <section className="block">
         <h3 className="label">雅思备考</h3>
         <p className="ck-streak serif">{Math.max(0, n)}<small>天</small></p>
         <p className="soft">

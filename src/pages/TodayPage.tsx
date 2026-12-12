@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { EnglishView } from '../components/EnglishView'
+import { EuropeView } from '../components/EuropeView'
 import { WeatherFx } from '../components/WeatherFx'
 import { isLight, pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
@@ -444,6 +446,10 @@ export function TodayPage({ data, update }: { data: AppData; update: Update }) {
         ) : <p className="soft">每条规律至少碰上 3 次才看得出灵不灵。多对几天答案，这里就会列出对你最准的三条；「不准」时再点一下实际更好还是更差，往后的星级会照你的情况调。</p>}
         {rules.worst.length > 0 && <p className="soft gap-top">对你不太灵的：{rules.worst.map((s) => `${s.key}（准 ${Math.round(accOf(s) * 100)}%）`).join('、')}</p>}
       </section>
+
+      {/* ── 欧洲进度、英语打卡 ── */}
+      <EuropeView data={data} update={update} />
+      <EnglishView data={data} update={update} />
       <p className="credit">
         纹样图片：<a href="https://github.com/dososo/chinese-traditional-patterns" target="_blank" rel="noreferrer">dososo/chinese-traditional-patterns</a>（CC BY-NC 4.0，有裁剪）<br />
         回纹角：enhaopang-dot/chinese-patterns（MIT） · 书法字：马善政（OFL） · 滑动：Lenis（MIT）
