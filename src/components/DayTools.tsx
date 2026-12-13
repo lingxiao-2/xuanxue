@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { accOf, adjustedStars, calibrate, topRules } from '../lib/calibrate'
+import { accOf, calibrate, topRules } from '../lib/calibrate'
 import { dayFortune } from '../lib/fortune'
-import { addDays, parseYmd, ymd } from '../lib/ganzhi'
+import { parseYmd, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 import { EVENTS, pickDays } from '../lib/zeri'
 
-/* 从「今日」挪出来的三块：前后七天、择日（放在命盘）、对答案（放在我的）。
+/* 从「今日」挪出来的两块：择日（放在命盘）、对答案（放在我的）。
    代码和原来一样，只是看哪一天由外面传进来；点某一天就回到「今日」看那天。 */
 
 type Update = (fn: (d: AppData) => AppData) => void
@@ -20,32 +20,6 @@ function useMeCal(data: AppData) {
   const me = data.profiles.find((p) => p.isMe) ?? data.profiles[0]
   const cal = useMemo(() => calibrate(Object.entries(data.daily.verdict).map(([k, v]) => ({ o: dayFortune(me, parseYmd(k)), v, dir: data.daily.dir[k] }))), [me, data.daily.verdict, data.daily.dir])
   return { me, cal }
-}
-
-/** 前后七天：点一下回到「今日」看那天 */
-export function DaysWeekView({ data, view, setView, goDay }: { data: AppData; view: Date; setView: (d: Date) => void; goDay: (d: Date) => void }) {
-  const { me, cal } = useMeCal(data)
-  const week = useMemo(() => [-3, -2, -1, 0, 1, 2, 3].map((k) => { const d = addDays(view, k); return { k, d, f: dayFortune(me, d) } }).map((w) => ({ ...w, s: adjustedStars(w.f, cal) })), [me, view, cal])
-  const todayKey = ymd(today())
-  const isToday = ymd(view) === todayKey
-  return (
-    <div className="today">
-      <section className="block" data-in="1">
-        <h3 className="label">前后七天</h3>
-        <nav className="week" aria-label="前后七天">
-          {week.map(({ k, d, f: wf, s: ws }) => (
-            <button key={k} className={k === 0 ? 'on' : ''} aria-current={k === 0 ? 'date' : undefined} onClick={() => goDay(d)}>
-              <span className="wk">{ymd(d) === todayKey ? '今' : `${d.getMonth() + 1}/${d.getDate()}`}</span>
-              <span className="wg serif">{wf.pillar.text}</span>
-              <span className="dots" aria-label={`${ws}星`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < ws ? 'f' : ''} />)}</span>
-            </button>
-          ))}
-        </nav>
-        <p className="soft f-hint gap-top">点哪天就回到「今日」看那天的运势。</p>
-        <button className="btn btn-quiet btn-wide gap-top" disabled={isToday} onClick={() => setView(today())}>{isToday ? '正在看今天' : '回到今天'}</button>
-      </section>
-    </div>
-  )
 }
 
 /** 择日 */

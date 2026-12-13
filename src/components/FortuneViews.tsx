@@ -14,12 +14,12 @@ export const Dots = ({ n }: { n: number }) => (
   <span className="dots" role="img" aria-label={`${n}星`}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < n ? 'f' : ''} />)}</span>
 )
 
-function DayRow({ d, children }: { d: Pick<DayLine, 'date' | 'gz' | 'stars' | 'label' | 'line'>; children?: React.ReactNode }) {
+function DayRow({ d, children, now, onTap }: { d: Pick<DayLine, 'date' | 'gz' | 'stars' | 'label' | 'line'>; children?: React.ReactNode; now?: boolean; onTap?: () => void }) {
   const dt = fromKey(d.date)
   return (
-    <li className="fl-row">
+    <li className={`fl-row${now ? ' now' : ''}`} {...(onTap ? { role: 'button', tabIndex: 0, style: { cursor: 'pointer' }, onClick: onTap, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTap() } } } : {})}>
       <div className="fl-head">
-        <span className="fl-when">{dt.getMonth() + 1}.{dt.getDate()}<small>周{WEEK[dt.getDay()]}</small></span>
+        <span className="fl-when">{now ? '今天' : `${dt.getMonth() + 1}.${dt.getDate()}`}<small>周{WEEK[dt.getDay()]}</small></span>
         <span className="fl-gz serif">{d.gz}</span>
         <Dots n={d.stars} />
         <span className={`fl-lb s${d.stars}`}>{d.label}</span>
@@ -30,11 +30,13 @@ function DayRow({ d, children }: { d: Pick<DayLine, 'date' | 'gz' | 'stars' | 'l
   )
 }
 
-/* ── 下周预言 ── */
-export function WeekView({ data, update, profile }: { data: AppData; update: Update; profile: Profile }) {
+/* ── 每天：前三天、今天、往后七天；点一下回到「今日」看那天 ── */
+export function WeekView({ data, update, profile, goDay }: { data: AppData; update: Update; profile: Profile; goDay?: (d: Date) => void }) {
   const [today] = useState(() => new Date())
   const start = addDays(today, 1)
   const lines = weekAhead(profile, start)
+  const shown = [...weekAhead(profile, addDays(today, -3)).slice(0, 4), ...lines]
+  const tap = goDay && profile.isMe ? goDay : undefined
   const [open, setOpen] = useState<string | null>(null)
   const mine = data.prophecy.filter((r) => r.profileId === profile.id)
   const saved = mine.some((r) => r.days[0]?.date === lines[0].date)
@@ -51,8 +53,10 @@ export function WeekView({ data, update, profile }: { data: AppData; update: Upd
   return (
     <>
       <section className="block first">
-        <h3 className="label">{profile.name}接下来 7 天</h3>
-        <ul className="fl">{lines.map((l) => <DayRow key={l.date} d={l} />)}</ul>
+        <h3 className="label">{profile.name}前三天到往后七天</h3>
+        <ul className="fl">{shown.map((l) => <DayRow key={l.date} d={l} now={l.date === todayKey} onTap={tap ? () => { const t = fromKey(l.date); t.setHours(12); tap(t) } : undefined} />)}</ul>
+        {tap && <p className="soft f-hint gap-top">点哪天就回到「今日」看那天的运势。</p>}
+        <p className="soft f-hint gap-top">「存下这份预言」存的是往后七天。</p>
         <button className="btn btn-primary btn-wide" disabled={saved} onClick={save}>{saved ? '这一份已经存过了' : '存下这份预言'}</button>
         <p className="soft f-hint gap-top">存下以后，每过一天回来点「准 / 不准」，准确率会算进「记录 · 准确率」。</p>
       </section>
