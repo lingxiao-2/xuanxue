@@ -4,7 +4,7 @@ import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { EnglishQuick } from '../components/EnglishView'
 import { WeatherFx } from '../components/WeatherFx'
-import { isLight, pickColor } from '../data/colors'
+import { pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
 import { specialDay } from '../data/special'
@@ -320,11 +320,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         {/* ── 幸运 ── */}
         <section className="block">
           <h3 className="label">今日幸运</h3>
-          <div className={`hue${isLight(color[1]) ? ' is-light' : ''}`} style={{ background: color[1] }}>
-            <span className="hue-name">{color[0]}</span>
-            <span className="hue-hex">{color[1].toUpperCase()} · 属{color[2]}{(me.xi as string[]).includes(color[2]) ? '，你的喜用' : ''}</span>
-          </div>
-          {color[3] && <p className="hue-intro">{color[3]}</p>}
+          {color[3] && <p className="hue-intro">{color[0]}：{color[3]}</p>}
           <div className="luck">
             <div className="luck-col">
               <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>

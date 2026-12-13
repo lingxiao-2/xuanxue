@@ -12,7 +12,6 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
   const [today] = useState(() => new Date())
   const [cal, setCal] = useState(() => ({ y: today.getFullYear(), m: today.getMonth() }))
   const done = new Set(days)
-  const tk = dayKey(today)
   const toggle = (k: string) => update((d) => {
     const cur = new Set(d.english.days)
     if (cur.has(k)) cur.delete(k)
@@ -36,14 +35,6 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
             <p className="soft">累计</p>
           </div>
         </div>
-        <ul className="ck-list" style={{ marginTop: 16 }}>
-          <li>
-            <button aria-pressed={done.has(tk)} className={done.has(tk) ? 'on' : ''} onClick={() => toggle(tk)}>
-              <span className="ck-box">{done.has(tk) && <Check size={14} strokeWidth={2.2} />}</span>
-              <span>{done.has(tk) ? '今天练过英语了' : '今天练完英语，点一下打卡'}</span>
-            </button>
-          </li>
-        </ul>
       </section>
 
       <section className="block">
