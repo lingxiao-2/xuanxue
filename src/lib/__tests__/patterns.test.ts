@@ -42,7 +42,9 @@ describe('specialDay', async () => {
 
 describe('本命色 · 每日一句', async () => {
   const { COLORS, pickColor } = await import('../../data/colors')
-  const { POEMS, pickPoem } = await import('../../data/poems')
+  const { POEMS, pickPoem, POEM_COUNT } = await import('../../data/poems')
+  const { KAODIAN, pickKaodian } = await import('../../data/kaodian')
+  const { GUANYIN } = await import('../../data/guanyin')
   const { FONT_CHARS } = await import('../../data/patterns')
   it('本命色只从喜用里挑', () => {
     for (let n = 0; n < 60; n++) expect(['金', '水']).toContain(pickColor(['金', '水'], 20000 + n)[2])
@@ -53,9 +55,30 @@ describe('本命色 · 每日一句', async () => {
   it('五类都有诗，没有长寿、子孙这类', () => {
     for (const k of ['财', '事业', '感情', '平安', '好运']) {
       expect(POEMS[k].length).toBeGreaterThan(8)
-      expect(pickPoem(k, -3)).toBeTruthy()
     }
+    expect(pickPoem(-3)).toBeTruthy()
     expect(JSON.stringify(POEMS)).not.toMatch(/寿|子孙|多子/)
+  })
+  it('一年里的诗句不重复', () => {
+    expect(POEM_COUNT).toBeGreaterThan(366)
+    const seen = new Set<string>()
+    for (let d = 20800; d < 20800 + 366; d++) seen.add(pickPoem(d)[0])
+    expect(seen.size).toBe(366)
+  })
+  it('专升本考点四门轮流，一年里不重复', () => {
+    for (const k of ['语文', '英语', '计算机', '高数'] as const) expect(KAODIAN[k].length).toBeGreaterThan(91)
+    const seen = new Set<string>()
+    for (let d = 20800; d < 20800 + 366; d++) seen.add(pickKaodian(d).join(''))
+    expect(seen.size).toBe(366)
+    expect(pickKaodian(-5)[1]).toBeTruthy()
+  })
+  it('观音灵签一百签，每签四句七言', () => {
+    expect(GUANYIN.length).toBe(100)
+    for (const l of GUANYIN) {
+      expect(['上', '中', '下']).toContain(l.lv)
+      for (const line of l.poem) expect(line).toMatch(/^[\u4e00-\u9fff]{7}$/)
+      expect(l.bai && l.shiye && l.ganqing && l.caiyun).toBeTruthy()
+    }
   })
 })
 

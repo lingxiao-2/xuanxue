@@ -7,6 +7,8 @@ import { WeatherFx } from '../components/WeatherFx'
 import { pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
+import { GUANYIN } from '../data/guanyin'
+import { pickKaodian } from '../data/kaodian'
 import { specialDay } from '../data/special'
 import { QIAN } from '../data/today-text'
 import { adjustedStars, calibrate } from '../lib/calibrate'
@@ -53,7 +55,8 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
     dayNo,
   }), [r.cats, o, me.xi, me.ji, dayNo])
   const pat = special ?? picked
-  const poem = pickPoem(pat.need, dayNo)
+  const poem = pickPoem(dayNo)
+  const kp = pickKaodian(dayNo)
   const color = pickColor(me.xi, dayNo)
   /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
   const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
@@ -155,14 +158,16 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
   }
 
   /* 每日一签 */
+  /* 以前求的老签（q）照旧显示；从现在起求的是观音灵签（g） */
   const q = data.daily.qian[key]
+  const g = data.daily.gy[key]
   const [shaking, setShaking] = useState(false)
   const draw = () => {
-    if (!isToday || q !== undefined || shaking) return
+    if (!isToday || q !== undefined || g !== undefined || shaking) return
     setShaking(true)
     setTimeout(() => {
-      const n = Math.floor(Math.random() * QIAN.length)
-      update((d) => (d.daily.qian[todayKey] !== undefined ? d : { ...d, daily: { ...d.daily, qian: { ...d.daily.qian, [todayKey]: n } } }))
+      const n = Math.floor(Math.random() * GUANYIN.length)
+      update((d) => (d.daily.qian[todayKey] !== undefined || d.daily.gy[todayKey] !== undefined ? d : { ...d, daily: { ...d.daily, gy: { ...d.daily.gy, [todayKey]: n } } }))
       setShaking(false)
     }, reduced() ? 0 : 900)
   }
@@ -205,6 +210,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         <div className="verse hero-verse" aria-label="今日一句">
           <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
           <p className="verse-src">{poem[2]}《{poem[1]}》</p>
+          <p className="verse-kp"><b>专升本 · {kp[0]}</b>{kp[1]}</p>
         </div>
       </section>
 
@@ -233,7 +239,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
       {/* ── 每日一签 ── */}
       <section className="block qian">
         <h3 className="label">每日一签</h3>
-        {q === undefined ? (
+        {q === undefined && g === undefined ? (
           <div className="qian-ask">
             <div className={`tube${shaking ? ' shake' : ''}`} aria-hidden>
               <div className="sticks"><i style={{ height: 40 }} /><i style={{ height: 52 }} /><i style={{ height: 34 }} /><i style={{ height: 48 }} /><i style={{ height: 38 }} /></div>
@@ -250,7 +256,18 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
               )}
             </div>
           </div>
-        ) : (
+        ) : g !== undefined ? (
+          <div className="qian-res" aria-live="polite">
+            <div className="poem serif" aria-label={GUANYIN[g].poem.join('，')}>
+              {GUANYIN[g].poem.map((l) => <span key={l}>{l}</span>)}
+            </div>
+            <div className="qian-txt">
+              <p><span className={`lv serif lv-${GUANYIN[g].lv === '下' ? 'lo' : 'hi'}`}>{GUANYIN[g].lv}</span><b className="serif">观音灵签 第{g + 1}签 · {GUANYIN[g].title}</b></p>
+              <p><span className="soft">解曰：</span>{GUANYIN[g].bai}</p>
+              <p><span className="soft">事业：</span>{GUANYIN[g].shiye}<br /><span className="soft">感情：</span>{GUANYIN[g].ganqing}<br /><span className="soft">财运：</span>{GUANYIN[g].caiyun}</p>
+            </div>
+          </div>
+        ) : q !== undefined && (
           <div className="qian-res" aria-live="polite">
             <div className="poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
               <span>{QIAN[q][2]}</span>
