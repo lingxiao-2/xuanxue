@@ -56,7 +56,7 @@ export default function App() {
         {tab === 'zhan' && <ZhanPage profile={profile} />}
         {tab === 'liuyao' && <LiuyaoPage />}
         {tab === 'frontier' && <FrontierPage />}
-        {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} day={day} setDay={setDay} goDay={goDay} />}
+        {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} goDay={goDay} />}
         {tab === 'vedic' && <VedicPage profile={profile} />}
         {tab === 'me' && <MePage data={data} update={update} day={day} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
