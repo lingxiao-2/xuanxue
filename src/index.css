@@ -1231,3 +1231,13 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .more-sum { list-style: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; padding: 20px 0 4px; font-family: var(--serif); font-size: 15px; letter-spacing: .3em; }
 .more-sum::-webkit-details-marker { display: none; }
 .more-sum small { font-family: var(--sans); font-size: 11px; letter-spacing: .1em; color: var(--mute); }
+
+/* ── 小整理：从「今日」挪到别的页的几块，标题和间距跟所在的页一致 ── */
+.page .today .label { font-size: 11px; font-weight: 400; color: var(--mute); clip-path: none; }
+.page .today .label::before { display: block; }
+.page .today .label::after { display: none; }
+/* 每页（或每个分页）的第一块，离顶上一样近 */
+.page > .block:first-child,
+.page > .subnav + .today > .block:first-child { padding-top: 12px; }
+/* 「展开看更多」点开后，第一块离按钮近一点 */
+.more > summary + .block { padding-top: 24px; }
