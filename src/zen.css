@@ -29,6 +29,8 @@
   }
 }
 html, body { background: #B0ABA3; }
+/* body 不能有底色，不然盖住后面的壁纸 */
+body { background: transparent; }
 
 /* 壁纸 */
 .zen-wall { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
@@ -112,7 +114,7 @@ html, body { background: #B0ABA3; }
 
 /* 日期纸片：压在画的下边 */
 .zen-date {
-  position: relative; z-index: 2; width: min(88%, 340px); margin: -58px 0 0;
+  position: relative; z-index: 2; width: min(88%, 340px); margin: -20px 0 0;
   background: var(--paper); padding: 10px 6px 16px; transform: rotate(-1.2deg);
   filter: drop-shadow(0 8px 14px rgb(25 27 25 / .2));
 }
@@ -175,3 +177,22 @@ html, body { background: #B0ABA3; }
   filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13));
 }
 .credit { background: rgb(245 245 244 / .9); padding: 10px 12px; }
+
+/* 占卜 · 六爻：也换成纸片，铜钱照旧 */
+.ly-head { display: table; background: var(--paper); padding: 12px 18px 14px; margin: 8px 0 22px; transform: rotate(-.6deg); filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13)); }
+.ly-kicker { font: italic 600 14px/1 var(--it); letter-spacing: .08em; }
+.ly-box, .ly-hist {
+  position: relative; background: var(--paper); border: 0; box-shadow: none;
+  padding: 20px 18px 22px; margin: 0 0 26px;
+  filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13));
+}
+.ly-table { background-image: none; }
+.ly-q span { font: 600 13px/1 var(--sans); letter-spacing: .3em; color: var(--moss); }
+.ly-q textarea { border: 1px solid var(--hair); background: rgb(25 27 25 / .03); }
+.ly-coin { filter: drop-shadow(0 3px 4px rgb(25 27 25 / .25)); }
+.ly-btn { border: 1px solid var(--ink); box-shadow: none; font-weight: 500; }
+.ly-btn:active:not(:disabled) { transform: none; opacity: .8; }
+.ly-btn.main { border-color: var(--red); color: #F5F5F4; }
+.ly-names div { border: 1px solid var(--hair); }
+.ly-hist h3 { font: 600 13px/1 var(--sans); letter-spacing: .3em; color: var(--moss); }
+.ly-hist li a { border-width: 1px; }
