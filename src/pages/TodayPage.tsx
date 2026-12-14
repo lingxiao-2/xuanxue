@@ -162,6 +162,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         </div>
         <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
       </div>
+      <p className="leaf-gz serif">{stem}{branch}日</p>
 
       {/* ── 今日运势：八字的星级、总评、会遇到的事、五项，紫微流日合在一起 ── */}
       <section className="block lead-block">
