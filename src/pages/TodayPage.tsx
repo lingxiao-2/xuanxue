@@ -88,11 +88,12 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
       }), { threshold: 0.18 })
       blocks.forEach((b) => io?.observe(b))
     }
-    if (still) return () => io?.disconnect()
+    // 手机上用系统自己的滚动：接管手指滑动在 iPhone 上会让底栏跟着晃
+    if (still || !matchMedia('(pointer: fine)').matches) return () => io?.disconnect()
     let lenis: Lenis | undefined
     let raf = 0
     try {
-      lenis = new Lenis({ lerp: 0.08, smoothWheel: true, syncTouch: true })
+      lenis = new Lenis({ lerp: 0.08, smoothWheel: true })
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
     } catch {
