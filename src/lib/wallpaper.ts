@@ -1,5 +1,5 @@
 /** 壁纸：几张按禅意色卡画的预设，也能用手机里的照片。只存在这台手机的浏览器里，不进备份。 */
-export type WallId = 'stone' | 'mist' | 'lotus' | 'forest' | 'photo'
+export type WallId = 'stone' | 'mist' | 'lotus' | 'forest' | 'blush' | 'night' | 'photo'
 
 const KEY = 'xc-wall'
 const PHOTO = 'xc-wall-photo'
@@ -16,6 +16,9 @@ export const WALLS: { id: Exclude<WallId, 'photo'>; name: string; css: string }[
   { id: 'mist', name: '雾山', css: `${MIST} center bottom / cover no-repeat, #B0ABA3` },
   { id: 'lotus', name: '莲池', css: `${LOTUS} center bottom / cover no-repeat, #E3E0DA` },
   { id: 'forest', name: '墨林', css: `${FOREST} center bottom / cover no-repeat, #191B19` },
+  // 给玻璃卡片配的两张：几团柔光，玻璃透过去最好看
+  { id: 'blush', name: '粉雾', css: 'radial-gradient(60% 40% at 18% 22%, #F2C6D3 0%, transparent 70%), radial-gradient(55% 38% at 85% 40%, #D9CBEA 0%, transparent 70%), radial-gradient(70% 45% at 40% 85%, #F6DCCB 0%, transparent 70%), radial-gradient(40% 30% at 80% 90%, #C97F8C 0%, transparent 70%), #EFE7E6' },
+  { id: 'night', name: '夜湖', css: 'radial-gradient(55% 38% at 20% 20%, #83507F 0%, transparent 70%), radial-gradient(60% 40% at 88% 45%, #3D5288 0%, transparent 70%), radial-gradient(70% 45% at 35% 88%, #94405F 0%, transparent 70%), #141318' },
 ]
 
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }

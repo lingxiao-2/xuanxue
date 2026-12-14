@@ -12,6 +12,7 @@ import { VedicPage } from './pages/VedicPage'
 import { ZhanPage } from './pages/ZhanPage'
 import { Onboarding } from './components/Onboarding'
 import { ZenWall } from './components/ZenWall'
+import { LotusMark } from './components/LotusMark'
 import { useAppData } from './lib/useAppData'
 
 type Tab = 'today' | 'zhan' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
@@ -35,7 +36,8 @@ export default function App() {
     <div className="app">
       <ZenWall />
       <header className="topbar">
-        <h1 className="serif">玄澈<span>每日簿</span></h1>
+        <h1 className="serif">玄澈<span>Daybook</span></h1>
+        {!(tab === 'chart' || tab === 'vedic' || tab === 'divine') || data.profiles.length < 2 ? <LotusMark /> : null}
         {(tab === 'chart' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (
           <div className="who" role="tablist" aria-label="看谁的运势">
             {data.profiles.map((p) => (

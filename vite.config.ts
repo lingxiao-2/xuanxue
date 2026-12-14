@@ -36,8 +36,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // 楷体分片有九十多个，不预先全下，用到哪个字再存哪个
-        globIgnores: ['fonts/lxgw/**'],
+        // 宋体分片有两百个，不预先全下，用到哪个字再存哪个
+        globIgnores: ['fonts/noto-serif/**'],
         runtimeCaching: [
           {
             urlPattern: /\/patterns\/p\d+\.jpg$/,
@@ -55,9 +55,9 @@ export default defineConfig({
             options: { cacheName: 'ni', expiration: { maxEntries: 10 } },
           },
           {
-            urlPattern: /\/fonts\/lxgw\//,
+            urlPattern: /\/fonts\/noto-serif\//,
             handler: 'CacheFirst',
-            options: { cacheName: 'lxgw', expiration: { maxEntries: 120, maxAgeSeconds: 31536000 } },
+            options: { cacheName: 'noto-serif', expiration: { maxEntries: 240, maxAgeSeconds: 31536000 } },
           },
           {
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/i,
