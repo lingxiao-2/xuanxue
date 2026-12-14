@@ -172,29 +172,23 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         <ol className="events">
           {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
         </ol>
+        {/* 五项：点哪一项，就在下面展开那一项的细说 */}
         <div className="fbars gap-top">
-          {r.cats.map((c) => (
-            <div key={c.name} className={`fbar${c.value === Math.max(...r.cats.map((x) => x.value)) ? ' is-top' : ''}`}>
-              <span>{c.name}</span>
-              <span className="fbar-t" role="img" aria-label={`${c.name} ${c.value} 分（满分 5）`}><i style={{ width: `${(c.value / 5) * 100}%` }} /></span>
-              <span className="fbar-n">{c.value.toFixed(1)}</span>
-            </div>
+          {r.cats.map((c, i) => (
+            <details key={c.name} className="fbar-d">
+              <summary className={`fbar${c.value === Math.max(...r.cats.map((x) => x.value)) ? ' is-top' : ''}`}>
+                <span>{c.name}</span>
+                <span className="fbar-t" role="img" aria-label={`${c.name} ${c.value} 分（满分 5）`}><i style={{ width: `${(c.value / 5) * 100}%` }} /></span>
+                <span className="fbar-n">{c.value.toFixed(1)}</span>
+              </summary>
+              <p className="fbar-x">{r.detail[i]?.[1]}</p>
+            </details>
           ))}
         </div>
+        <p className="soft f-hint gap-top">点哪一项，看那一项的细说。</p>
         <h3 className="label sm">紫微流日</h3>
         {r.zw ? (
-          <div className="zw2">
-            <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
-            <p>{r.zw.palace.d}</p>
-            <dl className="zw2-hua">
-              {r.zw.hua.map((h) => (
-                <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
-                  <dt>{h.star}{h.kind}</dt>
-                  <dd>落在{h.palace ?? '—'}：{h.text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
         ) : <p className="soft">还没有导入紫微盘。</p>}
       </section>
 
@@ -274,14 +268,26 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
       {/* ── 展开看更多 ── */}
       <details className="more" onToggle={(e) => e.currentTarget.querySelectorAll<HTMLElement>('.block').forEach((b) => { b.dataset.in = '1' })}>
-        <summary className="more-sum">展开看更多<small>分项细看 · 时辰 · 幸运 · 干支农历</small></summary>
-        {/* ── 分项细看 ── */}
+        <summary className="more-sum">展开看更多<small>八字紫微细说 · 时辰 · 幸运 · 干支农历</small></summary>
+        {/* ── 八字和紫微的细说 ── */}
         <section className="block">
-          <h3 className="label">分项细看</h3>
+          <h3 className="label">八字紫微细说</h3>
           <div className="fdetail">
             <p>{r.lead.replace(/^今天[^，]*，/, '')}</p>
-            {r.detail.map(([k, t]) => <p key={k}><b>【{k}】</b>{t}</p>)}
           </div>
+          {r.zw && (
+            <div className="zw2 gap-top">
+              <p>{r.zw.palace.d}</p>
+              <dl className="zw2-hua">
+                {r.zw.hua.map((h) => (
+                  <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
+                    <dt>{h.star}{h.kind}</dt>
+                    <dd>落在{h.palace ?? '—'}：{h.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </section>
 
         {/* ── 时辰 ── */}
@@ -299,7 +305,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         {/* ── 幸运 ── */}
         <section className="block">
           <h3 className="label">今日幸运</h3>
-          <p className="hue-intro"><i className="yj-hue" style={{ background: color[1] }} />本命色 {color[0]}，属{color[2]}{color[3] ? `。${color[3]}` : ''}</p>
+          <p className="hue-intro"><i className="yj-hue" style={{ background: color[1] }} />本命色 {color[0]}{color[3] ? `（${color[3].replace(/^\d[，,:：]\s*/, '')}）` : ''}，属{color[2]}</p>
           <div className="luck">
             <div className="luck-col">
               <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
