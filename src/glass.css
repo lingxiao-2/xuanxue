@@ -70,7 +70,6 @@ body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing:
 /* ── 玻璃 ── */
 .block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav, .ly-head, .ly-box, .ly-hist,
 .tabbar, .toast, .gl-glass {
-  position: relative;
   background: var(--g-bg);
   -webkit-backdrop-filter: var(--g-blur);
   backdrop-filter: var(--g-blur);
@@ -78,6 +77,8 @@ body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing:
   border-radius: var(--r);
   box-shadow: var(--g-hi), var(--g-shadow);
 }
+/* 卡片要当亮边的定位框；底栏和提示条本来就是 fixed，不能改成 relative，否则底栏会掉到页面最后 */
+.block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav, .ly-head, .ly-box, .ly-hist, .gl-glass { position: relative; }
 /* 玻璃边缘一圈渐变亮边（只画边，中间挖空） */
 .block::after, .today .yiji > div::after, .today .hero::after, .today > .more > summary::after, .subnav::after,
 .ly-head::after, .ly-box::after, .ly-hist::after, .tabbar::after, .gl-glass::after {
@@ -271,3 +272,25 @@ body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing:
 .today > .more > .more-sum { align-items: flex-start; gap: 2px; padding: 16px 56px 16px 22px; letter-spacing: .2em; }
 .today > .more > .more-sum::before { position: absolute; right: 22px; top: 50%; width: auto; transform: translateY(-50%); font: 300 26px/1 var(--it); color: var(--ink-2); }
 .today > .more > .more-sum small { font-family: var(--serif); letter-spacing: .12em; }
+
+/* ── 完全透明的卡片：不铺底色、不磨砂，只留一圈亮边；字加一层很淡的光，压在照片上也看得清 ── */
+:root, :root[data-tone='light'] {
+  --clear-rim: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(255 255 255 / .45) 35%, rgb(255 255 255 / .3) 65%, rgb(255 255 255 / .8));
+  --clear-glow: 0 0 2px rgb(255 255 255 / .85), 0 0 8px rgb(255 255 255 / .8), 0 0 20px rgb(255 255 255 / .6);
+}
+:root[data-tone='dark'] {
+  --clear-rim: linear-gradient(150deg, rgb(255 255 255 / .6), rgb(255 255 255 / .22) 35%, rgb(255 255 255 / .14) 65%, rgb(255 255 255 / .45));
+  --clear-glow: 0 1px 12px rgb(0 0 0 / .55);
+}
+.block, .today .yiji > div, .today > .more > summary, .subnav, .ly-head, .ly-box, .ly-hist, .gl-glass {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: var(--clear-glow);
+}
+.block::after, .today .yiji > div::after, .today > .more > summary::after, .subnav::after,
+.ly-head::after, .ly-box::after, .ly-hist::after, .gl-glass::after { background: var(--clear-rim); }
+
+/* 滑到底再往上拉时，不让整页弹起来露出壁纸下面的空白 */
+html, body { overscroll-behavior-y: none; }

@@ -4,7 +4,6 @@ import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { EnglishQuick } from '../components/EnglishView'
 import { pickColor } from '../data/colors'
-import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
 import { GUANYIN } from '../data/guanyin'
 import { pickKaodian } from '../data/kaodian'
@@ -14,7 +13,7 @@ import { adjustedStars, calibrate } from '../lib/calibrate'
 import { dayCalc, dayReading } from '../lib/daily'
 import { STAR_LABEL } from '../lib/scoring'
 import { dayFortune } from '../lib/fortune'
-import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
+import { addDays, BRANCHES, parseYmd, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
 type Update = (fn: (d: AppData) => AppData) => void
@@ -48,19 +47,9 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
   const special = useMemo(() => specialDay(view, me.birth?.date), [view, me.birth?.date])
   const dayNo = Math.floor(Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) / 864e5)
-  const picked = useMemo(() => pickPattern({
-    cats: r.cats, stars: o.stars, xi: me.xi, ji: me.ji,
-    dayEls: [STEM_ELEMENT[o.pillar.stem], BRANCH_ELEMENT[o.pillar.branch]],
-    dayNo,
-  }), [r.cats, o, me.xi, me.ji, dayNo])
-  const pat = special ?? picked
   const poem = pickPoem(dayNo)
   const kp = pickKaodian(dayNo)
   const color = pickColor(me.xi, dayNo)
-  /* 换天时：上一天的画像墨一样化开，新的一幅从中间晕出来 */
-  const [art, setArt] = useState<{ key: string; id: string; prev: string | null }>({ key, id: pat.id, prev: null })
-  if (art.key !== key || art.id !== pat.id) setArt({ key, id: pat.id, prev: art.key !== key && art.id !== pat.id ? art.id : art.prev })
-  const prevArt = art.key === key ? art.prev : null
   const stars = '★★★★★'.slice(0, shownStars) + '☆☆☆☆☆'.slice(0, 5 - shownStars)
   const starLabel = STAR_LABEL[shownStars]
 
@@ -252,20 +241,6 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
             </div>
           </div>
         )}
-      </section>
-
-      {/* ── 一幅吉祥纹样 + 今天的口彩（今日一句在最上面的拼贴画里） ── */}
-      <section className="hero" key={key}>
-        <div className="hero-art-wrap">
-          {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
-          <div className="hero-art" role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
-        </div>
-        <div className="hero-cal">
-          <h2 className="hero-title" aria-label={pat.title}>
-            {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
-          </h2>
-          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
-        </div>
       </section>
 
       {/* ── 今天学习：专升本考点 + 英语打卡 ── */}
