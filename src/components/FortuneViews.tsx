@@ -117,7 +117,7 @@ export function MonthView({ profile }: { profile: Profile }) {
           <button className="ghost-btn" aria-label="下一年" onClick={() => setYear(year + 1)}><ChevronRight size={18} strokeWidth={1.4} /></button>
         </div>
       </div>
-      <p className="soft f-hint">按八字流月干支看，换月以节气为准（每月 4–8 号左右）。有印占的话附上当月子限。</p>
+      <p className="soft f-hint">按八字流月干支看，换月以节气为准（每月 4–8 号左右）。</p>
       <ul className="fl">
         {rows.map((m) => (
           <li key={m.month} className={`fl-row${year === now.getFullYear() && m.month === now.getMonth() + 1 ? ' now' : ''}`}>
@@ -128,7 +128,6 @@ export function MonthView({ profile }: { profile: Profile }) {
               <span className={`fl-lb s${m.stars}`}>{m.label}</span>
             </div>
             <p className="fl-line">{m.line}</p>
-            {m.dasha && <p className="fl-sub">印占：{m.dasha}</p>}
           </li>
         ))}
       </ul>

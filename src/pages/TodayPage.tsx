@@ -3,7 +3,6 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { EnglishQuick } from '../components/EnglishView'
-import { WeatherFx } from '../components/WeatherFx'
 import { pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
@@ -15,7 +14,6 @@ import { adjustedStars, calibrate } from '../lib/calibrate'
 import { dayCalc, dayReading } from '../lib/daily'
 import { STAR_LABEL } from '../lib/scoring'
 import { dayFortune } from '../lib/fortune'
-import { currentWeather, type Wx } from '../lib/weather'
 import { addDays, BRANCH_ELEMENT, BRANCHES, parseYmd, STEM_ELEMENT, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 
@@ -65,16 +63,6 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
   const stars = '★★★★★'.slice(0, shownStars) + '☆☆☆☆☆'.slice(0, 5 - shownStars)
   const starLabel = STAR_LABEL[shownStars]
 
-  /* 此刻的天气：只在看今天时入画 */
-  const [wx, setWx] = useState<Wx | null>(null)
-  useEffect(() => {
-    let alive = true
-    const load = () => currentWeather().then((w) => alive && setWx(w))
-    load()
-    const id = setInterval(load, 30 * 60e3)
-    return () => { alive = false; clearInterval(id) }
-  }, [])
-
   /* 大吉日、生日节日：打开时金粉飘下来一阵，同一天只飘一次 */
   const lucky = shownStars === 5 || !!special
   useEffect(() => {
@@ -95,11 +83,8 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
     return () => { alive = false; clearTimeout(t) }
   }, [lucky, key])
 
-  /* 往下滑时：画往后退、字慢一拍；各段进入视野时写出来 */
+  /* 各段进入视野时写出来 */
   const rootRef = useRef<HTMLDivElement>(null)
-  const artRef = useRef<HTMLDivElement>(null)
-  const titleRef = useRef<HTMLDivElement>(null)
-  const infoRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -114,33 +99,19 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
       blocks.forEach((b) => io?.observe(b))
     }
     if (still) return () => io?.disconnect()
-    const fx = (y: number) => {
-      const h = window.innerHeight
-      if (y > h * 1.2) return
-      const k = Math.min(1, Math.max(0, y / h))
-      const art = artRef.current, title = titleRef.current, info = infoRef.current
-      if (art) { art.style.transform = `translate3d(0,${y * 0.3}px,0) scale(${1 + k * 0.15})`; art.style.opacity = String(Math.max(0, 1 - k * 1.2)) }
-      if (title) { title.style.transform = `translate3d(0,${y * 0.25}px,0)`; title.style.opacity = String(Math.max(0, 1 - k * 1.8)) }
-      if (info) info.style.opacity = String(Math.max(0, 1 - k * 2.4))
-    }
     let lenis: Lenis | undefined
     let raf = 0
-    const onScroll = () => fx(window.scrollY)
     try {
       lenis = new Lenis({ lerp: 0.08, smoothWheel: true, syncTouch: true })
-      lenis.on('scroll', (l: Lenis) => fx(l.scroll))
       const loop = (t: number) => { lenis?.raf(t); raf = requestAnimationFrame(loop) }
       raf = requestAnimationFrame(loop)
     } catch {
       lenis = undefined
-      window.addEventListener('scroll', onScroll, { passive: true })
     }
-    fx(window.scrollY)
     return () => {
       io?.disconnect()
       cancelAnimationFrame(raf)
       lenis?.destroy()
-      window.removeEventListener('scroll', onScroll)
     }
   }, [])
 
@@ -178,47 +149,30 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
   return (
     <div className="today" style={{ '--tint': color[1] } as CSSProperties} ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {/* ── 顶部：一幅吉祥纹样 + 今天的口彩 ── */}
-      <section className="hero" key={key}>
-        <div className="leaf-date">
-          <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
-          <div className="leaf-greg">
-            {isToday && <><span>今天</span><span className="dot" /></>}
-            {isToday && wx ? <span>{wx.text} {wx.temp}°</span> : <span>{view.getFullYear()}</span>}
-            <span className="dot" />
-            <span>{CN_NUM[view.getMonth() + 1]}月{view.getDate()}日</span>
-            <span className="dot" />
-            <span>周{WEEK[view.getDay()]}</span>
-          </div>
-          <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
+      {/* ── 日期 ── */}
+      <div className="leaf-date">
+        <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
+        <div className="leaf-greg">
+          {isToday && <><span>今天</span><span className="dot" /></>}
+          <span>{view.getFullYear()}</span>
+          <span className="dot" />
+          <span>{CN_NUM[view.getMonth() + 1]}月{view.getDate()}日</span>
+          <span className="dot" />
+          <span>周{WEEK[view.getDay()]}</span>
         </div>
-        <div className="hero-art-wrap" ref={artRef}>
-          {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
-          <div className="hero-art" role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
-          {isToday && wx && <WeatherFx kind={wx.kind} />}
-        </div>
-        <div className="hero-cal" ref={titleRef}>
-          <h2 className="hero-title" aria-label={pat.title}>
-            {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
-          </h2>
-          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
-        </div>
-        <div className="hero-info" ref={infoRef}>
-          <p className="hero-gz serif" aria-label={`${stem}${branch}日，${starLabel}`}>{stem}{branch}<i />{starLabel}</p>
-          <p className="hero-m">{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''} · <b aria-label={`${shownStars}星`}>{stars}</b></p>
-        </div>
-        <div className="verse hero-verse" aria-label="今日一句">
-          <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
-          <p className="verse-src">{poem[2]}《{poem[1]}》</p>
-          <p className="verse-kp"><b>专升本 · {kp[0]}</b>{kp[1]}</p>
-        </div>
-      </section>
+        <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
+      </div>
 
-      {/* ── 总评和五项运势 ── */}
+      {/* ── 今日运势：八字的星级、总评、会遇到的事、五项，紫微流日合在一起 ── */}
       <section className="block lead-block">
+        <h3 className="label">今日运势</h3>
+        <p className="hero-m"><b aria-label={`${shownStars}星`}>{stars}</b> {starLabel}</p>
         <p className="leaf-line serif">{o.summary}</p>
-        <p className="leaf-lead">{r.lead.replace(/^今天[^，]*，/, '')}</p>
-        <div className="fbars">
+        <h3 className="label sm">今天会遇到的事</h3>
+        <ol className="events">
+          {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
+        </ol>
+        <div className="fbars gap-top">
           {r.cats.map((c) => (
             <div key={c.name} className={`fbar${c.value === Math.max(...r.cats.map((x) => x.value)) ? ' is-top' : ''}`}>
               <span>{c.name}</span>
@@ -227,13 +181,27 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
             </div>
           ))}
         </div>
+        <h3 className="label sm">紫微流日</h3>
+        {r.zw ? (
+          <div className="zw2">
+            <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
+            <p>{r.zw.palace.d}</p>
+            <dl className="zw2-hua">
+              {r.zw.hua.map((h) => (
+                <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
+                  <dt>{h.star}{h.kind}</dt>
+                  <dd>落在{h.palace ?? '—'}：{h.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : <p className="soft">还没有导入紫微盘。</p>}
       </section>
 
       {/* ── 宜忌 ── */}
-      <section className="block yiji has-hue">
+      <section className="block yiji">
         <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
         <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
-        <div><span className="yj-mark serif">色</span><p><span><i className="yj-hue" style={{ background: color[1] }} />{color[0]}</span><span>属{color[2]}</span></p></div>
       </section>
 
       {/* ── 每日一签 ── */}
@@ -281,45 +249,39 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         )}
       </section>
 
-      {/* ── 英语打卡 ── */}
-      <EnglishQuick data={data} update={update} />
+      {/* ── 一幅吉祥纹样 + 今天的口彩 + 今日一句 ── */}
+      <section className="hero" key={key}>
+        <div className="hero-art-wrap">
+          {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
+          <div className="hero-art" role="img" aria-label={pat.name} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${pat.id}.jpg)` }} />
+        </div>
+        <div className="hero-cal">
+          <h2 className="hero-title" aria-label={pat.title}>
+            {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
+          </h2>
+          <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
+        </div>
+        <div className="verse hero-verse" aria-label="今日一句">
+          <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
+          <p className="verse-src">{poem[2]}《{poem[1]}》</p>
+        </div>
+      </section>
+
+      {/* ── 今天学习：专升本考点 + 英语打卡 ── */}
+      <EnglishQuick data={data} update={update}>
+        <p className="verse-kp"><b>专升本 · {kp[0]}</b>{kp[1]}</p>
+      </EnglishQuick>
 
       {/* ── 展开看更多 ── */}
       <details className="more" onToggle={(e) => e.currentTarget.querySelectorAll<HTMLElement>('.block').forEach((b) => { b.dataset.in = '1' })}>
-        <summary className="more-sum">展开看更多<small>会遇到的事 · 分项细看 · 紫微流日 · 时辰 · 幸运</small></summary>
-        {/* ── 会遇到什么事 ── */}
-        <section className="block">
-          <h3 className="label">今天会遇到的事</h3>
-          <ol className="events">
-            {o.events.map((e, i) => <li key={i}><span className="ev-no">{String(i + 1).padStart(2, '0')}</span><span>{e}</span></li>)}
-          </ol>
-        </section>
-
+        <summary className="more-sum">展开看更多<small>分项细看 · 时辰 · 幸运 · 干支农历</small></summary>
         {/* ── 分项细看 ── */}
         <section className="block">
           <h3 className="label">分项细看</h3>
           <div className="fdetail">
+            <p>{r.lead.replace(/^今天[^，]*，/, '')}</p>
             {r.detail.map(([k, t]) => <p key={k}><b>【{k}】</b>{t}</p>)}
           </div>
-        </section>
-
-        {/* ── 紫微流日 ── */}
-        <section className="block">
-          <h3 className="label">紫微流日</h3>
-          {r.zw ? (
-            <div className="zw2">
-              <p className="zw2-head"><b className="serif">{r.zw.branch}</b>流日命宫走到本命{r.zw.palace.n}（{r.zw.palace.st}）</p>
-              <p>{r.zw.palace.d}</p>
-              <dl className="zw2-hua">
-                {r.zw.hua.map((h) => (
-                  <div key={h.kind} className={h.kind === '化禄' ? 'is-lu' : h.kind === '化忌' ? 'is-ji' : ''}>
-                    <dt>{h.star}{h.kind}</dt>
-                    <dd>落在{h.palace ?? '—'}：{h.text}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : <p className="soft">还没有导入紫微盘。</p>}
         </section>
 
         {/* ── 时辰 ── */}
@@ -337,7 +299,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         {/* ── 幸运 ── */}
         <section className="block">
           <h3 className="label">今日幸运</h3>
-          {color[3] && <p className="hue-intro">{color[0]}：{color[3]}</p>}
+          <p className="hue-intro"><i className="yj-hue" style={{ background: color[1] }} />本命色 {color[0]}，属{color[2]}{color[3] ? `。${color[3]}` : ''}</p>
           <div className="luck">
             <div className="luck-col">
               <div className="swatches">{o.luck.colors.map((c) => <i key={c} title={c} className={c === o.luck.focusColor ? 'on' : ''} style={{ background: SWATCH[c] }} />)}</div>
@@ -347,6 +309,12 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
             <div className="luck-col"><b className="num">{o.luck.numbers.join(' ')}</b><span className="luck-cap">数字</span></div>
           </div>
           <p className="outfit">{o.luck.outfit}</p>
+        </section>
+
+        {/* ── 干支农历 ── */}
+        <section className="block">
+          <h3 className="label">干支农历</h3>
+          <p>{stem}{branch}日 · 农历{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''}</p>
         </section>
       </details>
 
