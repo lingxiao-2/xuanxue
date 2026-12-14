@@ -1,0 +1,273 @@
+/* ════ 液态玻璃主题（2026-12-14，照她发的两张液态玻璃参考图）════
+   - 卡片是半透明磨砂玻璃，后面的壁纸透过来、被模糊；边上一圈细的亮边，像玻璃边缘反光
+   - 壁纸偏亮用浅色玻璃 + 墨色字；壁纸偏暗用深色玻璃 + 白字（ZenWall 量壁纸亮度，写到 html[data-tone]）
+   - 字：中文思源宋体，英文和数字 Cormorant Garamond，都放在网站里，国内也能显示
+   - 颜色几乎只有黑白灰，只留一点玫瑰色给星星、忌、选中的东西
+   写法参考了 GitHub 上常见的 glassmorphism / liquid glass 做法：backdrop-filter 模糊 + 提饱和、
+   半透明渐变底、内侧高光、用遮罩只画一圈渐变边。 */
+
+:root, :root[data-tone='light'] {
+  color-scheme: light;
+  --paper: #F3F1F0;
+  --ink: #1B1A1C;
+  --ink-2: #3B393D;
+  --mute: rgb(27 26 28 / .56);
+  --hair: rgb(27 26 28 / .12);
+  --soft: rgb(27 26 28 / .06);
+  --red: #8E3B5A;
+  --red-soft: rgb(142 59 90 / .1);
+  --green: #3f5a3a;
+  --rose: #8E3B5A;
+  --pale: #C97F8C;
+
+  --g-bg: linear-gradient(155deg, rgb(255 255 255 / .58), rgb(255 255 255 / .30) 55%, rgb(255 255 255 / .40));
+  --g-solid: rgb(246 244 244 / .86);
+  --g-rim: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(255 255 255 / .18) 32%, rgb(255 255 255 / .06) 60%, rgb(255 255 255 / .6));
+  --g-hi: inset 0 1px 0 rgb(255 255 255 / .75), inset 0 -10px 24px rgb(255 255 255 / .14);
+  --g-shadow: 0 10px 34px rgb(30 22 30 / .12), 0 1px 2px rgb(30 22 30 / .06);
+  --g-blur: blur(26px) saturate(175%);
+  --g-chip: rgb(255 255 255 / .42);
+  --wall-veil: rgb(255 255 255 / .14);
+
+  --it: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+  --serif: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --sans: 'Noto Serif SC', 'Songti SC', -apple-system, 'PingFang SC', serif;
+  --tabbar-h: 64px;
+  --r: 26px;
+}
+:root[data-tone='dark'] {
+  color-scheme: dark;
+  --paper: #1E1C20;
+  --ink: #F5F3F4;
+  --ink-2: rgb(245 243 244 / .84);
+  --mute: rgb(245 243 244 / .58);
+  --hair: rgb(245 243 244 / .16);
+  --soft: rgb(245 243 244 / .08);
+  --red: #E9B3C6;
+  --red-soft: rgb(233 179 198 / .14);
+  --green: #9cc49a;
+  --rose: #E9B3C6;
+  --pale: #E9B3C6;
+
+  --g-bg: linear-gradient(155deg, rgb(52 48 56 / .46), rgb(20 18 22 / .30) 55%, rgb(40 36 44 / .40));
+  --g-solid: rgb(30 28 32 / .86);
+  --g-rim: linear-gradient(150deg, rgb(255 255 255 / .5), rgb(255 255 255 / .08) 32%, rgb(255 255 255 / .03) 60%, rgb(255 255 255 / .28));
+  --g-hi: inset 0 1px 0 rgb(255 255 255 / .18), inset 0 -10px 24px rgb(255 255 255 / .03);
+  --g-shadow: 0 12px 36px rgb(0 0 0 / .32);
+  --g-chip: rgb(255 255 255 / .12);
+  --wall-veil: rgb(0 0 0 / .22);
+}
+
+html, body { background: #D8D4D0; }
+:root[data-tone='dark'] { background: #141315; }
+html { font-feature-settings: 'lnum' 1; }
+body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing: .02em; color: var(--ink); }
+
+/* 壁纸 + 一层很薄的纱，让玻璃上的字更清楚 */
+.zen-wall { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.zen-wall::after { content: ''; position: absolute; inset: 0; background: var(--wall-veil); }
+
+/* ── 玻璃 ── */
+.block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav, .ly-head, .ly-box, .ly-hist,
+.tabbar, .toast, .gl-glass {
+  position: relative;
+  background: var(--g-bg);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 0;
+  border-radius: var(--r);
+  box-shadow: var(--g-hi), var(--g-shadow);
+}
+/* 玻璃边缘一圈渐变亮边（只画边，中间挖空） */
+.block::after, .today .yiji > div::after, .today .hero::after, .today > .more > summary::after, .subnav::after,
+.ly-head::after, .ly-box::after, .ly-hist::after, .tabbar::after, .gl-glass::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--g-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.block { padding: 22px 20px 22px; margin-top: 14px; }
+.block::before { content: none; }
+.block .block { background: none; padding: var(--gap) 0 0; margin: 0; box-shadow: none; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.block .block::after { content: none; }
+.page .block.first { padding-top: 22px; }
+.block .tl { margin: 0 -20px; padding: 0 20px 8px; }
+
+/* 小标题：上面一行小号英文，下面中文 */
+.label {
+  display: block; margin-bottom: 16px;
+  font: 600 17px/1.4 var(--serif); letter-spacing: .14em; color: var(--ink);
+}
+.label::before { content: none; display: none; }
+.label::after { content: none !important; display: none !important; }
+.label[data-en]::before {
+  content: attr(data-en); display: block; width: auto; height: auto; background: none; margin-bottom: 4px;
+  font: 500 11px/1.4 var(--it); letter-spacing: .26em; text-transform: uppercase; color: var(--mute);
+}
+.label.sm { font-size: 14px; letter-spacing: .12em; margin: 22px 0 10px; color: var(--ink-2); }
+.soft { color: var(--mute); }
+
+/* ── 顶栏 ── */
+.topbar { height: 52px; }
+.topbar h1 { display: flex; align-items: baseline; gap: 10px; font: 600 15px/1 var(--serif); letter-spacing: .34em; color: var(--ink); background: none; padding: 0; transform: none; box-shadow: none; }
+.topbar h1 span { font: italic 500 14px/1 var(--it); letter-spacing: .06em; color: var(--mute); margin: 0; }
+.gl-mark { width: 30px; height: 30px; color: var(--ink); opacity: .78; flex: none; }
+.who { background: var(--g-bg); -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur); border-radius: 22px; padding: 0 6px; margin-right: 0; box-shadow: var(--g-hi), var(--g-shadow); }
+.who button.on::after { background: var(--rose); }
+
+/* ── 今日页顶上：日期直接写在壁纸上 ── */
+.gl-head { padding: 8px 4px 10px; }
+.gl-head, .topbar, .credit, .foot { text-shadow: var(--head-glow); }
+:root, :root[data-tone='light'] { --head-glow: 0 0 2px rgb(255 255 255 / .35), 0 0 24px rgb(255 255 255 / .7); }
+:root[data-tone='dark'] { --head-glow: 0 1px 18px rgb(0 0 0 / .45); }
+.gl-kick {
+  display: flex; justify-content: space-between; align-items: center; padding-bottom: 2px; border-bottom: 1px solid var(--hair);
+  font: 500 11px/1.4 var(--it); letter-spacing: .3em; text-transform: uppercase; color: var(--mute);
+}
+.gl-date { display: flex; align-items: flex-end; gap: 16px; margin-top: 18px; }
+.gl-day { font: 400 104px/.78 var(--it); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: lining-nums; }
+.gl-meta { display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+.gl-month { font: italic 500 30px/1 var(--it); color: var(--ink); }
+.gl-greg { font-size: 12px; letter-spacing: .14em; color: var(--ink-2); white-space: nowrap; }
+.gl-nav { display: flex; margin-right: -10px; }
+.gl-nav .ghost-btn { color: var(--ink-2); width: 40px; height: 40px; }
+.today .gl-gz {
+  display: flex; align-items: baseline; gap: 14px; margin-top: 22px; animation: none; text-align: left;
+  font: 600 34px/1.15 var(--serif); letter-spacing: .16em; color: var(--ink);
+}
+.gl-gz small { font: 400 13px/1 var(--serif); letter-spacing: .2em; color: var(--mute); }
+.gl-poem { margin: 18px 0 0; padding-top: 16px; position: relative; }
+.gl-poem::before { content: ''; position: absolute; top: 0; left: 0; width: 36px; height: 1px; background: var(--ink); opacity: .45; }
+.gl-poem blockquote { margin: 0; font-size: 15px; line-height: 1.9; letter-spacing: .1em; color: var(--ink); }
+.gl-poem figcaption { margin-top: 6px; font-size: 12px; letter-spacing: .12em; color: var(--mute); }
+.gl-poem figcaption::before { content: '— '; }
+
+/* ── 今日页 ── */
+.today, .ft { --dai: var(--ink); --gold: var(--rose); --red: var(--rose); --red-soft: var(--soft); }
+.today .label { color: var(--ink); font-size: 17px; }
+.today .label.sm { font-size: 14px; color: var(--ink-2); }
+.today .block:not([data-in]) .label { clip-path: none; }
+.today .hero-m { margin-top: 0; display: flex; align-items: baseline; gap: 12px; font-size: 13px; letter-spacing: .2em; color: var(--mute); }
+.today .hero-m b { font-size: 18px; letter-spacing: .14em; color: var(--rose); font-weight: 400; }
+.today .lead-block .leaf-line { margin-top: 12px; text-align: left; font-size: 18px; font-weight: 600; line-height: 1.7; letter-spacing: .06em; animation: none; }
+.today .events li { border-top-color: var(--hair); }
+.today .ev-no { font: italic 500 18px/1.45 var(--it); color: var(--mute); padding-top: 0; }
+.fbar-t { height: 6px; background: var(--soft); box-shadow: inset 0 0 0 .5px var(--hair); }
+.today .fbar-t i { background: var(--ink); opacity: .72; }
+.today .fbar.is-top .fbar-t i { background: var(--rose); opacity: 1; }
+.today .fbar-n { font: italic 500 18px var(--it); color: var(--ink-2); }
+.zw2-head b { font: 600 22px/1 var(--serif); color: var(--ink); margin-right: 8px; }
+
+/* 宜忌：两块并排的玻璃 */
+.today .yiji { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; gap: 12px; margin-top: 14px; border-radius: 0; }
+.today .yiji::after { content: none; }
+.today .yiji > div { padding: 18px 18px 20px; color: var(--ink); }
+.today .yiji > div::before { display: block; margin-bottom: 2px; font: 500 11px/1.4 var(--it); letter-spacing: .26em; text-transform: uppercase; color: var(--mute); }
+.today .yiji > div:first-child::before { content: '02 / Favour'; }
+.today .yiji > div:last-child::before { content: 'Avoid'; }
+.today .yj-mark, .today .yj-mark.is-yi { font: 600 34px/1.3 var(--serif); color: var(--ink); }
+.today .yiji > div:last-child .yj-mark { color: var(--rose); }
+.today .yiji p { color: var(--ink-2); }
+
+/* 每日一签 */
+.tube-body { border: 1px solid var(--ink-2); background: var(--g-chip); font-weight: 600; border-radius: 10px 10px 14px 14px; }
+.tube .sticks i { width: 3px; background: var(--ink-2); opacity: .7; }
+.poem { border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); font-size: 18px; color: var(--ink); }
+.lv { font-weight: 600; border: 1px solid var(--rose); color: var(--rose); border-radius: 999px; padding: 0 10px; }
+.lv-lo { border-color: var(--ink-2); color: var(--ink-2); }
+
+/* 吉祥纹样 + 口彩 */
+.today .hero { min-height: 0; margin-top: 14px; padding: 18px 16px 24px; overflow: hidden; }
+.today .hero::before { content: none; }
+.hero-art-wrap { width: min(100%, 300px); }
+:root[data-tone='light'] .hero-art, :root:not([data-tone]) .hero-art { mix-blend-mode: multiply; }
+:root[data-tone='dark'] .hero-art { opacity: .88; }
+.hero-title { font-family: var(--serif); font-weight: 600; font-size: clamp(38px, 12vw, 52px); letter-spacing: .24em; padding-left: .24em; color: var(--ink); text-shadow: none; }
+.hero-sub { letter-spacing: .2em; color: var(--mute); }
+.hero-seal { background: var(--ink); color: var(--paper); border-radius: 3px; }
+
+/* 按钮：去掉回纹，换成玻璃药丸 */
+.btn { border-radius: 999px; border: 1px solid var(--hair); background: var(--g-chip); color: var(--ink); font-family: var(--serif); letter-spacing: .12em; }
+.btn-primary, .today .btn-primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-danger { background: var(--rose); border-color: var(--rose); color: #fff; }
+.btn-quiet, .today .btn-quiet { background: none; border-color: transparent; color: var(--mute); }
+.today .btn-primary, .today .btn-quiet { border-radius: 999px; letter-spacing: .24em; padding: 0 24px 0 28px; min-height: 46px; }
+.today .btn-primary::before, .today .btn-quiet::before, .today .btn-primary::after, .today .btn-quiet::after, .today .verdict3::after { content: none; }
+.today .verdict3 { border: 1px solid var(--hair); outline: 0; border-radius: 999px; overflow: hidden; background: var(--g-chip); margin: 14px 0 0; }
+.today .verdict3 .pill { color: var(--ink-2); }
+.today .verdict3 .pill + .pill { border-left: 1px solid var(--hair); }
+.today .verdict3 .pill.on, :root .today .verdict3 .pill.on { background: var(--ink); color: var(--paper); }
+.pill { border-color: var(--hair); background: var(--g-chip); }
+.pill.on { border-color: var(--ink); color: var(--paper); background: var(--ink); }
+.chip.on { border-color: var(--ink); }
+.field { background: var(--g-chip); border-color: var(--hair); border-radius: 14px; }
+.today .verse-kp b { color: var(--rose); }
+
+/* 展开看更多 */
+.today > .more { margin-top: 14px; border-top: 0; }
+.today > .more > summary { padding: 14px 20px; min-height: 56px; color: var(--ink); border-radius: var(--r); }
+.more summary::before { color: var(--ink); }
+.more summary small { color: var(--mute); }
+.credit { margin-top: 28px; background: none; padding: 0 12px; color: var(--mute); }
+.foot { display: block; margin: 36px auto 0; padding: 0; background: none; color: var(--mute); font-family: var(--it); letter-spacing: .2em; }
+
+/* 二级导航 */
+.subnav { margin: 4px 0 0; padding: 0 8px; border-radius: 999px; }
+.subnav button.on::after { background: var(--rose); }
+
+/* ── 底部导航：悬浮的一条玻璃 ── */
+.app { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 44px); }
+.tabbar {
+  left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 10px); max-width: 492px;
+  padding: 6px; height: var(--tabbar-h); border-radius: 999px; border-top: 0;
+}
+.tabbar button { height: 100%; border-radius: 999px; gap: 2px; font: 400 11px/1 var(--serif); letter-spacing: .2em; color: var(--mute); transition: background .25s, color .25s; }
+.tabbar button.on { color: var(--ink); background: var(--g-chip); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 1px 6px rgb(0 0 0 / .06); }
+.tabbar button.on span { color: var(--ink); }
+.toast { background: var(--g-solid); color: var(--ink); border-radius: 18px; }
+.toast button { color: var(--ink); }
+
+/* 弹出层：更实一点的玻璃，表单好认 */
+.sheet { background: var(--g-solid); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); border-radius: 26px 26px 0 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .4); }
+
+/* 热力图、六爻 */
+.heat-c.l1 { background: rgb(142 59 90 / .14); }
+.heat-c.l2 { background: rgb(142 59 90 / .3); }
+.heat-c.l3 { background: rgb(142 59 90 / .55); color: #fff; }
+.heat-c.l4 { background: rgb(142 59 90 / .82); color: #fff; }
+.ly { --ly-ink: var(--ink); }
+.seal { mix-blend-mode: normal; }
+
+/* 「我的 → 壁纸」 */
+.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px; }
+.wall-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--serif); font-size: 13px; color: var(--ink-2); }
+.wall-grid i { display: block; width: 100%; aspect-ratio: 3 / 5; border-radius: 12px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4), 0 4px 12px rgb(0 0 0 / .12); }
+.wall-grid button.on i { box-shadow: 0 0 0 2px var(--ink), 0 4px 12px rgb(0 0 0 / .12); }
+.wall-grid button.on span { color: var(--ink); font-weight: 600; }
+.wall-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* 占卜 · 六爻 */
+.ly-head { display: table; padding: 12px 20px 14px; margin: 8px 0 14px; }
+.ly-kicker { font: 500 12px/1 var(--it); letter-spacing: .26em; text-transform: uppercase; }
+.ly-box, .ly-hist { padding: 20px 18px 22px; margin: 0 0 14px; }
+.ly-table { background-image: none; }
+.ly-q span { font: 600 13px/1 var(--serif); letter-spacing: .3em; color: var(--ink-2); }
+.ly-q textarea { border: 1px solid var(--hair); background: var(--g-chip); border-radius: 14px; }
+.ly-coin { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .25)); }
+.ly-btn { border: 1px solid var(--ink); box-shadow: none; font-weight: 500; border-radius: 999px; }
+.ly-btn:active:not(:disabled) { transform: none; opacity: .8; }
+.ly-btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ly-names div { border: 1px solid var(--hair); }
+.ly-hist h3 { font: 600 13px/1 var(--serif); letter-spacing: .3em; color: var(--ink-2); }
+.ly-hist li a { border-width: 1px; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav, .ly-head, .ly-box, .ly-hist, .tabbar, .gl-glass { background: var(--g-solid); }
+}
+
+/* 展开看更多：字靠左，加号放右边 */
+.today > .more > .more-sum { align-items: flex-start; gap: 2px; padding: 16px 56px 16px 22px; letter-spacing: .2em; }
+.today > .more > .more-sum::before { position: absolute; right: 22px; top: 50%; width: auto; transform: translateY(-50%); font: 300 26px/1 var(--it); color: var(--ink-2); }
+.today > .more > .more-sum small { font-family: var(--serif); letter-spacing: .12em; }

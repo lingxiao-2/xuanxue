@@ -3,7 +3,6 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { EnglishQuick } from '../components/EnglishView'
-import { ZenHero } from '../components/ZenHero'
 import { pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
@@ -20,6 +19,7 @@ import type { AppData } from '../lib/store'
 
 type Update = (fn: (d: AppData) => AppData) => void
 const WEEK = '日一二三四五六'
+const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const CN_NUM = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
 const today = () => {
   const n = new Date()
@@ -147,34 +147,36 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
   const stem = f.pillar.text[0]
   const branch = f.pillar.text[1]
   const lunar = f.lunar
+  const dayOfYear = Math.round((Date.UTC(view.getFullYear(), view.getMonth(), view.getDate()) - Date.UTC(view.getFullYear(), 0, 0)) / 864e5)
 
   return (
     <div className="today" style={{ '--tint': color[1] } as CSSProperties} ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {/* ── 顶上的拼贴画 + 日期纸片 ── */}
-      <ZenHero
-        lines={poem[0].split(/[，、？]/).filter(Boolean)}
-        author={poem[2]}
-        label={`今日一句：${poem[0]}。${poem[2]}《${poem[1]}》`}
-      />
-      <div className="zen-date">
-      <div className="leaf-date">
-        <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
-        <div className="leaf-greg">
-          {isToday && <><span>今天</span><span className="dot" /></>}
-          <span>{view.getFullYear()}</span>
-          <span className="dot" />
-          <span>{CN_NUM[view.getMonth() + 1]}月{view.getDate()}日</span>
-          <span className="dot" />
-          <span>周{WEEK[view.getDay()]}</span>
+      {/* ── 顶上：日期、干支、今日一句（直接压在壁纸上，没有卡片） ── */}
+      <header className="gl-head">
+        <div className="gl-kick">
+          <span>No. {dayOfYear} · {view.getFullYear()}</span>
+          <div className="gl-nav">
+            <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={17} strokeWidth={1.2} /></button>
+            <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={17} strokeWidth={1.2} /></button>
+          </div>
         </div>
-        <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
-      </div>
-      <p className="leaf-gz serif">{stem}{branch}日</p>
-      </div>
+        <div className="gl-date">
+          <b className="gl-day">{view.getDate()}</b>
+          <div className="gl-meta">
+            <span className="gl-month">{MONTH_EN[view.getMonth()]}</span>
+            <span className="gl-greg">{isToday && '今天 · '}{CN_NUM[view.getMonth() + 1]}月 · 周{WEEK[view.getDay()]}</span>
+          </div>
+        </div>
+        <p className="leaf-gz gl-gz serif">{stem}{branch}日<small>农历{lunar.monthCn}{lunar.dayCn}</small></p>
+        <figure className="gl-poem" aria-label={`今日一句：${poem[0]}。${poem[2]}《${poem[1]}》`}>
+          <blockquote className="serif">{poem[0]}</blockquote>
+          <figcaption>{poem[2]}《{poem[1]}》</figcaption>
+        </figure>
+      </header>
 
       {/* ── 今日运势：八字的星级、总评、会遇到的事、五项，紫微流日合在一起 ── */}
       <section className="block lead-block">
-        <h3 className="label">今日运势</h3>
+        <h3 className="label" data-en="01 / Fortune">今日运势</h3>
         <p className="hero-m"><b aria-label={`${shownStars}星`}>{stars}</b> {starLabel}</p>
         <p className="leaf-line serif">{o.summary}</p>
         <h3 className="label sm">今天会遇到的事</h3>
@@ -209,7 +211,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
       {/* ── 每日一签 ── */}
       <section className="block qian">
-        <h3 className="label">每日一签</h3>
+        <h3 className="label" data-en="03 / Oracle">每日一签</h3>
         {q === undefined && g === undefined ? (
           <div className="qian-ask">
             <div className={`tube${shaking ? ' shake' : ''}`} aria-hidden>
@@ -276,7 +278,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         <summary className="more-sum">展开看更多<small>八字紫微细说 · 时辰 · 幸运 · 干支农历</small></summary>
         {/* ── 八字和紫微的细说 ── */}
         <section className="block">
-          <h3 className="label">八字紫微细说</h3>
+          <h3 className="label" data-en="Detail">八字紫微细说</h3>
           <div className="fdetail">
             <p>{r.lead.replace(/^今天[^，]*，/, '')}</p>
           </div>
@@ -297,7 +299,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
         {/* ── 时辰 ── */}
         <section className="block">
-          <h3 className="label">时辰</h3>
+          <h3 className="label" data-en="Hours">时辰</h3>
           <div className="hours">
             {o.hours.filter((h) => h.kind === 'good' || h.kind === 'caution').map((h) => (
               <div key={h.branch} className={`hour${h.kind === 'good' ? '' : ' is-caution'}`}>
@@ -309,7 +311,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
         {/* ── 幸运 ── */}
         <section className="block">
-          <h3 className="label">今日幸运</h3>
+          <h3 className="label" data-en="Luck">今日幸运</h3>
           <p className="hue-intro"><i className="yj-hue" style={{ background: color[1] }} />本命色 {color[0]}{color[3] ? `（${color[3].replace(/^\d[，,:：]\s*/, '')}）` : ''}，属{color[2]}</p>
           <div className="luck">
             <div className="luck-col">
@@ -324,7 +326,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
         {/* ── 干支农历 ── */}
         <section className="block">
-          <h3 className="label">干支农历</h3>
+          <h3 className="label" data-en="Calendar">干支农历</h3>
           <p>{stem}{branch}日 · 农历{lunar.monthCn}{lunar.dayCn}{r.zw ? ` · 流日${r.zw.palace.n}` : ''}</p>
         </section>
       </details>
