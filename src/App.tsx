@@ -14,7 +14,7 @@ import { Onboarding } from './components/Onboarding'
 import { useAppData } from './lib/useAppData'
 
 type Tab = 'today' | 'zhan' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
-// 占卜（旧）、记录、前沿先从导航隐藏（页面和数据都还在）；印占和六爻合进「占卜」
+// 占卜（旧）、记录、前沿先从导航隐藏（页面和数据都还在）；「占卜」只放六爻
 const TABS: { id: Tab; label: string; Icon: typeof CalendarDays }[] = [
   { id: 'today', label: '今日', Icon: CalendarDays },
   { id: 'zhan', label: '占卜', Icon: Flower2 },
@@ -34,7 +34,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
-        {(tab === 'chart' || tab === 'zhan' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (
+        {(tab === 'chart' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (
           <div className="who" role="tablist" aria-label="看谁的运势">
             {data.profiles.map((p) => (
               <button
@@ -53,7 +53,7 @@ export default function App() {
 
       <main>
         {tab === 'today' && <TodayPage data={data} update={update} view={day} setView={setDay} />}
-        {tab === 'zhan' && <ZhanPage profile={profile} />}
+        {tab === 'zhan' && <ZhanPage />}
         {tab === 'liuyao' && <LiuyaoPage />}
         {tab === 'frontier' && <FrontierPage />}
         {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} goDay={goDay} />}

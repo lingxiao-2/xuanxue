@@ -1,5 +1,5 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { dayKey, englishStreak, monthGrid } from '../lib/log'
 import type { AppData } from '../lib/store'
 
@@ -67,7 +67,7 @@ export function EnglishView({ data, update }: { data: AppData; update: Update })
 }
 
 /** 「今日」页上的英语打卡：只有一行按钮和连续天数；日历在「我的」里 */
-export function EnglishQuick({ data, update }: { data: AppData; update: Update }) {
+export function EnglishQuick({ data, update, children }: { data: AppData; update: Update; children?: ReactNode }) {
   const days = data.english.days
   const [today] = useState(() => new Date())
   const tk = dayKey(today)
@@ -80,7 +80,8 @@ export function EnglishQuick({ data, update }: { data: AppData; update: Update }
   })
   return (
     <section className="block">
-      <h3 className="label">英语打卡 · 连续 {englishStreak(days, today)} 天</h3>
+      <h3 className="label">今天学习 · 英语连续 {englishStreak(days, today)} 天</h3>
+      {children}
       <ul className="ck-list">
         <li>
           <button aria-pressed={on} className={on ? 'on' : ''} onClick={toggle}>
