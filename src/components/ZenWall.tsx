@@ -9,7 +9,7 @@ export function useWall() {
 }
 
 /** 预设壁纸哪张亮哪张暗：亮的配浅色玻璃，暗的配深色玻璃 */
-const PRESET_TONE: Record<Exclude<WallId, 'photo'>, 'light' | 'dark'> = { stone: 'light', mist: 'light', lotus: 'light', forest: 'dark', blush: 'light', night: 'dark' }
+const PRESET_TONE: Record<Exclude<WallId, 'photo'>, 'light' | 'dark'> = { lotus: 'light' }
 
 /** 量一下照片的平均亮度（缩到 24×24 再算），暗就用深色玻璃 */
 function photoTone(src: string): Promise<'light' | 'dark'> {
