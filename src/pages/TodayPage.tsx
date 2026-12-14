@@ -3,6 +3,7 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { EnglishQuick } from '../components/EnglishView'
+import { ZenHero } from '../components/ZenHero'
 import { pickColor } from '../data/colors'
 import { pickPattern } from '../data/patterns'
 import { pickPoem } from '../data/poems'
@@ -73,7 +74,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
     const t = setTimeout(() => {
       import('@tsparticles/confetti').then(({ confetti }) => {
         if (!alive) return
-        const gold = ['#b8892c', '#d8b25a', '#eacd76', '#f2be45', '#fff1c1']
+        const gold = ['#922756', '#C97F8C', '#E7B4D0', '#F5F5F4', '#E3E0DA']
         const base = { particleCount: 45, spread: 70, angle: 270, startVelocity: 6, gravity: 0.35, decay: 0.96, drift: 0, ticks: 320, scalar: 0.55, colors: gold, shapes: ['circle', 'square'], zIndex: 40, disableForReducedMotion: true }
         confetti({ ...base, position: { x: 25, y: -5 } })
         confetti({ ...base, position: { x: 75, y: -5 } })
@@ -149,7 +150,13 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
 
   return (
     <div className="today" style={{ '--tint': color[1] } as CSSProperties} ref={rootRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {/* ── 日期 ── */}
+      {/* ── 顶上的拼贴画 + 日期纸片 ── */}
+      <ZenHero
+        lines={poem[0].split(/[，、？]/).filter(Boolean)}
+        author={poem[2]}
+        label={`今日一句：${poem[0]}。${poem[2]}《${poem[1]}》`}
+      />
+      <div className="zen-date">
       <div className="leaf-date">
         <button className="ghost-btn" aria-label="前一天" onClick={() => setView((x) => addDays(x, -1))}><ChevronLeft size={18} strokeWidth={1.4} /></button>
         <div className="leaf-greg">
@@ -163,6 +170,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         <button className="ghost-btn" aria-label="后一天" onClick={() => setView((x) => addDays(x, 1))}><ChevronRight size={18} strokeWidth={1.4} /></button>
       </div>
       <p className="leaf-gz serif">{stem}{branch}日</p>
+      </div>
 
       {/* ── 今日运势：八字的星级、总评、会遇到的事、五项，紫微流日合在一起 ── */}
       <section className="block lead-block">
@@ -244,7 +252,7 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         )}
       </section>
 
-      {/* ── 一幅吉祥纹样 + 今天的口彩 + 今日一句 ── */}
+      {/* ── 一幅吉祥纹样 + 今天的口彩（今日一句在最上面的拼贴画里） ── */}
       <section className="hero" key={key}>
         <div className="hero-art-wrap">
           {prevArt && <div className="hero-art is-out" aria-hidden style={{ backgroundImage: `url(${import.meta.env.BASE_URL}patterns/p${prevArt}.jpg)` }} />}
@@ -255,10 +263,6 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
             {pat.title.split('').map((c, i) => <span key={i} aria-hidden style={{ animationDelay: `${0.2 + i * 0.2}s` }}>{c}</span>)}
           </h2>
           <p className="hero-sub"><span className="hero-seal serif" aria-hidden>{STEM_ELEMENT[o.pillar.stem]}<br />日</span><span>{special ? special.tag : pat.name} · {pat.say}</span></p>
-        </div>
-        <div className="verse hero-verse" aria-label="今日一句">
-          <p className="verse-line">{poem[0].split(/[，、？]/).filter(Boolean).map((c, i) => <span key={i}>{c}</span>)}</p>
-          <p className="verse-src">{poem[2]}《{poem[1]}》</p>
         </div>
       </section>
 

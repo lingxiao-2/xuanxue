@@ -11,6 +11,7 @@ import { TodayPage } from './pages/TodayPage'
 import { VedicPage } from './pages/VedicPage'
 import { ZhanPage } from './pages/ZhanPage'
 import { Onboarding } from './components/Onboarding'
+import { ZenWall } from './components/ZenWall'
 import { useAppData } from './lib/useAppData'
 
 type Tab = 'today' | 'zhan' | 'liuyao' | 'frontier' | 'chart' | 'vedic' | 'divine' | 'log' | 'me'
@@ -32,6 +33,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <ZenWall />
       <header className="topbar">
         <h1 className="serif">玄澈<span>每日簿</span></h1>
         {(tab === 'chart' || tab === 'vedic' || tab === 'divine') && data.profiles.length > 1 && (

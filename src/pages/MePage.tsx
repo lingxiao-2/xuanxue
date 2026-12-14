@@ -4,6 +4,7 @@ import { VerdictPanel } from '../components/DayTools'
 import { EnglishView } from '../components/EnglishView'
 import { EuropeView } from '../components/EuropeView'
 import { ProfileEditor } from '../components/ProfileEditor'
+import { WallpaperPicker } from '../components/WallpaperPicker'
 import { Confirm } from '../components/Sheet'
 import { KIND_LABEL, type ExportKind } from '../lib/parsers'
 import { newProfile, type Profile } from '../lib/profile'
@@ -60,6 +61,7 @@ export function MePage({ data, update, day }: { data: AppData; update: (fn: (d: 
       <EuropeView data={data} update={update} />
       <EnglishView data={data} update={update} />
       <VerdictPanel data={data} update={update} view={day} />
+      <WallpaperPicker />
 
       <section className="block">
         <h3 className="label">档案</h3>
