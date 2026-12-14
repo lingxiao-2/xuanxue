@@ -1,0 +1,177 @@
+/* ════ 禅意拼贴主题（2026-12-14，她选的预览）════
+   色卡取自她发的禅意拼贴图：灰白纸 #F5F5F4、石灰 #B0ABA3 / #8D8B84、墨绿 #30352C、墨 #191B19、
+   花瓣粉 #E7B4D0 / #C97F8C、花心洋红 #922756。
+   每个区块是一张贴在壁纸上的纸片：底边撕开，有的贴胶带。壁纸在「我的 → 壁纸」里换。
+   深色模式也用同一套浅色纸片，样子和预览一致。 */
+:root {
+  color-scheme: light;
+  --paper: #F5F5F4;
+  --ink: #191B19;
+  --ink-2: #30352C;
+  --mute: #636257;
+  --hair: rgb(25 27 25 / .12);
+  --soft: rgb(25 27 25 / .05);
+  --red: #922756;
+  --red-soft: rgb(146 39 86 / .1);
+  --green: #3f5a3a;
+  --moss: #30352C;
+  --pale: #E7B4D0;
+  --pink2: #C97F8C;
+  --stone: #B0ABA3;
+  --stone2: #E3E0DA;
+  --it: 'Cormorant Garamond', Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #F5F5F4; --ink: #191B19; --ink-2: #30352C; --mute: #636257;
+    --hair: rgb(25 27 25 / .12); --soft: rgb(25 27 25 / .05);
+    --red: #922756; --red-soft: rgb(146 39 86 / .1); --green: #3f5a3a;
+  }
+}
+html, body { background: #B0ABA3; }
+
+/* 壁纸 */
+.zen-wall { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* 顶栏：标题贴一张小纸条 */
+.topbar h1 { background: var(--paper); padding: 4px 12px 4px 14px; transform: rotate(-1deg); box-shadow: 0 4px 10px rgb(25 27 25 / .14); }
+.who { background: var(--paper); border-radius: 22px; padding: 0 6px; margin-right: 0; box-shadow: 0 4px 10px rgb(25 27 25 / .12); }
+
+/* ── 纸片 ── */
+.block {
+  position: relative; background: var(--paper); border: 0;
+  padding: 22px 20px 24px; margin-top: 26px;
+  filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13));
+}
+.block::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px; background: inherit; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 96% 90%, 91% 35%, 86% 75%, 80% 20%, 74% 85%, 69% 40%, 62% 100%, 57% 30%, 51% 70%, 45% 15%, 39% 80%, 33% 35%, 27% 95%, 21% 30%, 15% 70%, 9% 20%, 4% 85%, 0 40%);
+}
+.block:nth-of-type(3n+1)::before, .zen-date::before {
+  content: ''; position: absolute; top: -11px; left: 50%; width: 76px; height: 22px; margin-left: -38px; z-index: 1; pointer-events: none;
+  background: rgb(231 180 208 / .8); transform: rotate(-3deg);
+}
+.block:nth-of-type(3n+2) { transform: rotate(.4deg); }
+.block:nth-of-type(3n) { transform: rotate(-.4deg); }
+.block .block { background: none; padding: var(--gap) 0 0; margin: 0; filter: none; transform: none; }
+.block .block::before, .block .block::after { content: none; }
+.page .block.first { padding-top: 22px; }
+.block .tl { margin: 0 -20px; padding: 0 20px 8px; }
+.label { color: var(--moss); font-weight: 600; font-size: 13px; letter-spacing: .3em; }
+.label::before { background: var(--red); }
+
+.foot { display: table; margin: 40px auto 0; padding: 4px 12px; background: var(--paper); color: var(--mute); }
+.subnav { background: var(--paper); margin: 4px 0 0; padding: 0 6px; box-shadow: 0 4px 10px rgb(25 27 25 / .1); }
+
+/* 底部导航 */
+.tabbar { background: rgb(245 245 244 / .97); border-top: 1px solid rgb(141 139 132 / .3); }
+.tabbar button { font-family: var(--serif); font-size: 11px; }
+.tabbar button.on { color: var(--red); }
+
+/* 按钮 */
+.btn-primary { background: var(--red); border-color: var(--red); color: #F5F5F4; }
+.btn-danger { background: var(--red); border-color: var(--red); }
+
+/* 热力图、六爻：跟着浅色纸片 */
+.heat-c.l1 { background: rgb(146 39 86 / .14); }
+.heat-c.l2 { background: rgb(146 39 86 / .3); }
+.heat-c.l3 { background: rgb(146 39 86 / .55); color: #F5F5F4; }
+.heat-c.l4 { background: rgb(146 39 86 / .82); color: #F5F5F4; }
+.ly { --ly-ink: #191B19; }
+@media (prefers-color-scheme: dark) {
+  .heat-c.l1 { background: rgb(146 39 86 / .14); }
+  .heat-c.l2 { background: rgb(146 39 86 / .3); }
+  .heat-c.l3 { background: rgb(146 39 86 / .55); color: #F5F5F4; }
+  .heat-c.l4 { background: rgb(146 39 86 / .82); color: #F5F5F4; }
+  .ly { --ly-ink: #191B19; }
+  .seal { mix-blend-mode: multiply; opacity: 1; }
+}
+
+/* 「我的 → 壁纸」 */
+.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px; }
+.wall-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--serif); font-size: 13px; color: var(--ink-2); }
+.wall-grid i { display: block; width: 100%; aspect-ratio: 3 / 5; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(25 27 25 / .15); }
+.wall-grid button.on i { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--red); }
+.wall-grid button.on span { color: var(--red); font-weight: 600; }
+.wall-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* ════ 今日页 ════ */
+.today, .ft { --dai: #30352C; --gold: #922756; --red: var(--gold); --red-soft: rgb(146 39 86 / .1); }
+@media (prefers-color-scheme: dark) { .today, .ft { --dai: #30352C; --gold: #922756; } }
+
+/* 顶上的拼贴画 */
+.zen-hero { position: relative; aspect-ratio: 400 / 460; margin: 4px -24px 0; }
+.zen-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zen-poem {
+  position: absolute; left: 68%; top: 3.5%; width: 29.5%; height: 46%; transform: rotate(4deg);
+  background: var(--paper); box-shadow: 0 6px 16px rgb(25 27 25 / .22);
+  writing-mode: vertical-rl; display: grid; place-content: center; padding: 10px 4px;
+  font: 400 13px/1.75 var(--serif); letter-spacing: .14em; color: var(--ink);
+}
+.zen-poem small { font-size: 11px; color: var(--mute); letter-spacing: .1em; margin-right: 6px; }
+
+/* 日期纸片：压在画的下边 */
+.zen-date {
+  position: relative; z-index: 2; width: min(88%, 340px); margin: -58px 0 0;
+  background: var(--paper); padding: 10px 6px 16px; transform: rotate(-1.2deg);
+  filter: drop-shadow(0 8px 14px rgb(25 27 25 / .2));
+}
+.zen-date::before { background: rgb(176 171 163 / .75); transform: rotate(4deg); left: 30%; }
+.zen-date .leaf-greg { flex-wrap: wrap; gap: 4px 8px; letter-spacing: .08em; font-size: 13px; color: var(--ink-2); }
+.zen-date .leaf-gz {
+  display: block; margin-top: 4px; text-align: center; animation: none;
+  font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: .14em; color: var(--red);
+}
+
+/* 小标题 */
+.today .label { color: var(--dai); }
+
+/* 今日运势：深墨绿纸片，字是浅色 */
+.today .lead-block {
+  background: #30352C; color: #F5F5F4;
+  --ink: #F5F5F4; --ink-2: #E3E0DA; --mute: #B0ABA3; --hair: rgb(245 245 244 / .16); --soft: rgb(245 245 244 / .12);
+  --dai: #F5F5F4; --gold: #E7B4D0; --red: #E7B4D0;
+}
+.today .lead-block .fbar-t i { background: #C97F8C; }
+.today .lead-block .fbar.is-top .fbar-t i { background: #E7B4D0; }
+.today .lead-block .label::after { background: linear-gradient(90deg, #E7B4D0, transparent); }
+.today .ev-no { font: italic 600 17px/1.5 var(--it); color: var(--gold); padding-top: 0; }
+.today .fbar-n { font: italic 600 18px var(--it); color: var(--ink); }
+.today .hero-m b { color: var(--gold); font-size: 20px; }
+.today .hero-m { color: var(--ink); font-size: 14px; }
+
+/* 宜忌：两张纸，宜墨绿、忌洋红 */
+.today .yiji { background: none; filter: none; padding: 0; transform: none; gap: 14px; margin-top: 26px; border: 0; }
+.today .yiji::before, .today .yiji::after { content: none; }
+.today .yiji > div { position: relative; padding: 18px 16px 22px; color: #F5F5F4; filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13)); }
+.today .yiji > div:first-child { background: #30352C; transform: rotate(-.6deg); }
+.today .yiji > div:last-child { background: #922756; transform: rotate(.5deg); }
+.today .yiji > div::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 8px; background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 40%, 92% 90%, 83% 30%, 74% 80%, 64% 25%, 55% 95%, 45% 35%, 36% 80%, 26% 20%, 17% 85%, 8% 30%, 0 70%);
+}
+.today .yj-mark, .today .yj-mark.is-yi { color: #E7B4D0; }
+.today .yiji > div:last-child .yj-mark { color: #F5F5F4; }
+.today .yiji p { color: #F5F5F4; }
+
+/* 吉祥纹样那一段也放在纸上 */
+.today .hero { min-height: 0; margin-top: 26px; padding: 16px 16px 24px; background: var(--paper); filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13)); }
+.today .hero::before { content: none; }
+.hero-title { text-shadow: none; }
+.hero-seal { color: #E7B4D0; }
+@media (prefers-color-scheme: dark) { .hero-seal { background: var(--dai); } }
+
+/* 按钮 */
+.today .btn-primary { background: var(--gold); border-color: var(--gold); color: #F5F5F4; }
+.today .btn-primary::after { background: #E7B4D0; }
+@media (prefers-color-scheme: dark) { .today .btn-primary { background: var(--gold); border-color: var(--gold); } }
+.today .verdict3 .pill.on { background: var(--dai); color: #F5F5F4; }
+@media (prefers-color-scheme: light) { .today .verdict3 .pill.on { color: #F5F5F4; } }
+
+/* 展开看更多：一张纸条 */
+.today > .more { margin-top: 30px; border-top: 0; }
+.today > .more > summary {
+  background: var(--paper); padding: 12px 18px; min-height: 52px; color: var(--moss);
+  filter: drop-shadow(0 6px 12px rgb(25 27 25 / .13));
+}
+.credit { background: rgb(245 245 244 / .9); padding: 10px 12px; }
