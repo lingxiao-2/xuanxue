@@ -221,6 +221,7 @@ body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing:
 /* ── 底部导航：悬浮的一条玻璃 ── */
 .app { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 44px); }
 .tabbar {
+  position: fixed; transform: translateZ(0);
   left: 14px; right: 14px; bottom: calc(env(safe-area-inset-bottom) + 10px); max-width: 492px;
   padding: 6px; height: var(--tabbar-h); border-radius: 999px; border-top: 0;
 }
