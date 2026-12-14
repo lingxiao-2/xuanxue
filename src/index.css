@@ -873,6 +873,9 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .fbar-t { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; box-shadow: inset 0 0 0 1px var(--hair); }
 .fbar-t i { display: block; height: 100%; border-radius: 999px; background: var(--red); }
 .fbar-n { text-align: right; color: var(--mute); font-variant-numeric: tabular-nums; }
+.fbar-d > summary { list-style: none; cursor: pointer; min-height: 32px; }
+.fbar-d > summary::-webkit-details-marker { display: none; }
+.fbar-x { margin: 6px 0 6px calc(3em + 12px); font-size: 14px; line-height: 1.8; color: var(--ink-2); }
 .fdetail p { line-height: 1.85; }
 .fdetail p + p { margin-top: 12px; }
 .fdetail b { font-weight: 600; }
