@@ -55,8 +55,8 @@ export function ZenHero({ lines, author, label }: { lines: string[]; author: str
           <path d="M0 -112 C-3 -80 -3 -30 0 6 M-58 -92 C-40 -60 -20 -24 0 6 M58 -92 C40 -60 20 -24 0 6" stroke="#922756" strokeWidth=".9" fill="none" opacity=".45" />
           <ellipse cx="0" cy="-2" rx="16" ry="7" fill="#E7B4D0" />
         </g>
-        <text x="384" y="420" textAnchor="end" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="24" fill="#E7B4D0">good things</text>
-        <text x="384" y="446" textAnchor="end" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="24" fill="#F5F5F4">are coming</text>
+        <text x="384" y="404" textAnchor="end" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="24" fill="#E7B4D0">good things</text>
+        <text x="384" y="430" textAnchor="end" fontFamily="Cormorant Garamond, Georgia, serif" fontStyle="italic" fontWeight="600" fontSize="24" fill="#F5F5F4">are coming</text>
       </svg>
       <div className="zen-poem" aria-hidden="true">
         <span>{lines.map((l, i) => <span key={i}>{l}{i < lines.length - 1 && <br />}</span>)}</span>
