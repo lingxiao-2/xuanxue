@@ -20,6 +20,9 @@
   --stone: #B0ABA3;
   --stone2: #E3E0DA;
   --it: 'Cormorant Garamond', Georgia, serif;
+  /* 她选的楷体：霞鹜文楷，自己放在 public/fonts/lxgw，国内也能显示 */
+  --serif: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+  --sans: 'LXGW WenKai Screen', 'Kaiti SC', 'STKaiti', 'KaiTi', -apple-system, 'PingFang SC', sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
