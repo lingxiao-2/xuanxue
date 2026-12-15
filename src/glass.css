@@ -323,3 +323,27 @@ html, body { overscroll-behavior-y: none; }
 .qx-dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
 .qx-dl dt { font-size: 13px; letter-spacing: .18em; color: var(--mute); padding-top: 2px; }
 .qx-dl dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }
+
+/* ── 配色（2026-12-15，照她发的「国风绘画高级感配色」色卡）：
+   #E7A6AC 桃粉、#D48D95 豆沙玫瑰、#A2C3B1 青瓷绿、#B6D6C7 薄荷青。
+   小字用的玫瑰色和绿色在色卡上压深一点，浅底上才看得清。 ── */
+:root, :root[data-tone='light'] {
+  --c-pink: #E7A6AC; --c-rose: #D48D95; --c-sage: #A2C3B1; --c-mint: #B6D6C7;
+  --rose: #B4636F; --red: #B4636F; --pale: #E7A6AC; --green: #5E8B75;
+}
+:root[data-tone='dark'] {
+  --c-pink: #E7A6AC; --c-rose: #D48D95; --c-sage: #A2C3B1; --c-mint: #B6D6C7;
+  --rose: #E7A6AC; --red: #E7A6AC; --pale: #E7A6AC; --green: #B6D6C7;
+}
+.btn-primary, .today .btn-primary {
+  background: linear-gradient(135deg, var(--c-pink), var(--c-rose)); border-color: transparent; color: #fff;
+  text-shadow: 0 1px 2px rgb(120 50 62 / .28); box-shadow: 0 6px 18px rgb(212 141 149 / .35);
+}
+.fbar-t { background: rgb(162 195 177 / .22); box-shadow: none; }
+.today .fbar-t i { background: var(--c-sage); opacity: 1; }
+.today .fbar.is-top .fbar-t i { background: var(--c-rose); }
+.today .yiji > div:first-child .yj-mark { color: var(--green); }
+.qx-seal { border-color: var(--c-rose); color: var(--rose); }
+.qx-poem { border-color: rgb(162 195 177 / .55); }
+.qx-dl > div { border-top-color: rgb(162 195 177 / .45); }
+.tabbar button.on svg { color: var(--rose); }
