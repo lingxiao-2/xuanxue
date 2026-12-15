@@ -295,3 +295,31 @@ body { background: transparent; font: 400 15px/1.8 var(--serif); letter-spacing:
 
 /* 滑到底再往上拉时，不让整页弹起来露出壁纸下面的空白 */
 html, body { overscroll-behavior-y: none; }
+
+/* ── 每日一签：一栏到底，居中留白 ── */
+.qx-ask { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 0 6px; }
+.qx-seal {
+  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--ink-2); color: var(--ink); font-size: 30px; font-weight: 400;
+  outline: 1px solid var(--hair); outline-offset: -7px; transform-origin: 50% 50%;
+}
+.qx-seal.shake { animation: qxbreath .9s ease-in-out; }
+@keyframes qxbreath { 0%, 100% { transform: rotate(0) } 20% { transform: rotate(-7deg) } 40% { transform: rotate(6deg) } 60% { transform: rotate(-4deg) } 80% { transform: rotate(2deg) } }
+@media (prefers-reduced-motion: reduce) { .qx-seal.shake { animation: none; } }
+.qx-hint { margin: 18px 0 20px; font-size: 13px; letter-spacing: .14em; color: var(--mute); }
+.qx-ask .btn { min-width: 200px; }
+
+.qx-res { text-align: center; padding-top: 4px; animation: rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+.qx-meta { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .22em; color: var(--mute); }
+.qx-lv { border: 1px solid var(--rose); color: var(--rose); border-radius: 999px; padding: 1px 10px; letter-spacing: .12em; }
+.qx-lv.lv-lo { border-color: var(--ink-2); color: var(--ink-2); }
+.qx-title { margin: 14px 0 0; font-size: 26px; font-weight: 600; letter-spacing: .3em; text-indent: .3em; color: var(--ink); }
+.qx-poem { margin: 22px auto 0; padding: 20px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); font-size: 17px; line-height: 2.1; letter-spacing: .22em; color: var(--ink); }
+.qx-poem span { display: block; transition: opacity .8s; }
+.today .block:not([data-in]) .qx-poem span { opacity: 0; }
+.qx-poem span:nth-child(2) { transition-delay: .2s } .qx-poem span:nth-child(3) { transition-delay: .4s } .qx-poem span:nth-child(4) { transition-delay: .6s }
+.qx-bai { margin: 20px 0 0; text-align: left; font-size: 15px; line-height: 1.9; color: var(--ink); }
+.qx-dl { margin: 18px 0 0; text-align: left; }
+.qx-dl > div { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
+.qx-dl dt { font-size: 13px; letter-spacing: .18em; color: var(--mute); padding-top: 2px; }
+.qx-dl dd { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); }

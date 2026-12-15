@@ -203,43 +203,40 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
       <section className="block qian">
         <h3 className="label" data-en="03 / Oracle">每日一签</h3>
         {q === undefined && g === undefined ? (
-          <div className="qian-ask">
-            <div className={`tube${shaking ? ' shake' : ''}`} aria-hidden>
-              <div className="sticks"><i style={{ height: 40 }} /><i style={{ height: 52 }} /><i style={{ height: 34 }} /><i style={{ height: 48 }} /><i style={{ height: 38 }} /></div>
-              <div className="tube-body serif">签</div>
-            </div>
-            <div>
-              {isToday ? (
-                <>
-                  <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
-                  <p className="soft f-hint gap-top">每天只能求一签，心里想着今天的事再摇。</p>
-                </>
-              ) : (
-                <p className="soft">{key > todayKey ? '到了这一天再来求签。' : '这一天没有求签。'}</p>
-              )}
-            </div>
+          <div className="qx-ask">
+            <div className={`qx-seal serif${shaking ? ' shake' : ''}`} aria-hidden>签</div>
+            {isToday ? (
+              <>
+                <p className="qx-hint">心里想着今天的事，每天只求一签</p>
+                <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
+              </>
+            ) : (
+              <p className="qx-hint">{key > todayKey ? '到了这一天再来求签' : '这一天没有求签'}</p>
+            )}
           </div>
         ) : g !== undefined ? (
-          <div className="qian-res" aria-live="polite">
-            <div className="poem serif" aria-label={GUANYIN[g].poem.join('，')}>
+          <div className="qx-res" aria-live="polite">
+            <p className="qx-meta"><span>观音灵签 · 第{g + 1}签</span><span className={`qx-lv lv-${GUANYIN[g].lv === '下' ? 'lo' : 'hi'}`}>{GUANYIN[g].lv}签</span></p>
+            <h4 className="qx-title serif">{GUANYIN[g].title}</h4>
+            <div className="qx-poem serif" aria-label={GUANYIN[g].poem.join('，')}>
               {GUANYIN[g].poem.map((l) => <span key={l}>{l}</span>)}
             </div>
-            <div className="qian-txt">
-              <p><span className={`lv serif lv-${GUANYIN[g].lv === '下' ? 'lo' : 'hi'}`}>{GUANYIN[g].lv}</span><b className="serif">观音灵签 第{g + 1}签 · {GUANYIN[g].title}</b></p>
-              <p><span className="soft">解曰：</span>{GUANYIN[g].bai}</p>
-              <p><span className="soft">事业：</span>{GUANYIN[g].shiye}<br /><span className="soft">感情：</span>{GUANYIN[g].ganqing}<br /><span className="soft">财运：</span>{GUANYIN[g].caiyun}</p>
-            </div>
+            <p className="qx-bai">{GUANYIN[g].bai}</p>
+            <dl className="qx-dl">
+              <div><dt>事业</dt><dd>{GUANYIN[g].shiye}</dd></div>
+              <div><dt>感情</dt><dd>{GUANYIN[g].ganqing}</dd></div>
+              <div><dt>财运</dt><dd>{GUANYIN[g].caiyun}</dd></div>
+            </dl>
           </div>
         ) : q !== undefined && (
-          <div className="qian-res" aria-live="polite">
-            <div className="poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
+          <div className="qx-res" aria-live="polite">
+            <p className="qx-meta"><span>第{q + 1}签</span><span className={`qx-lv lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}签</span></p>
+            <h4 className="qx-title serif">{QIAN[q][1]}</h4>
+            <div className="qx-poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
               <span>{QIAN[q][2]}</span>
               <span>{QIAN[q][3]}</span>
             </div>
-            <div className="qian-txt">
-              <p><span className={`lv serif lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}</span><b className="serif">第{q + 1}签 · {QIAN[q][1]}</b></p>
-              <p><span className="soft">解曰：</span>{QIAN[q][4]}</p>
-            </div>
+            <p className="qx-bai">{QIAN[q][4]}</p>
           </div>
         )}
       </section>
