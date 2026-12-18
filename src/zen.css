@@ -1,0 +1,288 @@
+/* ════ 精细化层 v5（2026-12-18）════
+   她明确说：不要杂志感，她原来的排版已经很喜欢了，现在是在
+   精细她的设计，需要整理板块、不要繁杂。
+   所以这一层不换骨架、不引入新视觉语言，只在她原排版上做三件事：
+   1. 整理板块：所有板块同一套间距、内边距、圆角、标题层级，
+      板块之间呼吸感一致，不再一块一个样。
+   2. 减少繁杂：壁纸纱层稍微加厚压住大荷花对文字的干扰；
+      粉色渐变按钮、过亮的玫瑰色、铜钱的饱和度都收一档，
+      强调色只剩灰绿 + 灰粉（她图标的配色），不再互相抢。
+   3. 全透明、不要模糊（她原话）：卡片/底栏/按钮/弹层背景
+      全部 transparent，backdrop-filter 全部 none，壁纸纱层
+      也去掉，壁纸原样透出来；可读性只靠文字光晕和细描边。
+   结构与组件全部是她原来的，未动。 */
+
+:root, :root[data-tone='light'] {
+  --ink: #22241F;
+  --ink-2: #45483F;
+  --mute: rgb(34 36 31 / .55);
+  --hair: rgb(34 36 31 / .10);
+  --soft: rgb(34 36 31 / .05);
+  --rose: #A26971;
+  --red: #A26971;
+  --red-soft: rgb(162 105 113 / .10);
+  --pale: #C4A3A8;
+  --green: #5F7D6B;
+  --sage: #718C7C;
+  --gold: #A98A5B;
+  --c-pink: #D9B4B9;
+  --c-rose: #B98A91;
+  --c-sage: #9DB4A6;
+  --c-mint: #B9CFC2;
+  /* 全透明：无底色、无模糊，壁纸原样透出 */
+  --g-bg: transparent;
+  --g-solid: transparent;
+  --g-rim: linear-gradient(150deg, rgb(255 255 255 / .85), rgb(255 255 255 / .28) 35%, rgb(255 255 255 / .14) 65%, rgb(255 255 255 / .55));
+  --g-hi: inset 0 1px 0 rgb(255 255 255 / .55);
+  --g-shadow: none;
+  --g-blur: none;
+  --g-chip: transparent;
+  /* 壁纸纱去掉：壁纸原样，不压淡 */
+  --wall-veil: none;
+  --clear-glow: 0 0 3px rgb(255 255 255 / .85), 0 0 14px rgb(255 255 255 / .80), 0 0 28px rgb(255 255 255 / .55);
+  --r: 26px;
+}
+:root[data-tone='dark'] {
+  --ink: #EDE9DF;
+  --ink-2: rgb(237 233 223 / .84);
+  --mute: rgb(237 233 223 / .55);
+  --hair: rgb(237 233 223 / .14);
+  --soft: rgb(237 233 223 / .07);
+  --rose: #D3A9B0;
+  --red: #D3A9B0;
+  --red-soft: rgb(211 169 176 / .13);
+  --pale: #D3A9B0;
+  --green: #A9C2B2;
+  --sage: #A9C2B2;
+  --gold: #C8AB7C;
+  --c-pink: #D3A9B0;
+  --c-rose: #C29AA1;
+  --c-sage: #9DB4A6;
+  --c-mint: #B9CFC2;
+  --g-bg: transparent;
+  --g-solid: transparent;
+  --g-rim: linear-gradient(150deg, rgb(255 255 255 / .45), rgb(255 255 255 / .14) 35%, rgb(255 255 255 / .07) 65%, rgb(255 255 255 / .32));
+  --g-hi: inset 0 1px 0 rgb(255 255 255 / .16);
+  --g-shadow: none;
+  --g-blur: none;
+  --g-chip: transparent;
+  --wall-veil: none;
+  --clear-glow: 0 1px 3px rgb(0 0 0 / .70), 0 0 14px rgb(0 0 0 / .60), 0 0 28px rgb(0 0 0 / .45);
+}
+.zen-wall::after { background: var(--wall-veil); }
+
+/* ── 板块整理：一套间距走天下 ──
+   板块间距 18、内边距 24/22、圆角统一 26；
+   板块内小标题与正文的距离统一，行与行之间只用发丝线。 */
+.app { padding-left: 20px; padding-right: 20px; padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 52px); }
+.block, .ly-box, .ly-hist {
+  margin-top: 18px; padding: 24px 22px 26px; border-radius: var(--r);
+}
+.page .block.first { margin-top: 10px; padding-top: 24px; }
+.block .block { margin-top: 0; padding: 30px 0 0; }
+.today .hero { margin-top: 18px; padding: 22px 18px 26px; border-radius: var(--r); }
+.today .yiji { margin-top: 18px; gap: 14px; }
+.today .yiji > div { padding: 20px 20px 22px; border-radius: var(--r); }
+.today > .more { margin-top: 18px; }
+.ly-head { margin: 10px 0 18px; padding: 20px 22px 22px; border-radius: var(--r); }
+
+/* 全透明：无底色、无模糊，只留一圈细描边和文字光晕 */
+.block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav,
+.ly-head, .ly-box, .ly-hist, .gl-glass, .who {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  text-shadow: var(--clear-glow);
+}
+.block::after, .today .yiji > div::after, .today .hero::after, .today > .more > summary::after,
+.subnav::after, .ly-head::after, .ly-box::after, .ly-hist::after, .gl-glass::after {
+  background: var(--g-rim);
+}
+.block .block { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── 标题层级收干净 ──
+   板块标题统一 17px；英文眉题弱化成灰绿小字，不跟中文抢；
+   板块内小标题统一 14px、上下距离一致。 */
+.label { margin-bottom: 18px; font-size: 17px; letter-spacing: .16em; }
+.label[data-en]::before { margin-bottom: 5px; font-size: 10.5px; letter-spacing: .30em; color: var(--sage); }
+.label.sm { margin: 28px 0 12px; font-size: 14px; letter-spacing: .14em; }
+.today .label { font-size: 17px; }
+.today .label.sm { font-size: 14px; }
+.soft { color: var(--mute); }
+
+/* ── 今日页细节 ── */
+.gl-head { padding: 10px 2px 4px; }
+.gl-date { margin-top: 20px; }
+.today .gl-gz { margin-top: 24px; }
+.gl-poem { margin-top: 20px; padding-top: 18px; }
+.today .hero-m b { color: var(--gold); }
+.today .lead-block .leaf-line { margin-top: 14px; line-height: 1.72; }
+.events li { padding: 13px 0; }
+.today .ev-no { color: var(--sage); }
+.fbar { padding: 11px 0; }
+.fbar-t { height: 5px; background: rgb(113 140 124 / .18); }
+.today .fbar-t i { background: var(--sage); opacity: .85; }
+.today .fbar.is-top .fbar-t i { background: var(--rose); opacity: 1; }
+.today .yiji > div::before { color: var(--sage); letter-spacing: .28em; }
+.today .yiji > div:last-child::before { color: var(--rose); }
+.today .yiji > div:first-child .yj-mark { color: var(--green); }
+.today .yiji > div:last-child .yj-mark { color: var(--rose); }
+.qx-seal { border-color: var(--c-rose); color: var(--rose); }
+.qx-poem { border-color: var(--hair); }
+.qx-dl > div { border-top-color: var(--hair); padding: 13px 0; }
+.today > .more > .more-sum { padding: 18px 56px 18px 22px; border-radius: var(--r); }
+
+/* ── 按钮与控件：去掉粉色渐变，强调色只用灰粉实色 ── */
+.btn, .ly-btn { min-height: 48px; letter-spacing: .14em; transition: opacity .18s ease, transform .16s ease; }
+.btn:active, .ly-btn:active:not(:disabled) { transform: scale(.985); }
+.btn-primary, .today .btn-primary {
+  background: transparent; border: 1px solid var(--rose); color: var(--rose);
+  text-shadow: var(--clear-glow); box-shadow: none;
+}
+.ly-btn.main { background: transparent; border: 1px solid var(--ink); color: var(--ink); text-shadow: var(--clear-glow); }
+
+.pill, .chip { background: var(--g-chip); border-color: var(--hair); letter-spacing: .10em; }
+.pill.on, .chip.on { background: transparent; border-color: var(--ink); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+.today .verdict3 { background: var(--g-chip); border-color: var(--hair); }
+.today .verdict3 .pill.on { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+
+.field, .ly-q textarea {
+  background: transparent; border: 1px solid var(--hair); border-radius: 16px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: var(--clear-glow);
+}
+.field:focus, .ly-q textarea:focus { border-color: var(--sage); outline: none; }
+
+/* ── 二级导航：全透明，选中点改灰绿 ── */
+.subnav { margin: 10px 0 2px; padding: 4px 8px; border-radius: 999px; }
+.subnav button { min-height: 46px; letter-spacing: .16em; }
+.subnav button.on::after { background: var(--sage); }
+.who { border-radius: 999px; }
+.who button.on::after { background: var(--sage); }
+
+/* ── 底栏：她原来的悬浮条，全透明无模糊，只留细描边和文字光晕 ── */
+.tabbar {
+  background: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: none; text-shadow: var(--clear-glow);
+}
+.tabbar::after { background: var(--g-rim); }
+.tabbar button { letter-spacing: .18em; }
+.tabbar button.on { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+
+.tabbar button.on svg { color: var(--rose); }
+
+/* ── 命盘 / 列表 / 其它板块 ── */
+.bz-col.is-day b:first-of-type { color: var(--rose); }
+.dy .on { background: rgb(113 140 124 / .16); }
+.plist button, .set-list button { min-height: 60px; }
+.pl-kinds i, .pl-kinds em { border-color: var(--hair); background: var(--g-chip); }
+.heat-c.l1 { background: rgb(113 140 124 / .16); }
+.heat-c.l2 { background: rgb(113 140 124 / .34); }
+.heat-c.l3 { background: rgb(113 140 124 / .58); color: #fff; }
+.heat-c.l4 { background: rgb(95 125 107 / .88); color: #fff; }
+.ly-coin { filter: saturate(.72) sepia(.12) drop-shadow(0 3px 4px rgb(0 0 0 / .20)); }
+.ly-names div { border-color: var(--hair); border-radius: 18px; }
+.wall-grid button.on i { box-shadow: 0 0 0 2px var(--sage), 0 4px 12px rgb(0 0 0 / .12); }
+.guide li.done .g-n { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+/* ── 弹层与提示 ── */
+.sheet { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 1px solid var(--hair); border-radius: 28px 28px 0 0; box-shadow: none; text-shadow: var(--clear-glow); }
+.toast { background: transparent; color: var(--ink); border: 1px solid var(--hair); border-radius: 999px; box-shadow: none; text-shadow: var(--clear-glow); }
+
+.toast button { color: inherit; }
+.foot { margin-top: 44px; letter-spacing: .18em; }
+.credit { margin-top: 26px; line-height: 1.95; }
+
+/* ════ 丝滑动效 v6（2026-12-18，她原话：「还有加入丝滑动效」）════
+   只加动效，不改版式不改配色。克制、高级、不弹跳：
+   全部只动 transform / opacity，缓动统一一条平滑曲线，
+   时长 0.35–0.65s 不拖沓；今日页原有的滚动显现和 Lenis
+   平滑滚动保留，只把节奏收到和其它页面一致，不打架。 */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-soft: cubic-bezier(.32, .72, 0, 1);
+}
+@keyframes zen-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes zen-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zen-sheet { from { opacity: 0; transform: translateY(48px); } to { opacity: 1; transform: none; } }
+@keyframes zen-toast { from { opacity: 0; transform: translate(-50%, 14px) scale(.98); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+/* 页面入场：切页淡入，板块依次错开一点点浮上来 */
+main > .page, main > .today, main > .ft { animation: zen-fade .38s var(--ease-soft) both; }
+.page > *, .ly > * { animation: zen-rise .55s var(--ease-out) both; }
+.page > *:nth-child(2), .ly > *:nth-child(2) { animation-delay: 45ms; }
+.page > *:nth-child(3), .ly > *:nth-child(3) { animation-delay: 90ms; }
+.page > *:nth-child(4), .ly > *:nth-child(4) { animation-delay: 135ms; }
+.page > *:nth-child(5), .ly > *:nth-child(5) { animation-delay: 180ms; }
+.page > *:nth-child(6), .ly > *:nth-child(6) { animation-delay: 225ms; }
+.page > *:nth-child(n+7), .ly > *:nth-child(n+7) { animation-delay: 260ms; }
+.topbar { animation: zen-fade .45s var(--ease-soft) both; }
+.foot { animation: zen-fade .6s var(--ease-soft) .15s both; }
+
+/* 今日页：头图区先浮现，板块滚动显现的节奏收短收顺 */
+.today .gl-head, .today .hero { animation: zen-rise .6s var(--ease-out) both; }
+.today .hero { animation-delay: 70ms; }
+.today .block { transition: opacity .65s var(--ease-soft), transform .65s var(--ease-out); will-change: opacity, transform; }
+.today .block:not([data-in]) { transform: translateY(16px); }
+.today .block .label { transition: clip-path .75s .1s var(--ease-soft); }
+.today .block .label::after { transition: transform .9s .3s var(--ease-soft); }
+.today .fbar-t i { transition: transform 1s .2s var(--ease-out); }
+.today .yj-mark { transition: opacity .7s .15s var(--ease-soft), transform .8s .15s var(--ease-out); }
+.today .poem span { transition: opacity .6s var(--ease-soft); }
+.today .poem span + span { transition-delay: .35s; }
+
+/* 底栏：选中态是一块描边药丸，跟着手指平滑滑过去 */
+.tab-thumb {
+  position: absolute; left: 6px; top: 6px; bottom: 6px; z-index: 0;
+  width: calc((100% - 12px) / 4); border-radius: 999px;
+  border: 1px solid var(--hair);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35);
+  transform: translateX(calc(var(--tab-i, 0) * 100%));
+  transition: transform .45s var(--ease-out);
+  pointer-events: none;
+}
+.tabbar button { position: relative; z-index: 1; transition: color .3s var(--ease-soft), transform .18s var(--ease-soft); }
+.tabbar button.on { box-shadow: none; }
+.tabbar button svg { transition: transform .35s var(--ease-out), color .3s var(--ease-soft); }
+.tabbar button.on svg { transform: translateY(-1px) scale(1.07); }
+.tabbar button:active { transform: scale(.94); }
+
+/* 点按反馈：轻微缩放，不弹跳 */
+.btn, .ly-btn, .pill, .chip, .ghost-btn, .subnav button, .who button,
+.plist button, .set-list button, .wall-grid button, .seg button,
+.today > .more > summary, .toast button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s var(--ease-soft), opacity .18s var(--ease-soft),
+    color .25s var(--ease-soft), border-color .25s var(--ease-soft), background-color .25s var(--ease-soft);
+}
+.btn:active, .ly-btn:active:not(:disabled), .pill:active, .chip:active,
+.ghost-btn:active, .subnav button:active, .who button:active,
+.plist button:active, .set-list button:active, .wall-grid button:active,
+.seg button:active, .toast button:active { transform: scale(.97); }
+.today > .more > summary:active { transform: scale(.992); }
+.subnav button::after, .who button::after { transition: transform .3s var(--ease-out), opacity .3s var(--ease-soft); }
+.field, .ly-q textarea { transition: border-color .25s var(--ease-soft); }
+
+/* 弹层与提示：滑入淡入，节奏一致 */
+.sheet-wrap { animation: zen-fade .3s var(--ease-soft) both; }
+.sheet { animation: zen-sheet .45s var(--ease-out) both; }
+.toast { animation: zen-toast .4s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page > *, .ly > *, main > .page, main > .today, main > .ft,
+  .topbar, .foot, .today .gl-head, .today .hero,
+  .sheet-wrap, .sheet, .toast { animation: none !important; }
+  .tab-thumb, .tabbar button, .tabbar button svg,
+  .btn, .ly-btn, .pill, .chip, .ghost-btn, .subnav button, .who button,
+  .plist button, .set-list button, .wall-grid button, .seg button,
+  .today > .more > summary, .toast button,
+  .subnav button::after, .who button::after,
+  .field, .ly-q textarea { transition: none !important; }
+  .tabbar button.on svg { transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav,
+  .ly-head, .ly-box, .ly-hist, .tabbar, .gl-glass { background: transparent; }
+}

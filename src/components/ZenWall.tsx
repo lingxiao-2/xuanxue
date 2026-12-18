@@ -35,7 +35,7 @@ function photoTone(src: string): Promise<'light' | 'dark'> {
 
 const setTone = (t: 'light' | 'dark') => {
   document.documentElement.dataset.tone = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#141315' : '#E9E6E2')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#101210' : '#ECE9E2')
 }
 
 export function ZenWall() {

@@ -1,5 +1,5 @@
 import { CalendarDays, CircleUserRound, Flower2, ScrollText } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { today } from './components/DayTools'
 import { ChartPage } from './pages/ChartPage'
 import { DivinePage } from './pages/DivinePage'
@@ -70,7 +70,8 @@ export default function App() {
 
       {ready && !data.guide.done && <Onboarding data={data} update={update} />}
 
-      <nav className="tabbar" aria-label="主导航">
+      <nav className="tabbar" aria-label="主导航" style={{ '--tab-i': Math.max(0, TABS.findIndex((t) => t.id === tab)) } as CSSProperties}>
+        <span className="tab-thumb" aria-hidden />
         {TABS.map(({ id, label, Icon }) => (
           <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
             <Icon size={21} strokeWidth={1.3} />
