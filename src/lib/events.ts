@@ -26,7 +26,7 @@ function branchEvent(b: ScoreEntry): string | null {
   }
   if (b.tags.some((t) => /合$/.test(t))) return '人缘好，容易被夸，也适合约人见面'
   if (has('禄')) return '精力足，适合把重要的事办掉'
-  if (has('害')) return '容易被误会，背后可能有人议论'
+  if (has('害')) return '话别说太满'
   if (has('破')) return '小东西容易坏、容易丢，或有小破财'
   if (has('自刑')) return '容易钻牛角尖，一件事反复想'
   if (has('刑')) return '身边有小摩擦，家里或宿舍容易起小争执'
