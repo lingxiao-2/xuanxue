@@ -1,6 +1,5 @@
 import { ChevronRight, Download, Plus, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { VerdictPanel } from '../components/DayTools'
 import { EnglishView } from '../components/EnglishView'
 import { EuropeView } from '../components/EuropeView'
 import { ProfileEditor } from '../components/ProfileEditor'
@@ -12,20 +11,28 @@ import { backupText, emptyData, parseBackup, type AppData } from '../lib/store'
 
 const KINDS: ExportKind[] = ['bazi', 'zwds', 'western', 'vedic', 'zhengyu']
 
-export function MePage({ data, update, day }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; day: Date }) {
+export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppData) => AppData) => void }) {
   const [editing, setEditing] = useState<{ p: Profile; isNew: boolean } | null>(null)
   const [pending, setPending] = useState<{ data: AppData; name: string } | null>(null)
   const [clearing, setClearing] = useState(false)
   const [msg, setMsg] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const exportBackup = () => {
+  const exportBackup = async () => {
     const d = new Date()
     const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
-    const url = URL.createObjectURL(new Blob([backupText(data)], { type: 'application/json' }))
+    const file = new File([backupText(data)], `玄澈每日簿-备份-${stamp}.json`, { type: 'application/json' })
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: '玄澈每日簿备份' })
+        setMsg('备份好了，存到「文件」或发给自己都行。')
+        return
+      } catch { /* 用户取消分享就不下载了 */ return }
+    }
+    const url = URL.createObjectURL(file)
     const a = document.createElement('a')
     a.href = url
-    a.download = `玄澈每日簿-备份-${stamp}.json`
+    a.download = file.name
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     setMsg('备份文件已经下载。换手机或清了浏览器数据，用它就能恢复。')
@@ -57,11 +64,21 @@ export function MePage({ data, update, day }: { data: AppData; update: (fn: (d: 
 
   return (
     <div className="page">
-      {/* 从「今日」挪过来的：欧洲进度、英语打卡、对答案 */}
+      {/* 从「今日」挪过来的：欧洲进度、英语打卡 */}
       <EuropeView data={data} update={update} />
       <EnglishView data={data} update={update} />
-      <VerdictPanel data={data} update={update} view={day} />
       <WallpaperPicker />
+
+      <section className="block backup-block">
+        <h3 className="label">数据备份</h3>
+        <p className="backup-warn">你的档案和记录只存在这台手机里，不上传。<b>删掉主屏幕图标、清浏览器数据，记录就全没了。</b>定期导出一份备份存好，丢了能找回来。</p>
+        <div className="backup-acts">
+          <button className="btn btn-primary" onClick={exportBackup}><Download size={16} strokeWidth={1.4} /> 导出备份</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}><Upload size={16} strokeWidth={1.4} /> 导入恢复</button>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
+        </div>
+        {msg && <p className="set-msg" role="status">{msg}</p>}
+      </section>
 
       <section className="block">
         <h3 className="label">档案</h3>
@@ -95,17 +112,10 @@ export function MePage({ data, update, day }: { data: AppData; update: (fn: (d: 
 
       <section className="block">
         <h3 className="label">数据</h3>
-        <p className="soft f-hint">所有档案和记录只存在这台手机的浏览器里，不上传。定期导出一份备份比较保险。</p>
         <ul className="set-list">
-          <li><button onClick={exportBackup}><Download size={17} strokeWidth={1.4} /><span>导出备份<small>存成一个 JSON 文件，包含所有档案和记录</small></span></button></li>
-          <li>
-            <button onClick={() => fileRef.current?.click()}><Upload size={17} strokeWidth={1.4} /><span>导入备份<small>用备份文件替换现在的全部数据</small></span></button>
-            <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
-          </li>
           <li><button onClick={() => update((d) => ({ ...d, guide: { done: false, steps: [false, false, false] } }))}><RotateCcw size={17} strokeWidth={1.4} /><span>重新看一遍引导</span></button></li>
           <li><button className="danger" onClick={() => setClearing(true)}><Trash2 size={17} strokeWidth={1.4} /><span>清空所有数据<small>档案、占卜记录、攒钱、打卡、心情全部删掉</small></span></button></li>
         </ul>
-        {msg && <p className="set-msg" role="status">{msg}</p>}
         <p className="soft f-hint gap-top ver">版本 {__APP_VERSION__} · 有新版本时，打开应用会自动更新</p>
       </section>
 

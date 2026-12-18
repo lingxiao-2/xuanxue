@@ -5,8 +5,8 @@ import { parseYmd, ymd } from '../lib/ganzhi'
 import type { AppData } from '../lib/store'
 import { EVENTS, pickDays } from '../lib/zeri'
 
-/* 从「今日」挪出来的两块：择日（放在命盘）、对答案（放在我的）。
-   代码和原来一样，只是看哪一天由外面传进来；点某一天就回到「今日」看那天。 */
+/* 两块：择日（放在命盘）、对答案（回到「今日」，看哪一天对哪一天）。
+   看哪一天由外面传进来；择日点某一天就回到「今日」看那天。 */
 
 type Update = (fn: (d: AppData) => AppData) => void
 const WEEK = '日一二三四五六'

@@ -62,7 +62,7 @@ export default function App() {
         {tab === 'frontier' && <FrontierPage />}
         {tab === 'chart' && <ChartPage data={data} update={update} profile={profile} goDay={goDay} />}
         {tab === 'vedic' && <VedicPage profile={profile} />}
-        {tab === 'me' && <MePage data={data} update={update} day={day} />}
+        {tab === 'me' && <MePage data={data} update={update} />}
         {tab === 'divine' && <DivinePage data={data} update={update} profile={profile} />}
         {tab === 'log' && <LogPage data={data} update={update} />}
         <footer className="foot">运势按命盘推算，仅供参考</footer>

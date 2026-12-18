@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
+import { VerdictPanel } from '../components/DayTools'
 import { EnglishQuick } from '../components/EnglishView'
 import { pickColor } from '../data/colors'
 import { pickPoem } from '../data/poems'
@@ -198,6 +199,9 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
         <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
       </section>
+
+      {/* ── 对答案：看哪一天，就对哪一天的准不准 ── */}
+      <VerdictPanel data={data} update={update} view={view} />
 
       {/* ── 每日一签 ── */}
       <section className="block qian">

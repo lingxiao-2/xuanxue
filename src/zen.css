@@ -286,3 +286,10 @@ main > .page, main > .today, main > .ft { animation: zen-fade .38s var(--ease-so
   .block, .today .yiji > div, .today .hero, .today > .more > summary, .subnav,
   .ly-head, .ly-box, .ly-hist, .tabbar, .gl-glass { background: transparent; }
 }
+
+/* 数据备份 v7：醒目但不繁杂，全透明只靠描边和字重 */
+.backup-block { border-color: var(--rose); }
+.backup-warn { line-height: 1.8; }
+.backup-warn b { color: var(--rose); }
+.backup-acts { display: flex; gap: 10px; margin-top: 16px; }
+.backup-acts .btn { flex: 1; justify-content: center; }
