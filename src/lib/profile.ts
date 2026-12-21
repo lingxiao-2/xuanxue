@@ -1,6 +1,7 @@
 import type { BirthInfo } from './bazi'
 import type { Element } from './ganzhi'
 import { MY_EXPORT } from '../data/my-charts'
+import { PARTNER_EXPORT } from '../data/partner-charts'
 import { birthFromImport, importText, type ExportKind, type ImportResult, type ParseIssue } from './parsers'
 import type { BaziExport } from './parsers/bazi'
 import type { VedicChart } from './parsers/vedic'
@@ -75,6 +76,29 @@ export function defaultMe(): Profile {
     raw: {},
     importIssues: [],
   })
+}
+
+export const PARTNER_ID = 'xiaoman'
+
+/** 内置的男朋友档案：八字丙戌 庚寅 丙寅 壬辰，身旺，喜水金土，忌木火 */
+export function defaultPartner(): Profile {
+  const base: Profile = {
+    id: PARTNER_ID,
+    name: '小满',
+    isMe: false,
+    birth: { date: '2006-02-06', time: '07:40', gender: 'male' },
+    place: '山东新泰',
+    lng: 117.77,
+    lat: 35.91,
+    timeRectified: false,
+    xi: ['水', '金', '土'],
+    ji: ['木', '火'],
+    baziZiweiOnly: true,
+    charts: {},
+    raw: {},
+    importIssues: [],
+  }
+  return { ...applyImport(base, importText(PARTNER_EXPORT), false), importedAt: undefined }
 }
 
 export function newProfile(name = ''): Profile {
