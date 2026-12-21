@@ -1,6 +1,6 @@
 /** 本机存储（IndexedDB，idb-keyval） */
 import { get, set } from 'idb-keyval'
-import { defaultMe, ME_ID, normalizeProfile, upgradeMe, type Profile } from './profile'
+import { defaultMe, defaultPartner, ME_ID, normalizeProfile, PARTNER_ID, upgradeMe, type Profile } from './profile'
 import type { Posture } from './meihua'
 import type { DrawnCard, SpreadId } from './tarot'
 
@@ -93,6 +93,8 @@ export interface AppData {
   daily: { verdict: Record<string, number>; qian: Record<string, number>; /** 观音灵签：日期 → 第几签（0 起） */ gy: Record<string, number>; /** 不准时实际更好 +1 / 更差 −1 */ dir: Record<string, number> }
   europe: Europe
   english: English
+  /** 已经自动加过的内置档案（删掉后不再补回） */
+  seeded?: string[]
 }
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
@@ -121,7 +123,7 @@ const readyGuide = (): Guide => ({ done: true, steps: [true, true, true] })
 
 export function emptyData(): AppData {
   return {
-    version: 1, profiles: [defaultMe()], activeProfileId: ME_ID, tarot: [], meihua: [],
+    version: 1, profiles: [defaultMe(), defaultPartner()], seeded: [PARTNER_ID], activeProfileId: ME_ID, tarot: [], meihua: [],
     savings: defaultSavings(), checkin: defaultCheckin(), meals: [], moods: [], guide: readyGuide(),
     prophecy: [], klineWeights: { bazi: 35, zwds: 25, vedic: 25, year: 15 }, daily: { verdict: {}, qian: {}, gy: {}, dir: {} },
     europe: defaultEurope(), english: defaultEnglish(),
@@ -148,6 +150,11 @@ const numMap = (o: unknown): Record<string, number> =>
 
 export function normalizeData(v: AppData): AppData {
   const profiles = v.profiles.map((p) => upgradeMe(normalizeProfile(p)))
+  const seeded = Array.isArray(v.seeded) ? v.seeded : []
+  if (!seeded.includes(PARTNER_ID)) {
+    if (!profiles.some((p) => p.id === PARTNER_ID)) profiles.push(defaultPartner())
+    seeded.push(PARTNER_ID)
+  }
   const active = profiles.some((p) => p.id === v.activeProfileId) ? v.activeProfileId : profiles[0].id
   return {
     ...v,
@@ -165,6 +172,7 @@ export function normalizeData(v: AppData): AppData {
     daily: { verdict: numMap(v.daily?.verdict), qian: numMap(v.daily?.qian), gy: numMap(v.daily?.gy), dir: numMap(v.daily?.dir) },
     europe: normEurope(v.europe),
     english: { days: Array.isArray(v.english?.days) ? v.english.days.filter(isDay) : [] },
+    seeded,
     guide: v.guide && Array.isArray(v.guide.steps) ? v.guide : { ...defaultGuide(), done: profiles.some((p) => p.isMe && Object.keys(p.charts).length > 0) },
   }
 }
