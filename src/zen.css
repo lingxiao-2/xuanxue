@@ -293,3 +293,18 @@ main > .page, main > .today, main > .ft { animation: zen-fade .38s var(--ease-so
 .backup-warn b { color: var(--rose); }
 .backup-acts { display: flex; gap: 10px; margin-top: 16px; }
 .backup-acts .btn { flex: 1; justify-content: center; }
+
+/* ── 底栏贴到屏幕最下面：整条、有底色，内容不再从后面透出来 ── */
+.tabbar {
+  left: 0; right: 0; bottom: 0; max-width: none; margin: 0;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  --tb-px: max(12px, calc((100vw - 520px) / 2));
+  padding: 6px var(--tb-px) calc(6px + env(safe-area-inset-bottom));
+  border-radius: 0;
+  background: var(--g-solid);
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.tabbar::after { display: none; }
+.app { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 24px); }
+.tabbar .tab-thumb { left: var(--tb-px); top: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); width: calc((100% - 2 * var(--tb-px)) / 4); }
