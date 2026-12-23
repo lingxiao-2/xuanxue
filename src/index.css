@@ -1261,3 +1261,31 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .tr-hits b { margin: 0 4px; font-weight: 600; }
 .tr-hits em { font-style: normal; font-size: 11px; color: var(--mute); margin-left: 6px; }
 .tr-hits p { margin: 2px 0 0; font-size: 12px; }
+
+/* 左右滑卡片 */
+.sw { margin-top: var(--gap); }
+.sw-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin: 0 -4px 10px; }
+.sw-tabs::-webkit-scrollbar { display: none; }
+.sw-tabs button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--hair); background: none; color: var(--mute); font: inherit; font-size: 13px; letter-spacing: .1em; cursor: pointer; transition: background .2s, color .2s; }
+.sw-tabs button.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.sw-track { display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; transition: height .3s ease; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.sw-track::-webkit-scrollbar { display: none; }
+.sw-card { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; padding: 1px 2px; }
+.sw-card > :first-child, .sw-card > div > :first-child { margin-top: 0; }
+.sw-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.sw-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--hair); cursor: pointer; transition: width .25s, background .25s; }
+.sw-dots button.on { width: 18px; background: var(--red); }
+
+/* 设置列表 */
+.rows { margin-top: var(--gap); border-top: 1px solid var(--hair); }
+.row { border-bottom: 1px solid var(--hair); }
+.row > summary { min-height: 52px; display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer; font-size: 15px; }
+.row > summary::-webkit-details-marker { display: none; }
+.row > summary > span { flex: 1; }
+.row > summary small { color: var(--mute); font-size: 12px; }
+.row > summary::after { content: '›'; color: var(--mute); font-size: 18px; transition: transform .2s; }
+.row[open] > summary::after { transform: rotate(90deg); }
+.row-body { padding: 0 0 20px; }
+.row-body > .block:first-child > .label:first-child { display: none; }
+.luck-tabs { margin-top: 16px; }
+.chart > .sw { margin-top: 16px; }

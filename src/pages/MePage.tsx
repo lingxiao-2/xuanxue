@@ -5,6 +5,7 @@ import { EuropeView } from '../components/EuropeView'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { WallpaperPicker } from '../components/WallpaperPicker'
 import { Confirm } from '../components/Sheet'
+import { Swiper } from '../components/Swiper'
 import { KIND_LABEL, type ExportKind } from '../lib/parsers'
 import { newProfile, type Profile } from '../lib/profile'
 import { backupText, emptyData, parseBackup, type AppData } from '../lib/store'
@@ -64,60 +65,70 @@ export function MePage({ data, update }: { data: AppData; update: (fn: (d: AppDa
 
   return (
     <div className="page">
-      {/* 从「今日」挪过来的：欧洲进度、英语打卡 */}
-      <EuropeView data={data} update={update} />
-      <EnglishView data={data} update={update} />
-      <WallpaperPicker />
+      <Swiper labels={['去欧洲', '英语打卡']}>
+        <EuropeView data={data} update={update} />
+        <EnglishView data={data} update={update} />
+      </Swiper>
 
-      <section className="block backup-block">
-        <h3 className="label">数据备份</h3>
-        <p className="backup-warn">你的档案和记录只存在这台手机里，不上传。<b>删掉主屏幕图标、清浏览器数据，记录就全没了。</b>定期导出一份备份存好，丢了能找回来。</p>
-        <div className="backup-acts">
-          <button className="btn btn-primary" onClick={exportBackup}><Download size={16} strokeWidth={1.4} /> 导出备份</button>
-          <button className="btn" onClick={() => fileRef.current?.click()}><Upload size={16} strokeWidth={1.4} /> 导入恢复</button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
-        </div>
-        {msg && <p className="set-msg" role="status">{msg}</p>}
-      </section>
-
-      <section className="block">
-        <h3 className="label">档案</h3>
-        <ul className="plist">
-          {data.profiles.map((p) => {
-            const kinds = KINDS.filter((k) => p.charts[k])
-            return (
-              <li key={p.id}>
-                <button onClick={() => setEditing({ p, isNew: false })}>
-                  <span className="pl-name serif">{p.name}{p.isMe && <small>本人</small>}</span>
-                  <span className="pl-meta">
-                    {p.birth.date.replaceAll('-', '.')} {p.birth.time} · {p.birth.gender === 'female' ? '女' : '男'}
-                    {p.xi.length > 0 && <> · 喜{p.xi.join('')}</>}
-                  </span>
-                  <span className="pl-kinds">
-                    {kinds.length ? kinds.map((k) => <i key={k}>{KIND_LABEL[k]}</i>) : <em>还没导入命盘</em>}
-                    {p.baziZiweiOnly && <em>只看八字紫微</em>}
-                    {p.importIssues.length > 0 && <em className="warn">{p.importIssues.length} 处没读全</em>}
-                  </span>
-                  <ChevronRight className="pl-go" size={16} strokeWidth={1.4} />
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-        <button className="btn btn-wide add" onClick={() => setEditing({ p: newProfile(), isNew: true })}>
-          <Plus size={16} strokeWidth={1.4} /> 添加档案
-        </button>
-        <p className="soft f-hint">新建时可以直接导入导出文件，出生时间会自动填好。攒钱、打卡、心情只记在标着「本人」的档案名下。</p>
-      </section>
-
-      <section className="block">
-        <h3 className="label">数据</h3>
-        <ul className="set-list">
-          <li><button onClick={() => update((d) => ({ ...d, guide: { done: false, steps: [false, false, false] } }))}><RotateCcw size={17} strokeWidth={1.4} /><span>重新看一遍引导</span></button></li>
-          <li><button className="danger" onClick={() => setClearing(true)}><Trash2 size={17} strokeWidth={1.4} /><span>清空所有数据<small>档案、占卜记录、攒钱、打卡、心情全部删掉</small></span></button></li>
-        </ul>
-        <p className="soft f-hint gap-top ver">版本 {__APP_VERSION__} · 有新版本时，打开应用会自动更新</p>
-      </section>
+      <div className="rows">
+        <details className="row">
+          <summary><span>档案</span><small>{data.profiles.map((p) => p.name).join('、')}</small></summary>
+          <div className="row-body">
+            <ul className="plist">
+              {data.profiles.map((p) => {
+                const kinds = KINDS.filter((k) => p.charts[k])
+                return (
+                  <li key={p.id}>
+                    <button onClick={() => setEditing({ p, isNew: false })}>
+                      <span className="pl-name serif">{p.name}{p.isMe && <small>本人</small>}</span>
+                      <span className="pl-meta">
+                        {p.birth.date.replaceAll('-', '.')} {p.birth.time} · {p.birth.gender === 'female' ? '女' : '男'}
+                        {p.xi.length > 0 && <> · 喜{p.xi.join('')}</>}
+                      </span>
+                      <span className="pl-kinds">
+                        {kinds.length ? kinds.map((k) => <i key={k}>{KIND_LABEL[k]}</i>) : <em>还没导入命盘</em>}
+                        {p.baziZiweiOnly && <em>只看八字紫微</em>}
+                        {p.importIssues.length > 0 && <em className="warn">{p.importIssues.length} 处没读全</em>}
+                      </span>
+                      <ChevronRight className="pl-go" size={16} strokeWidth={1.4} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+            <button className="btn btn-wide add" onClick={() => setEditing({ p: newProfile(), isNew: true })}>
+              <Plus size={16} strokeWidth={1.4} /> 添加档案
+            </button>
+            <p className="soft f-hint">新建时可以直接导入导出文件，出生时间会自动填好。攒钱、打卡、心情只记在标着「本人」的档案名下。</p>
+          </div>
+        </details>
+        <details className="row">
+          <summary><span>壁纸</span></summary>
+          <div className="row-body"><WallpaperPicker /></div>
+        </details>
+        <details className="row">
+          <summary><span>数据备份</span><small>导出 · 导入</small></summary>
+          <div className="row-body backup-block">
+            <p className="backup-warn">你的档案和记录只存在这台手机里，不上传。<b>删掉主屏幕图标、清浏览器数据，记录就全没了。</b>定期导出一份备份存好，丢了能找回来。</p>
+            <div className="backup-acts">
+              <button className="btn btn-primary" onClick={exportBackup}><Download size={16} strokeWidth={1.4} /> 导出备份</button>
+              <button className="btn" onClick={() => fileRef.current?.click()}><Upload size={16} strokeWidth={1.4} /> 导入恢复</button>
+              <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
+            </div>
+            {msg && <p className="set-msg" role="status">{msg}</p>}
+          </div>
+        </details>
+        <details className="row">
+          <summary><span>更多</span><small>引导 · 清空 · 版本</small></summary>
+          <div className="row-body">
+            <ul className="set-list">
+              <li><button onClick={() => update((d) => ({ ...d, guide: { done: false, steps: [false, false, false] } }))}><RotateCcw size={17} strokeWidth={1.4} /><span>重新看一遍引导</span></button></li>
+              <li><button className="danger" onClick={() => setClearing(true)}><Trash2 size={17} strokeWidth={1.4} /><span>清空所有数据<small>档案、占卜记录、攒钱、打卡、心情全部删掉</small></span></button></li>
+            </ul>
+            <p className="soft f-hint gap-top ver">版本 {__APP_VERSION__} · 有新版本时，打开应用会自动更新</p>
+          </div>
+        </details>
+      </div>
 
       {pending && (
         <Confirm

@@ -4,6 +4,7 @@ import 'lenis/dist/lenis.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { VerdictPanel } from '../components/DayTools'
 import { EnglishQuick } from '../components/EnglishView'
+import { Swiper } from '../components/Swiper'
 import { pickColor } from '../data/colors'
 import { pickPoem } from '../data/poems'
 import { GUANYIN } from '../data/guanyin'
@@ -194,61 +195,61 @@ export function TodayPage({ data, update, view, setView }: { data: AppData; upda
         ) : <p className="soft">还没有导入紫微盘。</p>}
       </section>
 
-      {/* ── 宜忌 ── */}
-      <section className="block yiji">
-        <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
-        <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
-      </section>
-
-      {/* ── 对答案：看哪一天，就对哪一天的准不准 ── */}
-      <VerdictPanel data={data} update={update} view={view} />
-
-      {/* ── 每日一签 ── */}
-      <section className="block qian">
-        <h3 className="label" data-en="03 / Oracle">每日一签</h3>
-        {q === undefined && g === undefined ? (
-          <div className="qx-ask">
-            <div className={`qx-seal serif${shaking ? ' shake' : ''}`} aria-hidden>签</div>
-            {isToday ? (
-              <>
-                <p className="qx-hint">心里想着今天的事，每天只求一签</p>
-                <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
-              </>
-            ) : (
-              <p className="qx-hint">{key > todayKey ? '到了这一天再来求签' : '这一天没有求签'}</p>
-            )}
-          </div>
-        ) : g !== undefined ? (
-          <div className="qx-res" aria-live="polite">
-            <p className="qx-meta"><span>观音灵签 · 第{g + 1}签</span><span className={`qx-lv lv-${GUANYIN[g].lv === '下' ? 'lo' : 'hi'}`}>{GUANYIN[g].lv}签</span></p>
-            <h4 className="qx-title serif">{GUANYIN[g].title}</h4>
-            <div className="qx-poem serif" aria-label={GUANYIN[g].poem.join('，')}>
-              {GUANYIN[g].poem.map((l) => <span key={l}>{l}</span>)}
+      {/* ── 左右滑：宜忌、每日一签、今天学习、对答案 ── */}
+      <Swiper labels={['宜忌', '每日一签', '今天学习', '对答案']}>
+        {/* ── 宜忌 ── */}
+        <section className="block yiji">
+          <div><span className="yj-mark serif is-yi">宜</span><p>{o.yi.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
+          <div><span className="yj-mark serif">忌</span><p>{o.ji.split('，').map((t) => <span key={t}>{t}</span>)}</p></div>
+        </section>
+        {/* ── 每日一签 ── */}
+        <section className="block qian">
+          <h3 className="label" data-en="03 / Oracle">每日一签</h3>
+          {q === undefined && g === undefined ? (
+            <div className="qx-ask">
+              <div className={`qx-seal serif${shaking ? ' shake' : ''}`} aria-hidden>签</div>
+              {isToday ? (
+                <>
+                  <p className="qx-hint">心里想着今天的事，每天只求一签</p>
+                  <button className="btn btn-primary" onClick={draw} disabled={shaking}>{shaking ? '摇签中……' : '摇一摇，求一签'}</button>
+                </>
+              ) : (
+                <p className="qx-hint">{key > todayKey ? '到了这一天再来求签' : '这一天没有求签'}</p>
+              )}
             </div>
-            <p className="qx-bai">{GUANYIN[g].bai}</p>
-            <dl className="qx-dl">
-              <div><dt>事业</dt><dd>{GUANYIN[g].shiye}</dd></div>
-              <div><dt>感情</dt><dd>{GUANYIN[g].ganqing}</dd></div>
-              <div><dt>财运</dt><dd>{GUANYIN[g].caiyun}</dd></div>
-            </dl>
-          </div>
-        ) : q !== undefined && (
-          <div className="qx-res" aria-live="polite">
-            <p className="qx-meta"><span>第{q + 1}签</span><span className={`qx-lv lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}签</span></p>
-            <h4 className="qx-title serif">{QIAN[q][1]}</h4>
-            <div className="qx-poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
-              <span>{QIAN[q][2]}</span>
-              <span>{QIAN[q][3]}</span>
+          ) : g !== undefined ? (
+            <div className="qx-res" aria-live="polite">
+              <p className="qx-meta"><span>观音灵签 · 第{g + 1}签</span><span className={`qx-lv lv-${GUANYIN[g].lv === '下' ? 'lo' : 'hi'}`}>{GUANYIN[g].lv}签</span></p>
+              <h4 className="qx-title serif">{GUANYIN[g].title}</h4>
+              <div className="qx-poem serif" aria-label={GUANYIN[g].poem.join('，')}>
+                {GUANYIN[g].poem.map((l) => <span key={l}>{l}</span>)}
+              </div>
+              <p className="qx-bai">{GUANYIN[g].bai}</p>
+              <dl className="qx-dl">
+                <div><dt>事业</dt><dd>{GUANYIN[g].shiye}</dd></div>
+                <div><dt>感情</dt><dd>{GUANYIN[g].ganqing}</dd></div>
+                <div><dt>财运</dt><dd>{GUANYIN[g].caiyun}</dd></div>
+              </dl>
             </div>
-            <p className="qx-bai">{QIAN[q][4]}</p>
-          </div>
-        )}
-      </section>
-
-      {/* ── 今天学习：专升本考点 + 英语打卡 ── */}
-      <EnglishQuick data={data} update={update}>
-        <p className="verse-kp"><b>专升本 · {kp[0]}</b>{kp[1]}</p>
-      </EnglishQuick>
+          ) : q !== undefined && (
+            <div className="qx-res" aria-live="polite">
+              <p className="qx-meta"><span>第{q + 1}签</span><span className={`qx-lv lv-${QIAN[q][0] === '下' ? 'lo' : 'hi'}`}>{QIAN[q][0]}签</span></p>
+              <h4 className="qx-title serif">{QIAN[q][1]}</h4>
+              <div className="qx-poem serif" aria-label={`${QIAN[q][2]}，${QIAN[q][3]}`}>
+                <span>{QIAN[q][2]}</span>
+                <span>{QIAN[q][3]}</span>
+              </div>
+              <p className="qx-bai">{QIAN[q][4]}</p>
+            </div>
+          )}
+        </section>
+        {/* ── 今天学习：专升本考点 + 英语打卡 ── */}
+        <EnglishQuick data={data} update={update}>
+          <p className="verse-kp"><b>专升本 · {kp[0]}</b>{kp[1]}</p>
+        </EnglishQuick>
+        {/* ── 对答案：看哪一天，就对哪一天的准不准 ── */}
+        <VerdictPanel data={data} update={update} view={view} />
+      </Swiper>
 
       {/* ── 展开看更多 ── */}
       <details className="more" onToggle={(e) => e.currentTarget.querySelectorAll<HTMLElement>('.block').forEach((b) => { b.dataset.in = '1' })}>
