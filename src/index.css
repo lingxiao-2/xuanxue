@@ -1247,3 +1247,17 @@ figcaption span { font-size: 11px; color: var(--mute); letter-spacing: .1em; }
 .page > .subnav + .today > .block:first-child { padding-top: 12px; }
 /* 「展开看更多」点开后，第一块离按钮近一点 */
 .more > summary + .block { padding-top: 24px; }
+
+/* 星象 */
+.tr-nav { display: flex; align-items: center; gap: 12px; padding: 4px 0 8px; }
+.tr-nav button { background: none; border: 1px solid var(--hair); border-radius: 999px; min-width: 32px; height: 32px; padding: 0 10px; color: inherit; font: inherit; cursor: pointer; }
+.tr-nav b { font-size: 16px; min-width: 64px; text-align: center; }
+.tr-nav .tr-back { font-size: 12px; margin-left: auto; }
+.tr-retro { list-style: none; margin: 8px 0 0; padding: 0; }
+.tr-retro li { padding: 6px 0; border-top: 1px solid var(--hair); font-size: 13px; }
+.tr-retro b { color: var(--red); font-weight: 600; margin-right: 6px; }
+.tr-hits { list-style: none; margin: 0; padding: 0; }
+.tr-hits li { padding: 8px 0; border-top: 1px solid var(--hair); font-size: 14px; }
+.tr-hits b { margin: 0 4px; font-weight: 600; }
+.tr-hits em { font-style: normal; font-size: 11px; color: var(--mute); margin-left: 6px; }
+.tr-hits p { margin: 2px 0 0; font-size: 12px; }
