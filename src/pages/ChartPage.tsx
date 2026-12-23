@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ZeriPanel } from '../components/DayTools'
 import { KLineView } from '../components/KLineView'
 import { BaziReading, LearnChart, NiReading } from '../components/NiReading'
@@ -13,6 +13,8 @@ import type { Profile } from '../lib/profile'
 import { shishen } from '../lib/relations'
 import { buildTimeline, yearFrac } from '../lib/timeline'
 import { liuRi } from '../lib/ziwei'
+
+const TransitView = lazy(() => import('../components/TransitView'))
 
 const PILLAR_LABEL = ['年', '月', '日', '时']
 const fmtDeg = (d: number) => `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′`
@@ -160,8 +162,8 @@ export function ChartView({ profile: p }: { profile: Profile }) {
   )
 }
 
-type Sub = 'chart' | 'zeri' | 'week' | 'month' | 'year' | 'kline'
-const SUBS: [Sub, string][] = [['chart', '命盘'], ['week', '每天'], ['zeri', '择日'], ['month', '每月'], ['year', '流年'], ['kline', 'K线']]
+type Sub = 'chart' | 'sky' | 'zeri' | 'week' | 'month' | 'year' | 'kline'
+const SUBS: [Sub, string][] = [['chart', '命盘'], ['week', '每天'], ['zeri', '择日'], ['month', '每月'], ['year', '流年'], ['kline', 'K线'], ['sky', '星象']]
 
 export function ChartPage({ data, update, profile, goDay }: { data: AppData; update: (fn: (d: AppData) => AppData) => void; profile: Profile; goDay: (d: Date) => void }) {
   const [sub, setSub] = useState<Sub>('chart')
@@ -177,6 +179,7 @@ export function ChartPage({ data, update, profile, goDay }: { data: AppData; upd
       {sub === 'week' && <WeekView data={data} update={update} profile={profile} goDay={goDay} />}
       {sub === 'month' && <MonthView profile={profile} />}
       {sub === 'year' && <YearView profile={profile} />}
+      {sub === 'sky' && <Suspense fallback={<p className="soft block">正在算星象…</p>}><TransitView profile={profile} /></Suspense>}
       {sub === 'kline' && <KLineView data={data} update={update} profile={profile} />}
     </div>
   )
