@@ -32,8 +32,8 @@ function Bar({ yang, moving }: { yang: boolean; moving?: boolean }) {
   return <span className={`ly-bar${yang ? '' : ' yin'}${moving ? ' mv' : ''}`}><i /><i /></span>
 }
 
-interface Saved { at: number; question: string; text: string }
-const loadHist = (): Saved[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
+// 不保留摇卦记录：以前存下的也一并清掉
+try { localStorage.removeItem(KEY) } catch { /* 无痕模式等拿不到 localStorage 就算了 */ }
 
 export function LiuyaoPage() {
   const [question, setQuestion] = useState('')
@@ -42,7 +42,6 @@ export function LiuyaoPage() {
   const [flipping, setFlipping] = useState(false)
   const [start, setStart] = useState<Date | null>(null)
   const [copied, setCopied] = useState(false)
-  const [hist, setHist] = useState<Saved[]>(loadHist)
   const timer = useRef<number>(0)
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
@@ -72,9 +71,6 @@ export function LiuyaoPage() {
     if (!gua) return
     navigator.clipboard?.writeText(text).catch(() => {})
     setCopied(true)
-    const next = [{ at: Date.now(), question: gua.question, text }, ...hist.filter((h) => h.text !== text)].slice(0, 12)
-    setHist(next)
-    localStorage.setItem(KEY, JSON.stringify(next))
   }
 
   return (
@@ -148,24 +144,6 @@ export function LiuyaoPage() {
         </section>
       )}
 
-      {hist.length > 0 && (
-        <section className="ly-hist">
-          <h3>摇过的卦</h3>
-          <ul>
-            {hist.map((h) => {
-              const d = new Date(h.at)
-              return (
-                <li key={h.at}>
-                  <span>{d.getMonth() + 1}/{d.getDate()} {String(d.getHours()).padStart(2, '0')}:{String(d.getMinutes()).padStart(2, '0')}</span>
-                  <b>{h.question || '（未写所问）'}</b>
-                  <em>{h.text.split('\n')[3]?.replace(/^本卦：/, '').replace(/（.*?）/, '')}</em>
-                  <a href={CLAUDE_SESSION} target="_blank" rel="noreferrer" onClick={() => navigator.clipboard?.writeText(h.text).catch(() => {})}>再问</a>
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
     </div>
   )
 }
